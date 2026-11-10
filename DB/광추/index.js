@@ -168,6 +168,8 @@ import { 넘치는환락의축복 as db_item_166 } from "./환락/5성/넘치는
 import { 눈부신파키의세상 as db_item_167 } from "./환락/5성/눈부신 파키의 세상.js";
 import { 다음꽃피는계절의만남 as db_item_168 } from "./환락/5성/다음 꽃피는 계절의 만남.js";
 import { 파도에내던진한여름 as db_item_169 } from "./환락/5성/파도에 내던진 한여름.js";
+import {세상끝에서만나자 as db_item_170} from "./환락/4성/세상 끝에서 만나자!.js";
+import {아하가처음울리는순간 as db_item_171} from "./환락/5성/「아하」가 처음 울리는 순간.js";
 
 export const LightConeDB = {
     "그윽": db_item_0,
@@ -339,5 +341,7 @@ export const LightConeDB = {
     "넘치는 환락의 축복": db_item_166,
     "눈부신 파키의 세상": db_item_167,
     "다음 꽃피는 계절의 만남": db_item_168,
-    "파도에 내던진 한여름": db_item_169
+    "파도에 내던진 한여름": db_item_169,
+    "세상 끝에서 만나자!": db_item_170,
+    "아하가 처음 울리는 순간": db_item_171
 };
