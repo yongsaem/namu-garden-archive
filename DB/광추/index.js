@@ -343,5 +343,5 @@ export const LightConeDB = {
     "다음 꽃피는 계절의 만남": db_item_168,
     "파도에 내던진 한여름": db_item_169,
     "세상 끝에서 만나자!": db_item_170,
-    "아하가 처음 울리는 순간": db_item_171
+    "「아하」가 처음 울리는 순간": db_item_171
 };
