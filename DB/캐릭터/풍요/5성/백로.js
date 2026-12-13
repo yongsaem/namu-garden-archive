@@ -3,6 +3,8 @@ export const 백로 =
         name: "백로", rarity: "5성", element: "번개", path: "풍요", image: "images/백로.webp",
         baseStats: { hp: 1319, atk: 563, def: 485, spd: 98, maxEnergy: 100 },
         statNodes: { "체력%": 28, "방어력%": 22.5, "효과저항%": 10 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueInvigorationAll:true", "techniqueInvigorationDuration:2", "skillHealTarget:singleAlly", "skillExtraRandomHeals:2", "skillExtraHealTarget:randomAlly", "skillHealDecayPerBounce:15%", "ultimateHealAllAllies:true", "ultimateInvigorationApply:allAlliesWithout", "ultimateInvigorationExtendExisting:1", "invigorationDuration:2", "invigorationStackable:false", "invigorationHitHealCharges:2", "invigorationHealTrigger:afterOwnerHit", "talentFatalSaveUses:1", "talentFatalSaveTrigger:allyWouldBeDefeated", "talentFatalSaveHeal:true", "talentFatalSaveLimit:perBattle", "passive1OverhealMaxHP:10%", "passive1OverhealMaxHPDuration:2", "passive2InvigorationExtraHealCharges:1", "e1InvigorationExpireEnergy:8", "e1InvigorationExpireCondition:ownerHPFull", "e6ExtraFatalSaveUses:1"],
         skills: {
             technique: { name: "은덕을 누려 짧아진 병환", desc: "비술 발동 후 다음 전투 시작 시 모든 아군에게 [생명] 효과를 부여한다. 지속 시간: 2턴" },
             basic: { name: "보고 듣고 묻고… 아뵤!", desc: "지정된 단일 적에게 백로 공격력 (100/100/110)%만큼의 번개 속성 피해를 준다" },

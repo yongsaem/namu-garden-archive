@@ -3,6 +3,8 @@ export const 곽향 =
         name: "곽향", rarity: "5성", element: "바람", path: "풍요", image: "images/곽향.webp",
         baseStats: { hp: 1358, atk: 602, def: 509, spd: 98, maxEnergy: 140 },
         statNodes: { "체력%": 28, "속도": 5, "효과저항%": 18 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "skillTarget:singleAlly", "skillCleanseTarget:1", "skillHealTarget:singleAlly", "skillHealAdjacent:true", "skillYangmingDuration:3", "ultimateEnergyTarget:allAlliesExceptSelf", "ultimateEnergyPercent:20|21|21", "ultimateYangmingDuration:3", "ultimateBuffDuration:2", "yangmingUnique:true", "yangmingRefresh:skill|ultimate", "yangmingDurationTick:selfTurnStart", "yangmingHealTrigger:allyTurnStart|allyUltimate", "yangmingHealTargets:self|lowestHPAlly", "yangmingExtraHealHPThreshold:50%", "yangmingExtraHealTargets:allAlliesAtOrBelowThreshold", "yangmingCleansePerTarget:1", "yangmingCleanseCharges:6", "yangmingCleanseChargesRefresh:onYangmingGain", "passive1BattleStartEnergy:30", "passive1BattleStartYangmingDuration:2", "passive3TalentHealEnergy:1", "e1TalentYangmingExtraDuration:1", "e1YangmingTeamSpeedPercent:12%", "e1YangmingSpeedIncludesSelf:true", "e1YangmingSpeedEnd:onYangmingExpire", "e2FatalSaveRequiresYangming:true", "e2FatalSaveUses:2", "e2FatalSaveHPPercent:50%", "e2FatalSaveYangmingDurationCost:1"],
         skills: {
             technique: { name: "악귀·귀물 제압", desc: "곽향이 주위의 적을 위협하여 [백산(魄散)] 상태에 빠트린다. [백산] 상태의 적은 곽향에게서 도망친다, 지속 시간: 10초. [백산] 상태의 적과 전투에 진입하면 100%의 기본 확률로 각 단일 적의 공격력을 25% 감소시킨다. 지속 시간: 2턴" },
             basic: { name: "깃발·풍우 소환", desc: "지정된 단일 적에게 곽향 HP 최대치의 (50/55/55)%만큼 바람 속성 피해를 준다" },

@@ -3,6 +3,8 @@ export const 링스 =
         name: "링스", rarity: "4성", element: "양자", path: "풍요", image: "images/링스.webp",
         baseStats: { hp: 1058, atk: 494, def: 551, spd: 100, maxEnergy: 100 },
         statNodes: { "체력%": 28, "방어력%": 22.5, "효과저항%": 10 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1","skillSP:-1","techniqueBattleStartHealOverTime:allAllies","techniqueHealOverTimeDuration:2","skillTarget:singleAlly","skillSurvivalResponse:1","skillSurvivalResponseDuration:2","survivalResponseDurationTick:targetTurnStart","survivalResponseMaxHPBuff:true","survivalResponseAggroPaths:파멸|보존","skillHealTarget:singleAlly","skillTalentHealOverTimeTarget:singleAlly","ultimateHealAllAllies:true","ultimateCleanseAllAllies:1","ultimateTalentHealOverTimeTargets:allAllies","talentHealOverTimeDuration:2","talentHealOverTimeTick:targetTurnStart","talentHealOverTimeBonusCondition:survivalResponse","passive1SurvivalResponseHitEnergy:2","passive3TalentHealOverTimeExtraDuration:1","e2SurvivalResponseDebuffResistCharges:1"],
         skills: {
             technique: { name: "초콜릿 에너지바", desc: "비술 사용 후 다음 전투 시작 시 모든 아군에게 링스 특성과 동일한 지속 치유 효과를 부여한다. 지속 시간: 2턴" },
             basic: { name: "얼음 등반 갈고리 기술", desc: "지정된 단일 적에게 자신의 HP 최대치의 (50/55/55)%만큼 양자 속성 피해를 준다" },

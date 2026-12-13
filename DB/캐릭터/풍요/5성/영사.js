@@ -3,6 +3,8 @@ export const 영사 =
         name: "영사", rarity: "5성", element: "화염", path: "풍요", image: "images/영사.webp",
         baseStats: { hp: 1358, atk: 679, def: 437, spd: 98, maxEnergy: 110 },
         statNodes: { "체력%": 18, "공격력%": 10, "격파특수효과%": 37.3 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartSummon:fuyuan", "skillSummon:fuyuan", "fuyuanBaseSpeed:90", "fuyuanInitialActions:3", "fuyuanMaxActions:5", "fuyuanActionCost:1", "fuyuanActionFollowup:1", "fuyuanActionHealAllAllies:true", "fuyuanActionCleansePerAlly:1", "fuyuanDisappearOnZeroActions:true", "fuyuanDisappearOnOwnerDefeat:true", "skillExistingFuyuanActions:3", "skillFuyuanAdvance:20%", "skillHealAllAllies:true", "ultimateFuyuanAdvance:100%", "ultimateHealAllAllies:true", "passive2BasicExtraEnergy:10", "passive3Trigger:allyDamaged|allyHPConsumed", "passive3RequiresFuyuan:true", "passive3AllyHPThreshold:60%", "passive3EmergencyFollowup:1", "passive3EmergencyActionCost:0", "passive3Cooldown:2turns", "e4FuyuanExtraHealLowestHPAlly:true"],
         skills: {
             technique: { name: "흩어지는 연무의 색채", desc: "비술 사용 후 다음 전투 시작 시 즉시 [부원]을 소환하고, 모든 적을 [감취] 상태에 빠트린다, 지속 시간: 2턴" },
             basic: { name: "공향", desc: "지정된 단일 적에게 영사 공격력의 (100/100/110)%만큼 화염 속성 피해를 가한다" },

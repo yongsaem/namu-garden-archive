@@ -3,6 +3,8 @@ export const 나찰 =
         name: "나찰", rarity: "5성", element: "허수", path: "풍요", image: "images/나찰.webp",
         baseStats: { hp: 1281, atk: 757, def: 364, spd: 101, maxEnergy: 100 },
         statNodes: { "체력%": 18, "공격력%": 28, "방어력%": 12.5 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartField:true", "skillHealTarget:singleAlly", "skillPetal:1", "autoSkillTrigger:allyHPAtOrBelow50%", "autoSkillTarget:triggeringAlly", "autoSkillSP:0", "autoSkillConsumesTurn:false", "autoSkillPetal:1", "autoSkillCooldown:2turns", "autoSkillCooldownOwner:self", "ultimatePetal:1", "petalMax:2", "petalFieldThreshold:2", "petalFieldConsume:all", "fieldDuration:2", "fieldDurationTick:selfTurnStart", "fieldEndOnOwnerDefeat:true", "fieldHealTrigger:allyAttackEnemy", "fieldHealTarget:attackingAlly", "fieldHealPerAttack:once", "passive1SkillCleanse:1", "passive1AutoSkillCleanse:1", "passive2FieldHealOtherAllies:true", "e2SkillHealBonusBelowHP:50%", "e2SkillShieldAtOrAboveHP:50%", "e2SkillShieldDuration:2"],
         skills: {
             technique: { name: "우인의 연민", desc: "비술 발동 후 다음 전투 시작 시 특성을 바로 발동한다" },
             basic: { name: "흑연의 가시", desc: "지정한 단일 적에게 나찰 공격력의 (100/110/110)%만큼 허수 속성 피해를 준다" },

@@ -3,6 +3,8 @@ export const 갤러거 =
         name: "갤러거", rarity: "4성", element: "화염", path: "풍요", image: "images/갤러거.webp",
         baseStats: { hp: 1305, atk: 529, def: 441, spd: 98, maxEnergy: 110 },
         statNodes: { "체력%": 10, "격파특수효과%": 24, "효과저항%": 28 },
+        energy: ["basic:20", "enhancedBasic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1","enhancedBasicSP:+1","skillSP:-1","techniqueBattleStartBesotted:allEnemies","techniqueBesottedDuration:2","skillHealTarget:singleAlly","ultimateBesottedTargets:allEnemies","ultimateBesottedDuration:2","ultimateNextBasicEnhanced:true","enhancedBasicCharges:1","enhancedBasicChargeCost:1","enhancedBasicChargeConsume:onUse","talentHealTrigger:allyAttackBesottedEnemy","talentHealTarget:attackingAlly","passive2AfterUltimateSelfAdvance:100%","passive3EnhancedBasicBesottedHealAllAllies:true","e1BattleStartEnergy:20","e2SkillCleanse:1","e2SkillTargetEffectRes:30%","e2SkillTargetEffectResDuration:2","e4UltimateBesottedExtraDuration:1"],
         skills: {
             technique: { name: "빈티지 개봉", desc: "적을 바로 공격하며, 전투 진입 후 모든 적을 [만취] 상태에 빠트린다. 지속 시간: 2턴. 또한, 모든 적에게 갤러거 공격력의 50%만큼 화염 속성 피해를 가한다" },
             basic: { name: "콜키지", desc: "지정된 단일 적에게 갤러거 공격력의 (100/110/110)%만큼 화염 속성 피해를 가한다" },
