@@ -3,6 +3,8 @@ export const 에바네시아 =
         name: "에바네시아", rarity: "5성", element: "물리", path: "환락", image: "images/에바네시아.webp",
         baseStats: { hp: 1048, atk: 737, def: 461, spd: 104, maxEnergy: 480 },
         statNodes: { "속도": 5, "치명타확률%": 18.7, "환락도": 18 },
+        energy: ["basic:20", "skill:30", "ultimate:5", "elationSkill:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "skillPunchline:10", "techniqueBanger:20", "talentEnergyToBanger:1", "talentBangerToEnergy:1", "talentBangerFromEnergyCap:100", "talentConversionRecursive:false", "talentFoxTrigger:energyGained", "talentFoxEnergyThreshold:240", "talentFoxEnergyConsume:240", "talentFoxEnergyGainCountCap:240", "talentFoxEnergyRestore:10", "elationSkillBanger:5", "passive1BangerTrigger:lowerOrderElationAllyBangerGain", "passive1BangerTransfer:50%", "passive3BangerTrigger:partyBangerExpire", "passive3BangerTransfer:50%", "e1FoxExtraElationSkill:1", "e1FoxExtraElationSkillBanger:10", "e2Passive1ExtraBanger:50%", "e2Passive3ExtraBanger:100%", "e6BangerExtraDuration:1", "e6UltimateEnergyRestore:120", "e6UltimateEnergyRestoreFirst:1", "e6UltimateEnergyRestoreInterval:4"],
         skills: {
             technique: { name: "낙화 · 기억파편", desc: "즉시 일정 범위 내의 모든 적을 공격한다. 전투 진입 후 모든 적에게 에바네시아 공격력의 100%만큼 물리 속성 피해를 가하고 [훌륭한 솜씨에는 보상을]을 20pt 획득한다" },
             basic: { name: "과제 · 기습점검", desc: "지정된 단일 적에게 에바네시아 공격력의 (100/110/110)%만큼 물리 속성 피해를 가한다" },
