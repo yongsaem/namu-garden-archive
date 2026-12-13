@@ -3,6 +3,8 @@ export const 브로냐 =
         name: "브로냐", rarity: "5성", element: "바람", path: "화합", image: "images/브로냐.webp",
         baseStats: { hp: 1242, atk: 582, def: 534, spd: 99, maxEnergy: 120 },
         statNodes: { "치명타피해%": 24, "효과저항%": 10, "바람피해증가%": 22.4 },
+        energy: ["basic:20", "skill:30", "ultimate:5", "talent:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "skillTarget:singleAlly", "skillAdvance:100%", "skillSelfAdvance:false", "talentAfterBasicNextActionAdvance:30|33|33%", "e1SkillSPRefundChance:50%", "e1SkillSPRefund:1", "e1SkillSPRefundCooldown:1", "e2SkillTargetAfterActionSpeedPercent:30%", "e2SkillTargetAfterActionSpeedDuration:1", "e4FollowupTrigger:otherAllyBasic", "e4FollowupCondition:targetWindWeakness", "e4FollowupAttack:1", "e4FollowupTurnLimit:1"],
         skills: {
             technique: { name: "깃발 아래", desc: "비술 발동 후 다음 전투 시작 시 모든 아군의 공격력이 15% 증가한다. 지속 시간: 2턴" },
             basic: { name: "바람의 탄환", desc: "지정된 단일 적에게 브로냐 공격력 (100/100/110)%만큼의 바람 속성 피해를 가한다" },

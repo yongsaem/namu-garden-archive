@@ -3,6 +3,8 @@ export const 케리드라 =
         name: "케리드라", rarity: "5성", element: "바람", path: "화합", image: "images/케리드라.webp",
         baseStats: { hp: 1358, atk: 621, def: 485, spd: 99, maxEnergy: 130 },
         statNodes: { "체력%": 10, "공격력%": 18, "바람피해증가%": 22.4 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueMilitaryMerit:1", "techniqueMilitaryMeritTransfer:activeCharacter", "techniqueAutoSkill:1", "techniqueSkillSP:0", "skillMilitaryMeritTarget:singleAlly", "militaryMeritUnique:true", "militaryMeritRetargetChargeReset:0", "skillCharge:1", "chargeMax:8", "chargeTitleThreshold:6", "chargeTitleAutoUpgrade:true", "titleCountsAsMilitaryMerit:true", "titleSkillSurpriseAttack:1", "surpriseAttackChargeGain:false", "surpriseAttackEndCharge:-6", "surpriseAttackEndTitleRevert:true", "ultimateCharge:2", "ultimateNoMilitaryMeritTarget:firstPartyMember", "talentMilitaryMeritBasicCharge:1", "talentMilitaryMeritSkillCharge:1", "passive2MilitaryMeritUltimateCharge:1", "passive2ChargeCondition:belowMax", "passive2TriggerLimit:1PerBattle", "passive3SkillSpeedTarget:self|militaryMeritHolder", "passive3SkillSpeed:20", "passive3SkillSpeedDuration:3", "passive3MilitaryMeritBasicEnergy:5", "passive3MilitaryMeritSkillEnergy:5", "e1SkillTargetEnergy:2"],
         skills: {
             technique: { name: "선수 우위", desc: "비술 사용 후 [군공]을 획득하고, 행동 캐릭터 변경 시 [군공]이 현재 행동 캐릭터에게 이전된다. 다음 전투 시작 시 [군공]을 보유한 캐릭터에게 자동으로 전투 스킬을 1회 발동하고, 해당 전투 스킬은 전투 스킬 포인트를 소모하지 않는다" },
             basic: { name: "캐슬링, 신속한 지휘", desc: "지정된 단일 적에게 케리드라 공격력의 (100/110/110)%만큼 바람 속성 피해를 가한다" },

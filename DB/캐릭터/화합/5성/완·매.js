@@ -3,6 +3,8 @@ export const 완매 =
         name: "완·매", rarity: "5성", element: "얼음", path: "화합", image: "images/완·매.webp",
         baseStats: { hp: 1087, atk: 660, def: 485, spd: 104, maxEnergy: 130 },
         statNodes: { "방어력%": 22.5, "속도": 5, "격파특수효과%": 37.3 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueAutoSkill:1", "techniqueSkillSP:0", "skillBuffDuration:3", "skillBuffDurationTick:selfTurnStart", "ultimateZoneDuration:2", "ultimateZoneDurationTick:selfTurnStart", "talentOtherAlliesSpeedPercent:10|10.4|10.4", "talentSpeedExcludeSelf:true", "talentSpeedActivation:battleStart", "passive2TurnStartEnergy:5", "e6UltimateZoneExtraDuration:1"],
         skills: {
             technique: { name: "매무새를 가다듬으며", desc: "비술을 사용하면 [매무새를 가다듬으며]를 획득하고 다음 전투가 시작될 때 자동으로 전투 스킬을 1회 발동하며, 이번 발동은 전투 스킬 포인트를 소모하지 않는다.시뮬레이션 우주 및 차분화 우주에서 완·매가 [매무새를 가다듬으며]를 보유했을 때 아군이 적을 선공하면 약점을 이용해 전투에 진입한 것으로 간주되며, 이번 공격은 약점 속성을 무시하고 모든 적의 강인성을 감소시킨다. 약점을 격파하면 공격자 속성의 약점 격파 효과를 발동한다. 축복을 1개 보유할 때마다 이번 공격의 강인성 감소 수치가 추가로 100% 증가하고, 적의 약점을 격파한 후 해당 적에게 격파 피해를 완·매의 얼음 속성 격파 피해의 100%만큼 가한다. (최대 20개의 축복까지 계산)" },
             basic: { name: "그윽한 일침", desc: "지정된 단일 적에게 완·매 공격력의 (100/100/110)%만큼 얼음 속성 피해를 가한다" },

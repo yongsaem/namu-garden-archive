@@ -3,6 +3,8 @@ export const 스파클 =
         name: "스파클", rarity: "5성", element: "양자", path: "화합", image: "images/스파클.webp",
         baseStats: { hp: 1397, atk: 524, def: 485, spd: 101, maxEnergy: 110 },
         statNodes: { "체력%": 28, "치명타피해%": 24, "효과저항%": 10 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartSP:3", "techniqueBattleStartEnergy:20", "skillTarget:singleAlly", "skillAdvance:50%", "skillSelfAdvance:false", "skillBuffDuration:2", "ultimateSP:6", "ultimateOverflowStore:true", "ultimateOverflowMax:10", "ultimateOverflowRestoreTrigger:allyTurnEnd", "ultimateOverflowRestoreCondition:SPBelowMax", "ultimateOverflowRestoreUntil:SPMax", "ultimateBuffDuration:3", "talentSPMaxBonus:2", "passive1BasicExtraEnergy:10", "passive1BuffedAllySPConsumeEnergy:1", "passive1BuffedAllySPConsumeEnergyPerSP:true", "passive2AllyTurnSPConsumeThreshold:3", "passive2NextSkillFree:true", "passive2FreeSkillSP:0", "passive2FreeSkillConsume:onSkill", "e1SpeedTrigger:battleStart|selfSkill", "e1SpeedPercent:15%", "e1SpeedDuration:2", "e4UltimateExtraSP:1", "e4SPMaxBonus:1"],
         skills: {
             technique: { name: "믿을 수 없는 화자", desc: "비술 사용 후 모든 아군이 20초 동안 [미혹] 상태에 진입한다. [미혹] 상태에선 적에게 들키지 않으며, [미혹] 중에 전투 진입 시 아군이 전투 스킬 포인트를 3pt 회복하고, 스파클이 에너지를 20pt 회복한다." },
             basic: { name: "모노드라마", desc: "지정된 단일 적에게 스파클 공격력의 (100/110/110)%만큼 양자 속성 피해를 가한다" },

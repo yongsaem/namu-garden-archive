@@ -3,7 +3,8 @@ export const 스파키 =
         name: "스파키", rarity: "5성", element: "화염", path: "환락", image: "images/스파키.webp",
         baseStats: { hp: 1048, atk: 640, def: 461, spd: 107, maxEnergy: 160 },
         statNodes: { "치명타확률%": 12, "치명타피해%": 13.3, "환락도": 28 },
-        energy: ["basic:00", "enhancedBasic:00", "skill:00", "enhancedSkill:00", "ultimate:00", "elationSkill:00"],
+        energy: ["basic:20", "enhancedBasic:40", "skill:00", "enhancedSkill:00", "ultimate:5", "elationSkill:5"],
+        combat: ["elationOrder:144", "basicSP:+1", "enhancedBasicSP:0", "skillSP:-1", "skillStartLivestream:true", "skillInitialEnhancedSkill:1", "skillEnhancedSkillMax:20", "skillEndsWithEnhancedBasic:true", "enhancedSkillSP:-1", "enhancedSkillFirstTriggerIncluded:true", "enhancedSkillCountsAsSkill:false", "enhancedSkillGiftPool:super|normal", "enhancedSkillSuperGiftPunchline:2", "enhancedSkillSuperGiftSP:2", "enhancedSkillNormalGiftPunchline:1", "killingPointSubstituteSP:true", "killingPointConsumptionCountsAsSP:true", "ultimatePunchline:2", "elationSkillKillingPoints:2", "passive2ElationCountThresholds:1|2|3", "passive2UltimateExtraPunchline:2|4|8", "passive2UltimateKillingPoints:1|1|4", "e1AhaTimeEndPunchline:5", "e2AhaTimeEndBonusTurn:1", "e2AhaTimeEndKillingPoints:2", "e4UltimateExtraPunchline:5"],
         skills: {
             technique: { name: "수익 전환", desc: "비술 사용 후 일정 구역 내의 적을 10초 동안 [차단] 상태에 빠트린다. [차단] 상태인 적은 아군을 발견할 수 없다.[차단] 상태에 빠진 적을 선공 시, 전투 진입 후 모든 적에게 스파키 공격력의 50%만큼 화염 속성 피해를 가하고, 아군 전투 스킬 포인트를 2pt 회복한다" },
             basic: { name: "불발됐네?", desc: "지정된 단일 적에게 스파키 공격력의 (100/110/110)%만큼 화염 속성 피해를 가한다" },

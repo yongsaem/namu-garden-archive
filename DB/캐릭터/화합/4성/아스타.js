@@ -3,6 +3,8 @@ export const 아스타 =
         name: "아스타", rarity: "4성", element: "화염", path: "화합", image: "images/아스타.webp",
         baseStats: { hp: 1023, atk: 512, def: 463, spd: 106, maxEnergy: 120 },
         statNodes: { "방어력%": 22.5, "치명타확률%": 6.7, "화염피해증가%": 22.4 },
+        energy: ["basic:20", "skill:6", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "skillHitCount:5", "skillEnergyPerHit:6", "techniqueBattleStartAttack:allEnemies", "ultimateTeamSpeedFlat:50|50|52.8", "ultimateTeamSpeedDuration:2", "ultimateTeamSpeedTick:eachAllyTurnStart", "talentChargeTrigger:hitDistinctEnemy", "talentChargePerEnemy:1", "talentChargeFireWeaknessBonus:1", "talentChargeMax:5", "talentChargeDecayStart:selfTurn2", "talentChargeDecayTick:selfTurnStart", "talentChargeDecayAmount:3", "e1SkillExtraHits:1", "e2UltimateSkipNextChargeDecay:true", "e4EnergyRegenChargeRequired:2", "e4EnergyRegenBonus:15%", "e6ChargeDecayReduction:1"],
         skills: {
             technique: { name: "미라클 플래쉬", desc: "적을 바로 공격하며, 전투 진입 후 모든 적에게 아스타 공격력 50%만큼의 화염 속성 피해를 가한다" },
             basic: { name: "스펙트럼 빔", desc: "지정된 단일 적에게 아스타 공격력 (100/100/110)%만큼의 화염 속성 피해를 가한다" },

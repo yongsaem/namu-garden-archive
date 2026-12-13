@@ -3,6 +3,8 @@ export const 로빈 =
         name: "로빈", rarity: "5성", element: "물리", path: "화합", image: "images/로빈.webp",
         baseStats: { hp: 1281, atk: 640, def: 485, spd: 102, maxEnergy: 160 },
         statNodes: { "체력%": 18, "공격력%": 28, "속도": 5 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueWaveStartEnergy:5", "skillBuffDuration:3", "skillBuffDurationTick:selfTurnStart", "ultimateConcertStart:true", "ultimateConcertAdvanceOtherAllies:100%", "ultimateConcertExcludeSelfAdvance:true", "ultimateConcertSelfActionLocked:true", "ultimateConcertSelfTurnPaused:true", "ultimateConcertCountdownSpeed:90", "ultimateConcertCountdownIndependent:true", "ultimateConcertEndTrigger:countdownTurnStart", "ultimateConcertEndImmediateSelfTurn:true", "talentAfterAllyAttackEnergy:2", "talentEnergyPerAttack:once", "passive1BattleStartAdvance:25%", "passive3SkillExtraEnergy:5", "e2ConcertTeamSpeedPercent:16%", "e2TalentExtraEnergy:1"],
         skills: {
             technique: { name: "심취의 서곡", desc: "비술 발동 후 자기 주변에 15초 동안 지속되는 특수 영역을 펼친다. 영역 내의 적은 로빈을 공격하지 않고, 영역이 전개되어 있는 동안 로빈을 따라다닌다. 영역이 전개되어 있는 동안 전투에 진입하면, 웨이브가 시작될 때마다 로빈은 에너지를 5pt 회복한다. 아군이 만든 영역 효과는 최대 1개만 존재할 수 있다" },
             basic: { name: "날갯짓으로 전해지는 노랫소리", desc: "지정된 단일 적에게 로빈 공격력의 (100/100/110)%만큼 물리 속성 피해를 가한다" },

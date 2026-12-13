@@ -3,6 +3,8 @@ export const 선데이 =
         name: "선데이", rarity: "5성", element: "허수", path: "화합", image: "images/선데이.webp",
         baseStats: { hp: 1242, atk: 640, def: 534, spd: 96, maxEnergy: 130 },
         statNodes: { "방어력%": 12.5, "치명타피해%": 37.3, "효과저항%": 18 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "skillTarget:singleAlly", "skillAdvance:100%", "skillSummonAdvance:100%", "skillHarmonyTargetAdvance:false", "skillGraceTargetSPRestore:1", "ultimateTarget:singleAlly", "ultimateTargetEnergyPercent:20%", "ultimateGraceTarget:latestNonSelf", "ultimateGraceSummon:true", "ultimateGraceDuration:3", "ultimateGraceDurationTick:selfTurnStart", "ultimateGraceReplacePrevious:true", "passive1UltimateEnergyMin:40", "passive2BattleStartEnergy:25", "e2FirstUltimateSP:2", "e4TurnStartEnergy:8"],
         skills: {
             technique: { name: "영광의 신비", desc: "비술 사용 후 다음 전투에서 선데이가 처음으로 아군에게 스킬을 발동하면 목표가 가하는 피해가 50% 증가한다, 지속 시간: 2턴" },
             basic: { name: "번쩍이는 권계", desc: "지정된 단일 적에게 선데이 공격력의 (100/110/110)%만큼 허수 속성 피해를 가한다" },

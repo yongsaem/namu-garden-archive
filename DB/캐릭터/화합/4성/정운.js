@@ -3,6 +3,8 @@ export const 정운 =
         name: "정운", rarity: "4성", element: "번개", path: "화합", image: "images/정운.webp",
         baseStats: { hp: 847, atk: 529, def: 397, spd: 112, maxEnergy: 130 },
         statNodes: { "공격력%": 28, "방어력%": 22.5, "번개피해증가%": 8 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueEnergy:50", "skillTarget:singleAlly", "skillBlessingTarget:singleAlly", "skillBlessingDuration:3", "skillBlessingUnique:true", "skillBlessingRetarget:replacePrevious", "ultimateTarget:singleAlly", "ultimateTargetEnergy:50", "ultimateBuffDuration:2", "passive1AfterSkillSelfSpeedPercent:20%", "passive1AfterSkillSelfSpeedDuration:1", "passive3TurnStartEnergy:5", "e1BlessedAllyAfterUltimateSpeedPercent:20%", "e1BlessedAllyAfterUltimateSpeedDuration:1", "e2BlessedAllyKillEnergy:5", "e2BlessedAllyKillTurnLimit:1", "e6UltimateTargetExtraEnergy:10"],
         skills: {
             technique: { name: "산들바람", desc: "비술을 발동하는 즉시 자신의 에너지를 50pt 회복한다" },
             basic: { name: "축객령", desc: "지정된 단일 적에게 정운 공격력 (100/100/110)%만큼의 번개 속성 피해를 준다" },

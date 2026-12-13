@@ -3,6 +3,8 @@ export const 한아 =
         name: "한아", rarity: "4성", element: "물리", path: "화합", image: "images/한아.webp",
         baseStats: { hp: 917, atk: 564, def: 353, spd: 110, maxEnergy: 140 },
         statNodes: { "체력%": 10, "공격력%": 28, "속도": 9 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBurdenTarget:randomEnemy", "skillBurdenTarget:singleEnemy", "burdenUnique:true", "burdenRetarget:replacePrevious", "burdenTrigger:allyBasic|allySkill|allyUltimate", "burdenTriggerCondition:attackBurdenedEnemy", "burdenActionsPerSP:2", "burdenSPRestore:1", "burdenSPRestoreMaxTriggers:2", "burdenExpire:afterSecondSPRestore", "ultimateTarget:singleAlly", "ultimateTargetSpeedSource:selfCurrentSpeed", "ultimateTargetSpeedPercent:20|20|21", "ultimateBuffDuration:2", "passive2BurdenEnemyDefeatedSP:1", "passive2BurdenEnemyDefeatedCondition:SPRestoreTriggers<=1", "passive3BurdenSPRestoreEnergy:2", "e1UltimateBuffedAllyKillAdvance:15%", "e1AdvanceTurnLimit:1", "e2AfterSkillSelfSpeedPercent:20%", "e2AfterSkillSelfSpeedDuration:1", "e4UltimateBuffExtraDuration:1"],
         skills: {
             technique: { name: "판명(判冥)", desc: "적을 바로 공격하며, 전투 진입 후 랜덤 단일 적에게 전투 스킬 효과와 동일한 [부담]을 부여한다" },
             basic: { name: "명참천필(冥讖天筆)", desc: "지정된 단일 적에게 한아 공격력 (100/100/110)%만큼의 물리 속성 피해를 준다" },

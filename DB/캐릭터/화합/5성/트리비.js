@@ -3,6 +3,8 @@ export const 트리비 =
         name: "트리비", rarity: "5성", element: "양자", path: "화합", image: "images/트리비.webp",
         baseStats: { hp: 1048, atk: 524, def: 728, spd: 96, maxEnergy: 120 },
         statNodes: { "체력%": 10, "치명타확률%": 12, "치명타피해%": 37.3 },
+        energy: ["basic:20", "skill:30", "ultimate:5", "talent:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "talentTrigger:otherAllyUltimate", "talentFollowupAttack:1", "talentTriggerLimit:1PerAlly", "talentTriggerReset:selfUltimate", "passive3BattleStartEnergy:30", "passive3AllyAttackEnergyPerTarget:1.5", "passive3AllyAttackTargetCount:distinctHitTargets", "e6UltimateExtraTalent:1"],
         skills: {
             technique: { name: "모두 다 같이 손뼉을", desc: "비술 사용 후 전투 진입 시 [신의 계시]를 획득한다, 지속 시간: 3턴" },
             basic: { name: "100층짜리 미니 로켓", desc: "지정된 단일 적에게 트리비 HP 최대치의 (30/33/33)%만큼 양자 속성 피해를 가하고, 인접한 목표에게 트리비 HP 최대치의 (15/16.5/16.5)%만큼 양자 속성 피해를 가한다" },

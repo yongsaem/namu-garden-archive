@@ -3,6 +3,8 @@ export const 개척자화합 =
         name: "개척자·화합", rarity: "5성", element: "허수", path: "화합", image: "images/개척자·화합.webp",
         baseStats: { hp: 1087, atk: 446, def: 679, spd: 105, maxEnergy: 140 },
         statNodes: { "격파특수효과%": 37.3, "효과저항%": 10, "허수피해증가%": 14.4 },
+        energy: ["basic:20", "skill:6", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "skillHitCount:5", "skillEnergyPerHit:6", "ultimateDancePartnerDuration:3", "ultimateDancePartnerTick:selfTurnStart", "talentTrigger:enemyWeaknessBreak", "talentEnergy:10|11|11", "talentEnergyPerBrokenEnemy:true", "e1FirstSkillSP:1", "e1FirstSkillLimit:1PerBattle", "e2BattleStartEnergyRegen:25%", "e2EnergyRegenDuration:3", "e2EnergyRegenTick:selfTurnStart", "e6SkillExtraHits:2"],
         skills: {
             technique: { name: "원맨 밴드, 출격!", desc: "비술 발동 후 다음 전투 시작 시 모든 아군의 격파 특수효과가 30% 증가한다. 지속 시간: 2턴" },
             basic: { name: "스윙 댄스 에티켓", desc: "지정된 단일 적에게 개척자 공격력의 (100/100/110)%만큼 허수 속성 피해를 가한다" },

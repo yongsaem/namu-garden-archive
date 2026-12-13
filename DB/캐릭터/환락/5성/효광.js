@@ -3,6 +3,8 @@ export const 효광 =
         name: "효광", rarity: "5성", element: "물리", path: "환락", image: "images/효광.webp",
         baseStats: { hp: 1242, atk: 466, def: 655, spd: 101, maxEnergy: 180 },
         statNodes: { "속도": 9, "치명타확률%": 18.7, "환락도": 10 },
+        energy: ["basic:30", "skill:30", "ultimate:5", "elationSkill:5"],
+        combat: ["basicSP:+1", "skillSP:-1","techniqueAutoSkill:1", "techniqueSkillSP:0","zoneDuration:3", "zoneDurationTick:selfTurnStart", "zonePunchlineOnBasicSkill:3","ultimatePunchline:5", "ultimateAhaBonusTurn:1", "ultimateAhaFixedPunchline:20", "ultimateAhaConsumePunchline:false","passive2ElationSP:1", "passive3BangerExtraDuration:1","e1AhaFixedPunchline:40", "e2ZoneTeamSpeed:12%"],
         skills: {
             technique: { name: "찰나의 빛, 사라진 금기", desc: "비술 사용 후, 다음 전투 시작 시 자동으로 전투 스킬을 1회 발동하며, 이번 발동은 전투 스킬 포인트를 소모하지 않는다. 효광이 파티에 있을 시, 파괴 가능한 물체를 파괴하면 즉시 「행운의 봉투」를 획득하며, 지구주마다 최대 8개 획득할 수 있다" },
             basic: { name: "공작의 명적, 대결의 기쁨", desc: "지정된 단일 적에게 효광 공격력의 (90/99/99)%만큼 물리 속성 피해를 가하고, 동시에 인접한 목표에게 효광 공격력의 (30/33/33)%만큼 물리 속성 피해를 가한다. 일반 공격이 회복하는 에너지가 30pt로 증가한다" },
