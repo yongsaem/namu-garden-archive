@@ -602,6 +602,17 @@
         const lightConeDB = Object.values(LightConeDB);
         const relicDB = Object.values(RelicDB);
 
+        // ★ 이름이 바뀐 캐릭터: 예전 이름으로 저장된 탭을 새 이름으로 이어 준다
+        const LEGACY_CHARACTER_NAMES = { "에이언즈아하": "에이언즈★아하" };
+
+        // ★ 행적(statNodes) 스탯 이름 → 계산 코드에서 쓰는 스탯 이름
+        const ELEMENTS = ["물리", "화염", "얼음", "번개", "바람", "양자", "허수"];
+        const TRACE_STAT_NAMES = {
+            "치명타확률%": "치명타 확률", "치명타피해%": "치명타 피해",
+            "격파특수효과%": "격파 특수효과", "효과명중%": "효과 명중", "효과저항%": "효과 저항",
+            ...Object.fromEntries(ELEMENTS.map(el => [`${el}피해증가%`, `${el} 속성 피해 보너스`]))
+        };
+
         // ==========================================
         // ★ 데이터 세팅
         // ==========================================
@@ -910,7 +921,11 @@
             }
 
             if (charData.statNodes) {
-                Object.entries(charData.statNodes).forEach(([tType, tVal]) => addBuffStat(tType, tVal));
+                Object.entries(charData.statNodes).forEach(([tType, tVal]) => {
+                    // 행적 속도는 고정 수치(pt)라서 %로 바꾸지 않고 그대로 더한다
+                    if (tType === "속도") { addStat("속도", Number(tVal)); return; }
+                    addBuffStat(TRACE_STAT_NAMES[tType] || tType, tVal);
+                });
             }
 
             const currentSuperimpose = selectedOptions.superimpose 
@@ -1702,6 +1717,12 @@
                 const parsed = JSON.parse(saved);
                 if (parsed.tabsData && Array.isArray(parsed.tabsData)) {
                     tabsData = [0, 1, 2, 3].map(i => ({ ...createEmptyTabState(), ...(parsed.tabsData[i] || {}) }));
+                    tabsData.forEach(tab => {
+                        const oldName = tab.options && tab.options.character;
+                        if (oldName && LEGACY_CHARACTER_NAMES[oldName]) {
+                            tab.options = { ...tab.options, character: LEGACY_CHARACTER_NAMES[oldName] };
+                        }
+                    });
                 }
                 let savedTabIdx = (typeof parsed.activeTabIndex === 'number') ? parsed.activeTabIndex : 0;
                 if (!ENABLE_SIMULATOR_TAB && savedTabIdx === 4) savedTabIdx = 0; // 스위치 꺼져있으면 1번 탭으로 강제 이동
