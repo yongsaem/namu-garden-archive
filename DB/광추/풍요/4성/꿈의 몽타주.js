@@ -7,3 +7,5 @@ export const 꿈의몽타주 = {
 꿈의몽타주.autoBuffs = {
     "속도": [8, 9, 10, 11, 12]
 };
+
+꿈의몽타주.combat = ["condTargetState:약점 격파", "condAttackEnergy:3|3.5|4|4.5|5", "condMaxPerTurn:2"];

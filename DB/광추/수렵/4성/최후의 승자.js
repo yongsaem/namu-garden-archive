@@ -7,3 +7,5 @@ export const 최후의승자 = {
 최후의승자.autoBuffs = {
     "공격력": [12, 14, 16, 18, 20]
 };
+
+최후의승자.combat = ["stackName:행운", "stackTrigger:crit", "stackMax:4", "stackCritDmg:8|9|10|11|12", "stackRemoveOn:selfTurnEnd"];

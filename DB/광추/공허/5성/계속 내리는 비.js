@@ -7,3 +7,5 @@ export const 계속내리는비 = {
 계속내리는비.autoBuffs = {
     "효과 명중": [24, 28, 32, 36, 40]
 };
+
+계속내리는비.combat = ["condTargetDebuffsAtLeast:3", "condCritRate:12|14|16|18|20", "debuffName:에테르 코드", "debuffTrigger:basic|skill|ultimate", "debuffChance:100", "debuffTargets:randomHitWithoutCode", "debuffDmgTaken:12|14|16|18|20", "debuffDuration:1"];

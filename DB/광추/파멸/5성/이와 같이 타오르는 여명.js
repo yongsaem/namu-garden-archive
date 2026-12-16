@@ -7,3 +7,5 @@ export const 이와같이타오르는여명 = {
 이와같이타오르는여명.autoBuffs = {
     "기본 속도": [12, 14, 16, 18, 20]
 };
+
+이와같이타오르는여명.combat = ["defIgnore:18|22.5|27|31.5|36", "buffName:뜨거운 태양", "buffTrigger:ultimate", "buffRemoveOn:turnStart", "buffDmgBonus:60|78|96|114|132"];

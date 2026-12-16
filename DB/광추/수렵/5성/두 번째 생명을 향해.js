@@ -7,3 +7,5 @@ export const 두번째생명을향해 = {
 두번째생명을향해.autoBuffs = {
     "격파 특수효과": [60, 70, 80, 90, 100]
 };
+
+두번째생명을향해.combat = ["breakDefIgnore:20|23|26|29|32", "condBreakEffectAtLeast:150", "condSpdPct:12|14|16|18|20"];

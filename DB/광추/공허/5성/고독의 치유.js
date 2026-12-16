@@ -7,3 +7,5 @@ export const 고독의치유 = {
 고독의치유.autoBuffs = {
     "격파 특수효과": [20, 25, 30, 35, 40]
 };        
+
+고독의치유.combat = ["ultDotDmgBonus:24|30|36|42|48", "ultDuration:2", "dotTargetKillEnergy:4|4.5|5|5.5|6"];

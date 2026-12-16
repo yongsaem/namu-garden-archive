@@ -7,3 +7,5 @@ export const 이게바로나야 = {
 이게바로나야.autoBuffs = {
     "방어력": [16, 20, 24, 28, 32]
 };
+
+이게바로나야.combat = ["ultDmgDefPct:60|75|90|105|120", "ultOncePerEnemy:true"];

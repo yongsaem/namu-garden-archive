@@ -7,3 +7,5 @@ export const 언제나불공평한운명 = {
 언제나불공평한운명.autoBuffs = {
     "방어력": [40, 46, 52, 58, 64]
 };
+
+언제나불공평한운명.combat = ["shieldGiveCritDmg:40|46|52|58|64", "shieldGiveDuration:2", "followupDebuffChance:100|115|130|145|160", "followupDebuffDmgTaken:10|11.5|13|14.5|16", "followupDebuffDuration:2"];

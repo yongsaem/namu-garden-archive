@@ -7,3 +7,5 @@ export const 그무수한봄날 = {
 그무수한봄날.autoBuffs = {
     "효과 명중": [60, 70, 80, 90, 100]
 };
+
+그무수한봄날.combat = ["debuffName:무장해제", "debuffTrigger:basic|skill|ultimate", "debuffChance:60", "debuffDmgTaken:10|12|14|16|18", "debuffDuration:2", "upgradeName:궁지 몰이", "upgradeCondTargetHasOwnDot:true", "upgradeChance:60", "upgradeExtraDmgTaken:14|16|18|20|22", "upgradeDuration:2"];

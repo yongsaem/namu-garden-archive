@@ -7,3 +7,5 @@ export const 그림자처럼뒤따르는밤 = {
 그림자처럼뒤따르는밤.autoBuffs = {
     "격파 특수효과": [28, 35, 42, 49, 56]
 };
+
+그림자처럼뒤따르는밤.combat = ["trigger:battleStart|breakDmg", "triggerSpdPct:8|9|10|11|12", "triggerDuration:2", "triggerOncePerTurn:true"];

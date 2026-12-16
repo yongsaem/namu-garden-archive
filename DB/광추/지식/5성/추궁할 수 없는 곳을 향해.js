@@ -7,3 +7,5 @@ export const 추궁할수없는곳을향해 = {
 추궁할수없는곳을향해.autoBuffs = {
     "치명타 확률": [12, 14, 16, 18, 20]
 };
+
+추궁할수없는곳을향해.combat = ["ultSkillDmgBonus:60|70|80|90|100", "ultDuration:3", "condUltEnergyAtLeast:140", "condSP:+1"];

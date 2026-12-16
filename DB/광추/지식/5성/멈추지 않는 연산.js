@@ -7,3 +7,5 @@ export const 멈추지않는연산 = {
 멈추지않는연산.autoBuffs = {
     "공격력": [8, 9, 10, 11, 12]
 };
+
+멈추지않는연산.combat = ["perHitEnemyAtkPct:4|5|6|7|8", "perHitEnemyMaxStacks:5", "perHitEnemyDuration:untilNextAttack", "condHitEnemiesAtLeast:3", "condSpdPct:8|10|12|14|16", "condDuration:1"];

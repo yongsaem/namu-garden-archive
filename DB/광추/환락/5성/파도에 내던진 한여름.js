@@ -7,3 +7,5 @@ export const 파도에내던진한여름 = {
 파도에내던진한여름.autoBuffs = {
     "치명타 확률": [18, 21, 24, 27, 30]
 };
+
+파도에내던진한여름.combat = ["buffName:바람길", "buffTrigger:elationSkill", "buffSpdPct:24|28|32|36|40", "buff2Name:물결", "buff2Trigger:elationSkillDifferentFromLast", "buff2Elation:40|55|70|85|100", "spTrigger:waveStart|elationSkill3", "spAmount:+1"];

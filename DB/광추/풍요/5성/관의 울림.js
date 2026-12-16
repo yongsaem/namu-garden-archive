@@ -7,3 +7,5 @@ export const 관의울림 = {
 관의울림.autoBuffs = {
     "공격력": [24, 28, 32, 36, 40]
 };
+
+관의울림.combat = ["perOtherEnemyHitEnergy:3|3.5|4|4.5|5", "perAttackEnergyMaxTimes:3", "ultTeamSpdFlat:12|14|16|18|20", "ultDuration:1"];

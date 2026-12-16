@@ -7,3 +7,5 @@ export const 눈부신파키의세상 = {
 눈부신파키의세상.autoBuffs = {
     "치명타 피해": [48, 56, 64, 72, 80]
 };
+
+눈부신파키의세상.combat = ["maxSpPerElationAlly:1", "maxSpBonusCap:3", "perSpSpentElationDefIgnore:5|6|7|8|9", "perSpSpentMaxStacks:4", "buffName:방송 지원", "buffTrigger:spSpentInTurn4", "buffTeamElation:20|24|28|32|36", "buffStack:false"];

@@ -7,3 +7,5 @@ export const 끝없는춤 = {
 끝없는춤.autoBuffs = {
     "치명타 확률": [8, 10, 12, 14, 16]
 };
+
+끝없는춤.combat = ["condTargetState:방어력 감소|감속", "condCritDmg:24|30|36|42|48"];

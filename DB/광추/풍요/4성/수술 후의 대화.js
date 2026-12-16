@@ -7,3 +7,5 @@ export const 수술후의대화 = {
 수술후의대화.autoBuffs = {
     "에너지 회복 효율": [8, 10, 12, 14, 16]
 };
+
+수술후의대화.combat = ["ultHealBonus:12|15|18|21|24"];

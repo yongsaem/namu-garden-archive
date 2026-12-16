@@ -7,3 +7,5 @@ export const 침묵만이 = {
 침묵만이.autoBuffs = {
     "공격력": [16, 20, 24, 28, 32]
 };
+
+침묵만이.combat = ["condEnemyCountAtMost:2", "condCritRate:12|15|18|21|24"];

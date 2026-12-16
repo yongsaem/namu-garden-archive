@@ -8,3 +8,5 @@ export const 보이는것이곧나 = {
     "공격력": [18, 21, 24, 27, 30],
     "에너지 회복 효율": [10, 12.5, 15, 17.5, 20]
 };
+
+보이는것이곧나.combat = ["ultDmgPerEnergy:0.2|0.25|0.3|0.35|0.4", "ultDmgPerEnergyMax:72|90|108|126|144", "buffName:왕의 여흥", "buffTrigger:battleStart|ultimate", "buffDuration:3", "buffTeamCritDmg:24|30|36|42|48", "buffStack:false"];

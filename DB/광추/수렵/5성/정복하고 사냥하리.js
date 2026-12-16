@@ -7,3 +7,5 @@ export const 정복하고사냥하리 = {
 정복하고사냥하리.autoBuffs = {
     "치명타 확률": [15, 17.5, 20, 22.5, 25]
 };
+
+정복하고사냥하리.combat = ["stackName:유광", "stackTrigger:followup", "stackMax:2", "stackUltDefIgnore:27|30|33|36|39", "stackLossOnSelfTurnEnd:1"];

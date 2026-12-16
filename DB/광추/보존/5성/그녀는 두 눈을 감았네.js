@@ -8,3 +8,5 @@ export const 그녀는두눈을감았네 = {
     "HP": [24, 28, 32, 36, 40],
     "에너지 회복 효율": [12, 14, 16, 18, 20]
 };
+
+그녀는두눈을감았네.combat = ["trigger:hpDecreased", "triggerTeamDmgBonus:9|10.5|12|13.5|15", "triggerDuration:2", "waveStartTeamHealLostHp:80|85|90|95|100"];

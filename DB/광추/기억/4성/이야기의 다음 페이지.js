@@ -7,3 +7,5 @@ export const 이야기의다음페이지 = {
 이야기의다음페이지.autoBuffs = {
     "HP": [16, 20, 24, 28, 32]
 };
+
+이야기의다음페이지.combat = ["memoAttackHealBonus:12|15|18|21|24", "memoAttackTargets:selfAndMemo", "memoAttackDuration:1"];

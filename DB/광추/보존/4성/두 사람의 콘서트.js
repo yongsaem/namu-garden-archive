@@ -7,3 +7,5 @@ export const 두사람의콘서트 = {
 두사람의콘서트.autoBuffs = {
     "방어력": [16, 20, 24, 28, 32]
 };
+
+두사람의콘서트.combat = ["dmgBonusPerShieldedAlly:4|5|6|7|8"];

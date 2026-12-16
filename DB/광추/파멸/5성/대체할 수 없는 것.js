@@ -7,3 +7,5 @@ export const 대체할수없는것 = {
 대체할수없는것.autoBuffs = {
     "공격력": [24, 28, 32, 36, 40]
 };
+
+대체할수없는것.combat = ["trigger:kill|hit", "triggerHealAtkPct:8|9|10|11|12", "triggerDmgBonus:24|28|32|36|40", "triggerDuration:untilSelfNextTurnEnd", "triggerStack:false", "triggerOncePerTurn:true"];

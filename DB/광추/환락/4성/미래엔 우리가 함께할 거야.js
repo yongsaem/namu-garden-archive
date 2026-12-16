@@ -7,3 +7,5 @@ export const 미래엔우리가함께할거야 = {
 미래엔우리가함께할거야.autoBuffs = {
     "치명타 피해": [12, 15, 18, 21, 24]
 };
+
+미래엔우리가함께할거야.combat = ["ultTeamElation:8|9|10|11|12", "ultDuration:1"];

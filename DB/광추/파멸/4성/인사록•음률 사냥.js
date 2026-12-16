@@ -7,3 +7,5 @@ export const 인사록음률사냥 = {
 인사록음률사냥.autoBuffs = {
     "HP": [12, 15, 18, 21, 24]
 };
+
+인사록음률사냥.combat = ["trigger:hpLost|healed", "triggerCritDmg:18|22.5|27|31.5|36", "triggerDuration:2", "triggerOncePerTurn:true"];

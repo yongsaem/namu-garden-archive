@@ -7,3 +7,5 @@ export const 피어나길기다리는꽃 = {
 피어나길기다리는꽃.autoBuffs = {
     "공격력": [16, 20, 24, 28, 32]
 };
+
+피어나길기다리는꽃.combat = ["condSamePathAlliesAtLeast:2", "condSamePathCritDmg:16|20|24|28|32", "teamBuffStack:false"];

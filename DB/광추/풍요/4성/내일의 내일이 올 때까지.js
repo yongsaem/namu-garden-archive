@@ -7,3 +7,5 @@ export const 내일의내일이올때까지 = {
 내일의내일이올때까지.autoBuffs = {
     "치유량 보너스": [12, 15, 18, 21, 24]
 };
+
+내일의내일이올때까지.combat = ["condAllyHpAtLeast:50", "condAllyDmgBonus:12|14|16|18|20"];

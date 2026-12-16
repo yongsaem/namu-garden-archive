@@ -7,3 +7,5 @@ export const 땀은많이눈물은적게 = {
 땀은많이눈물은적게.autoBuffs = {
     "치명타 확률": [12, 14, 16, 18, 20]
 };
+
+땀은많이눈물은적게.combat = ["condMemoOnField:true", "condSelfMemoDmgBonus:24|27|30|33|36"];

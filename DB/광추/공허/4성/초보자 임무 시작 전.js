@@ -7,3 +7,5 @@ export const 초보자임무시작전 = {
 초보자임무시작전.autoBuffs = {
     "효과 명중": [20, 25, 30, 35, 40]
 };
+
+초보자임무시작전.combat = ["condTargetState:방어력 감소", "condAttackEnergy:4|5|6|7|8"];

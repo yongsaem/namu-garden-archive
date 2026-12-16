@@ -7,3 +7,5 @@ export const 눈에담긴순간 = {
 눈에담긴순간.autoBuffs = {
     "치명타 피해": [36, 42, 48, 54, 60]
 };
+
+눈에담긴순간.combat = ["ultDmgPerMaxEnergy:0.36|0.42|0.48|0.54|0.6", "maxEnergyCap:180"];

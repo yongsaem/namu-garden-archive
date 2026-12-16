@@ -3,3 +3,5 @@ export const 랜도의선택 = {
         baseStats: { hp: 952, atk: 423, def: 396 },
         skill: { name: "빠른 세월", desc: "장착한 캐릭터가 피격될 확률이 증가하고 받는 피해가 16%/18%/20%/22%/24% 감소한다" }
 };
+
+랜도의선택.combat = ["aggroUp:true", "dmgReduction:16|18|20|22|24"];

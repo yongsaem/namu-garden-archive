@@ -7,3 +7,5 @@ export const 꿈은어디로돌아가야하는가 = {
 꿈은어디로돌아가야하는가.autoBuffs = {
     "격파 특수효과": [60, 70, 80, 90, 100]
 };
+
+꿈은어디로돌아가야하는가.combat = ["debuffName:궤멸", "debuffTrigger:breakDmg", "debuffDuration:2", "debuffBreakDmgTaken:24|28|32|36|40", "debuffSpdDown:20", "debuffStack:false"];

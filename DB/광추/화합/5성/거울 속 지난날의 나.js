@@ -7,3 +7,5 @@ export const 거울속지난날의나 = {
 거울속지난날의나.autoBuffs = {
     "격파 특수효과": [60, 70, 80, 90, 100]
 };
+
+거울속지난날의나.combat = ["ultTeamDmgBonus:24|28|32|36|40", "ultDuration:3", "condBreakEffectAtLeast:150", "condUltSP:+1", "waveStartTeamEnergy:10|12.5|15|17.5|20", "teamBuffStack:false"];

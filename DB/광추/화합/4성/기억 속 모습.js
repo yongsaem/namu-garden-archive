@@ -7,3 +7,5 @@ export const 기억속모습 = {
 기억속모습.autoBuffs = {
     "격파 특수효과": [28, 35, 42, 49, 56]
 };
+
+기억속모습.combat = ["attackEnergy:4|5|6|7|8", "attackEnergyOncePerTurn:true"];

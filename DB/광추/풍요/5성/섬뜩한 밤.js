@@ -7,3 +7,5 @@ export const 섬뜩한밤 = {
 섬뜩한밤.autoBuffs = {
     "에너지 회복 효율": [12, 14, 16, 18, 20]
 };
+
+섬뜩한밤.combat = ["allyUltHealLowestMaxHp:10|11|12|13|14", "healGiveAtkPct:2.4|2.8|3.2|3.6|4", "healGiveMaxStacks:5", "healGiveDuration:2"];

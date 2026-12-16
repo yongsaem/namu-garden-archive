@@ -7,3 +7,5 @@ export const 사냥감의시선 = {
 사냥감의시선.autoBuffs = {
     "효과 명중": [20, 25, 30, 35, 40]
 };
+
+사냥감의시선.combat = ["dotDmgBonus:24|30|36|42|48"];

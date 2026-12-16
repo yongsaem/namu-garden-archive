@@ -7,3 +7,5 @@ export const 순수사유의세례 = {
 순수사유의세례.autoBuffs = {
     "치명타 피해": [20, 23, 26, 29, 32]
 };
+
+순수사유의세례.combat = ["critDmgPerTargetDebuff:8|9|10|11|12", "critDmgPerTargetDebuffMax:3", "buffName:변론", "buffTrigger:ultimateAttack", "buffDuration:2", "buffDmgBonus:36|42|48|54|60", "buffFollowupDefIgnore:24|28|32|36|40"];

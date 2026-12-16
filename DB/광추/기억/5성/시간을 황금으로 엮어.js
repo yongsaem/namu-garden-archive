@@ -7,3 +7,5 @@ export const 시간을황금으로엮어 = {
 시간을황금으로엮어.autoBuffs = {
     "기본 속도": [12, 14, 16, 18, 20]
 };
+
+시간을황금으로엮어.combat = ["stackName:비단", "stackTrigger:selfOrMemoAttack", "stackMax:6", "stackSelfMemoCritDmg:9|10.5|12|13.5|15", "fullStackBasicDmgBonusPerStack:9|10.5|12|13.5|15"];

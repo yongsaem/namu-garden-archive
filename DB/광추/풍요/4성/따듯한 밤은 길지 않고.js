@@ -7,3 +7,5 @@ export const 따듯한밤은길지않고 = {
 따듯한밤은길지않고.autoBuffs = {
     "HP": [16, 20, 24, 28, 32]
 };
+
+따듯한밤은길지않고.combat = ["trigger:basic|skill", "triggerTeamHealMaxHp:2|2.5|3|3.5|4"];

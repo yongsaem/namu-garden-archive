@@ -7,3 +7,5 @@ export const 속세에서의유희 = {
 속세에서의유희.autoBuffs = {
     "치명타 피해": [32, 39, 46, 53, 60]
 };
+
+속세에서의유희.combat = ["buffName:가면", "buffTrigger:battleStart", "buffDuration:3", "buffAllyCritRate:10|11|12|13|14", "buffAllyCritDmg:28|35|42|49|56", "stackName:무지개 화염", "stackTrigger:spRecovered", "stackCountsOverflowSP:true", "stackMax:4", "fullStackBuffDuration:4"];

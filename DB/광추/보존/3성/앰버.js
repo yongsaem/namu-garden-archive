@@ -7,3 +7,5 @@ export const 앰버 = {
 앰버.autoBuffs = {
     "방어력": [16, 20, 24, 28, 32]
 };
+
+앰버.combat = ["condSelfHpBelow:50", "condDefPct:16|20|24|28|32"];

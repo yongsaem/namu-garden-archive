@@ -7,3 +7,5 @@ export const 아직전투는끝나지않았다 = {
 아직전투는끝나지않았다.autoBuffs = {
     "에너지 회복 효율": [10, 12, 14, 16, 18]
 };
+
+아직전투는끝나지않았다.combat = ["allyUltSP:+1", "allyUltSPEveryNthUlt:2", "skillNextAllyDmgBonus:30|35|40|45|50", "skillNextAllyDuration:1"];

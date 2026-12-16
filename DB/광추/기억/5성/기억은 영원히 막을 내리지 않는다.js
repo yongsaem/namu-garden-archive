@@ -7,3 +7,5 @@ export const 기억은영원히막을내리지않는다 = {
 기억은영원히막을내리지않는다.autoBuffs = {
     "속도": [6, 7.5, 9, 10.5, 12]
 };
+
+기억은영원히막을내리지않는다.combat = ["skillTeamDmgBonus:8|10|12|14|16", "skillDuration:3"];

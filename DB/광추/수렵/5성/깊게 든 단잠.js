@@ -7,3 +7,5 @@ export const 깊게든단잠 = {
 깊게든단잠.autoBuffs = {
     "치명타 피해": [30, 35, 40, 45, 50]
 };
+
+깊게든단잠.combat = ["trigger:basicOrSkillNoCrit", "triggerCritRate:36|42|48|54|60", "triggerDuration:1", "triggerCooldown:3"];

@@ -7,3 +7,5 @@ export const 천재들의안부인사 = {
 천재들의안부인사.autoBuffs = {
     "공격력": [16, 20, 24, 28, 32]
 };
+
+천재들의안부인사.combat = ["ultBasicDmgBonus:20|25|30|35|40", "ultTargets:selfAndMemo", "ultDuration:3"];

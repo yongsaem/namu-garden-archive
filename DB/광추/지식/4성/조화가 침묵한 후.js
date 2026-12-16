@@ -7,3 +7,5 @@ export const 조화가침묵한후 = {
 조화가침묵한후.autoBuffs = {
     "격파 특수효과": [28, 35, 42, 49, 56]
 };
+
+조화가침묵한후.combat = ["ultSpdPct:8|10|12|14|16", "ultDuration:2"];

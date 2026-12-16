@@ -7,3 +7,5 @@ export const 이몸이검이니 = {
 이몸이검이니.autoBuffs = {
     "치명타 피해": [20, 23, 26, 29, 32]
 };
+
+이몸이검이니.combat = ["stackName:월식", "stackTrigger:allyHit|allyHpConsumed", "stackMax:3", "stackNextAttackDmgBonus:14|16.5|19|21.5|24", "fullStackDefIgnore:12|14|16|18|20", "stackRemoveOn:attack"];

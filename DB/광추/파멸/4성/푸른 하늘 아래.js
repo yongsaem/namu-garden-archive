@@ -7,3 +7,5 @@ export const 푸른하늘아래 = {
 푸른하늘아래.autoBuffs = {
     "공격력": [16, 20, 24, 28, 32]
 };
+
+푸른하늘아래.combat = ["killCritRate:12|15|18|21|24", "killDuration:3"];

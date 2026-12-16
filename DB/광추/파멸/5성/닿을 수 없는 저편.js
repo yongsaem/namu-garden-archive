@@ -8,3 +8,5 @@ export const 닿을수없는저편 = {
     "치명타 확률": [18, 21, 24, 27, 30],
     "HP": [18, 21, 24, 27, 30]
 };
+
+닿을수없는저편.combat = ["trigger:hit|hpConsumed", "triggerDmgBonus:24|28|32|36|40", "triggerRemoveOn:attack"];

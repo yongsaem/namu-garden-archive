@@ -21,3 +21,5 @@ export const 알맞은타이밍 = {
         return Math.min(치유량, 최대치유량[index]);
     }
 };
+
+알맞은타이밍.combat = [];

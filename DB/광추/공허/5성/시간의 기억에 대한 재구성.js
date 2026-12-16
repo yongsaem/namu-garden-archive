@@ -7,3 +7,5 @@ export const 시간의기억에대한재구성 = {
 시간의기억에대한재구성.autoBuffs = {
     "효과 명중": [40, 45, 50, 55, 60]
 };
+
+시간의기억에대한재구성.combat = ["stackName:예지", "stackTrigger:hitDotTarget", "stackPerDotType:1", "stackMax:4", "stackAtkPct:5|6|7|8|9", "stackDotDefIgnore:7.2|7.9|8.6|9.3|10"];

@@ -7,3 +7,5 @@ export const 천재들의휴식 = {
 천재들의휴식.autoBuffs = {
     "공격력": [16, 20, 24, 28, 32]
 };
+
+천재들의휴식.combat = ["killCritDmg:24|30|36|42|48", "killDuration:3"];

@@ -7,3 +7,5 @@ export const 지평선의끝을향해 = {
 지평선의끝을향해.autoBuffs = {
     "공격력": [12, 15, 18, 21, 24]
 };
+
+지평선의끝을향해.combat = ["followupCritDmg:3|3.5|4|4.5|5", "followupDuration:2", "followupMaxStacks:10"];

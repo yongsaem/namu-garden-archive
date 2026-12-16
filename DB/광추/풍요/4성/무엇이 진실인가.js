@@ -7,3 +7,5 @@ export const 무엇이진실인가 = {
 무엇이진실인가.autoBuffs = {
     "격파 특수효과": [24, 30, 36, 42, 48]
 };
+
+무엇이진실인가.combat = ["basicHealMaxHp:2|2.5|3|3.5|4", "basicHealFlat:800"];

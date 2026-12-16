@@ -7,3 +7,5 @@ export const 피의불꽃이여앞길을태워라 = {
 피의불꽃이여앞길을태워라.autoBuffs = {
     "HP": [18, 21, 24, 27, 30]
 };
+
+피의불꽃이여앞길을태워라.combat = ["incomingHealBonus:20|25|30|35|40", "trigger:skill|ultimate", "triggerHpCost:6|6.5|7|7.5|8", "triggerDmgBonus:30|35|40|45|50", "condHpCostAbove:500", "condExtraDmgBonus:30|35|40|45|50", "hpCostFloor:1"];

@@ -7,3 +7,5 @@ export const 은하함락의날 = {
 은하함락의날.autoBuffs = {
     "공격력": [16, 18, 20, 22, 24]
 };
+
+은하함락의날.combat = ["condHitWeakEnemiesAtLeast:2", "condCritDmg:20|25|30|35|40", "condDuration:2"];

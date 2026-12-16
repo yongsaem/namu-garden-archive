@@ -7,3 +7,5 @@ export const 이순간처럼영원한사랑 = {
 이순간처럼영원한사랑.autoBuffs = {
     "속도": [18, 21, 24, 27, 30]
 };
+
+이순간처럼영원한사랑.combat = ["buffName:공백", "buffTrigger:memoSkillOnAlly", "buffAllEnemyDmgTaken:10|12|14|16|18", "buff2Name:시구", "buff2Trigger:memoSkillOnEnemy", "buff2TeamCritDmg:16|19|22|25|28", "bothBuffsBoost:60|65|70|75|80"];

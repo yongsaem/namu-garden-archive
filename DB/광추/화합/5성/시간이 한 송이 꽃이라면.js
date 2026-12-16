@@ -7,3 +7,5 @@ export const 시간이한송이꽃이라면 = {
 시간이한송이꽃이라면.autoBuffs = {
     "치명타 피해": [36, 42, 48, 54, 60]
 };
+
+시간이한송이꽃이라면.combat = ["followupEnergy:12", "buffName:지시", "buffTrigger:followup|battleStart", "buffDuration:2", "buffTeamCritDmg:48|60|72|84|96", "battleStartEnergy:21"];

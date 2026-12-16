@@ -7,3 +7,5 @@ export const 찰나에결정되는승리 = {
 찰나에결정되는승리.autoBuffs = {
     "치명타 피해": [12, 15, 18, 21, 24]
 };
+
+찰나에결정되는승리.combat = ["memoAllySkillTeamDmgBonus:8|10|12|14|16", "memoAllySkillDuration:3"];

@@ -7,3 +7,5 @@ export const 기억의소재 = {
 기억의소재.autoBuffs = {
     "효과 저항": [8, 10, 12, 14, 16]
 };
+
+기억의소재.combat = ["trigger:hitWithoutShield", "triggerShieldMaxHp:16|20|24|28|32", "triggerShieldDuration:2", "triggerCooldown:3", "shieldedDmgReduction:12|15|18|21|24"];

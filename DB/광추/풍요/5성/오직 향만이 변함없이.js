@@ -7,3 +7,5 @@ export const 오직향만이변함없이 = {
 오직향만이변함없이.autoBuffs = {
     "격파 특수효과": [60, 70, 80, 90, 100]
 };
+
+오직향만이변함없이.combat = ["debuffName:망우", "debuffTrigger:ultimateAttack", "debuffDuration:2", "debuffDmgTaken:10|12|14|16|18", "condBreakEffectAtLeast:150", "condExtraDmgTaken:8|10|12|14|16"];

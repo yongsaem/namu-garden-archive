@@ -7,3 +7,5 @@ export const 태양보다밝게빛나는것 = {
 태양보다밝게빛나는것.autoBuffs = {
     "치명타 확률": [18, 21, 24, 27, 30]
 };
+
+태양보다밝게빛나는것.combat = ["stackName:용의 포효", "stackTrigger:basic", "stackDuration:2", "stackMax:2", "stackAtkPct:18|21|24|27|30", "stackEnergyRegen:6|7|8|9|10"];

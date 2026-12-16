@@ -7,3 +7,5 @@ export const 먼길끝의귀로 = {
 먼길끝의귀로.autoBuffs = {
     "격파 특수효과": [60, 70, 80, 90, 100]
 };
+
+먼길끝의귀로.combat = ["debuffName:타오름", "debuffTrigger:weaknessBreak", "debuffChance:100", "debuffBreakDmgTaken:18|21|24|27|30", "debuffDuration:2", "debuffMaxStacks:2"];

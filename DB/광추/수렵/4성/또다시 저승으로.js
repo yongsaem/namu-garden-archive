@@ -7,3 +7,5 @@ export const 또다시저승으로 = {
 또다시저승으로.autoBuffs = {
     "치명타 확률": [12, 15, 18, 21, 24]
 };
+
+또다시저승으로.combat = ["critDispelChance:16|20|24|28|32", "critDispelCount:1", "critDispelOncePerTurn:true"];

@@ -7,3 +7,5 @@ export const 이상이불타는지옥 = {
 이상이불타는지옥.autoBuffs = {
     "치명타 확률": [16, 20, 24, 28, 32]
 };
+
+이상이불타는지옥.combat = ["condMaxSpAtLeast:6", "condAtkPct:40|50|60|70|80", "skillAtkPct:10|12.5|15|17.5|20", "skillAtkMaxStacks:4"];

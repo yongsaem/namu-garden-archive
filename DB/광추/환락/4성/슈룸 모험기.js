@@ -7,3 +7,5 @@ export const 슈룸모험기 = {
 슈룸모험기.autoBuffs = {
     "환락도": [12, 14, 16, 18, 20]
 };
+
+슈룸모험기.combat = ["elationSkillAllEnemyElationDmgTaken:6|7|8|9|10", "elationSkillDuration:2"];

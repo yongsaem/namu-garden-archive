@@ -7,3 +7,5 @@ export const 바람에흩날리는거짓말 = {
 바람에흩날리는거짓말.autoBuffs = {
     "속도": [18, 21, 24, 27, 30]
 };
+
+바람에흩날리는거짓말.combat = ["debuffName:망연", "debuffTrigger:attack", "debuffChance:120", "debuffTargets:allEnemies", "debuffDefDown:16|18|20|22|24", "debuffDuration:2", "debuff2Name:도난", "debuff2CondSpdAtLeast:170", "debuff2Chance:120", "debuff2DefDown:8|9|10|11|12", "debuff2Duration:2", "debuffLatestOnly:true"];

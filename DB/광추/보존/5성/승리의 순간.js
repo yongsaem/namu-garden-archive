@@ -8,3 +8,5 @@ export const 승리의순간 = {
     "방어력": [24, 28, 32, 36, 40],
     "효과 명중": [24, 28, 32, 36, 40]
 };
+
+승리의순간.combat = ["aggroUp:true", "hitDefPct:24|28|32|36|40", "hitDuration:untilSelfTurnEnd"];

@@ -7,3 +7,5 @@ export const 우주시장동향 = {
 우주시장동향.autoBuffs = {
     "방어력": [16, 20, 24, 28, 32]
 };
+
+우주시장동향.combat = ["hitBurnChance:100|105|110|115|120", "burnDmgDefPct:40|50|60|70|80", "burnDuration:2"];

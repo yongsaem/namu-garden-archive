@@ -8,3 +8,5 @@ export const 세월은흐를뿐 = {
     "HP": [18, 21, 24, 27, 30],
     "치유량 보너스": [12, 14, 16, 18, 20]
 };
+
+세월은흐를뿐.combat = ["recordHeal:true", "allyAttackExtraDmgOfRecord:36|42|48|54|60", "extraDmgTargets:randomHitEnemy", "extraDmgIgnoresBonus:true", "extraDmgOncePerTurn:true"];

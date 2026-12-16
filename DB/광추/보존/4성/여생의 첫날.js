@@ -7,3 +7,5 @@ export const 여생의첫날 = {
 여생의첫날.autoBuffs = {
     "방어력": [16, 18, 20, 22, 24]
 };
+
+여생의첫날.combat = ["battleStartTeamAllRes:8|9|10|11|12", "teamAllResStack:false"];

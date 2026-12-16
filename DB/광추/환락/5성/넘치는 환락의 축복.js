@@ -7,3 +7,5 @@ export const 넘치는환락의축복 = {
 넘치는환락의축복.autoBuffs = {
     "공격력": [20, 25, 30, 35, 40]
 };
+
+넘치는환락의축복.combat = ["skillOrUltOnSingleAllyTargetElation:12|15|18|21|24", "skillOrUltOnSingleAllyDuration:2"];

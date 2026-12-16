@@ -7,3 +7,5 @@ export const 그녀의불꽃을잊지말라 = {
 그녀의불꽃을잊지말라.autoBuffs = {
     "격파 특수효과": [60, 75, 90, 105, 120]
 };
+
+그녀의불꽃을잊지말라.combat = ["battleStartBreakDmgBonus:32|42|52|62|72", "battleStartTargets:selfAndInitiator", "battleStartFallback:highestBreakEffectAlly", "battleStartStack:false", "implantWeaknessSP:+1", "implantWeaknessMaxTimes:1", "implantWeaknessResetOn:ultimate"];

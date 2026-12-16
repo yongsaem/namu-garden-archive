@@ -7,3 +7,5 @@ export const 고민그리고행복 = {
 고민그리고행복.autoBuffs = {
     "치명타 확률": [18, 21, 24, 27, 30]
 };
+
+고민그리고행복.combat = ["followupDmgBonus:30|35|40|45|50", "debuffName:온순", "debuffTrigger:followup", "debuffMaxStacks:2", "debuffTeamCritDmgPerStack:12|14|16|18|20"];

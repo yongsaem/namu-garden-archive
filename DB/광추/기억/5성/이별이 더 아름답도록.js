@@ -7,3 +7,5 @@ export const 이별이더아름답도록 = {
 이별이더아름답도록.autoBuffs = {
     "HP": [30, 37.5, 45, 52.5, 60]
 };
+
+이별이더아름답도록.combat = ["buffName:저승의 꽃", "buffTrigger:selfOrMemoHpLossOnOwnTurn", "buffSelfMemoDefIgnore:30|35|40|45|50", "buffDuration:2", "memoGoneAdvance:12|15|18|21|24", "memoGoneMaxTimes:1", "memoGoneResetOn:ultimate"];

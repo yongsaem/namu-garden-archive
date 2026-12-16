@@ -7,3 +7,5 @@ export const 도망칠곳은없다 = {
 도망칠곳은없다.autoBuffs = {
     "공격력": [24, 30, 36, 42, 48]
 };
+
+도망칠곳은없다.combat = ["killHealAtkPct:12|15|18|21|24"];

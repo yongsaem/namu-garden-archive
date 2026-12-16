@@ -7,3 +7,5 @@ export const 내일을위한여정 = {
 내일을위한여정.autoBuffs = {
     "공격력": [16, 20, 24, 28, 32]
 };
+
+내일을위한여정.combat = ["ultDmgBonus:18|21|24|27|30", "ultDuration:1"];

@@ -7,3 +7,5 @@ export const 저기나여기있어 = {
 저기나여기있어.autoBuffs = {
     "HP": [8, 9, 10, 11, 12]
 };
+
+저기나여기있어.combat = ["skillHealBonus:16|19|22|25|28", "skillDuration:2"];

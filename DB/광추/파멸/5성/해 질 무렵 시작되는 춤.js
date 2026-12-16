@@ -7,3 +7,5 @@ export const 해질무렵시작되는춤 = {
 해질무렵시작되는춤.autoBuffs = {
     "치명타 피해": [36, 42, 48, 54, 60]
 };
+
+해질무렵시작되는춤.combat = ["aggroUp:true", "stackName:화염의 춤", "stackTrigger:ultimate", "stackDuration:2", "stackMax:2", "stackFollowupDmgBonus:36|42|48|54|60"];

@@ -7,3 +7,5 @@ export const 값을매길수없는건희망뿐 = {
 값을매길수없는건희망뿐.autoBuffs = {
     "치명타 확률": [16, 19, 22, 25, 28]
 };
+
+값을매길수없는건희망뿐.combat = ["critDmgThreshold:120", "critDmgStep:20", "perStepFollowupDmgBonus:12|14|16|18|20", "maxSteps:4", "trigger:battleStart|basic", "triggerUltFollowupDefIgnore:20|24|28|32|36", "triggerDuration:2"];

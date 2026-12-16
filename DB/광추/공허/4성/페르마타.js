@@ -8,3 +8,5 @@ export const 페르마타 = {
 페르마타.autoBuffs = {
     "격파 특수효과": [16, 20, 24, 28, 32]
 };
+
+페르마타.combat = ["condTargetState:감전|풍화", "condDmgBonus:16|20|24|28|32", "condAppliesToDot:true"];

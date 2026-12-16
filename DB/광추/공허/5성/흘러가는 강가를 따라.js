@@ -7,3 +7,5 @@ export const 흘러가는강가를따라 = {
 흘러가는강가를따라.autoBuffs = {
     "치명타 피해": [36, 42, 48, 54, 60]
 };
+
+흘러가는강가를따라.combat = ["debuffName:포영", "debuffTrigger:hit", "debuffDuration:1", "debuffOncePerEnemyPerAttack:true", "condDmgBonus:24|28|32|36|40", "condUltExtraDmgBonus:24|28|32|36|40"];
