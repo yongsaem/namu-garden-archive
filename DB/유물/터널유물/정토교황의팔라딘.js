@@ -10,3 +10,5 @@ export const 정토교황의팔라딘 = {
 };
 정토교황의팔라딘.set4Buffs = {
 };
+
+정토교황의팔라딘.combat = ["4pc.shieldBonus:20"];

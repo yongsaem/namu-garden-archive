@@ -7,3 +7,5 @@ export const 겁화연등의연마궁 = {
 겁화연등의연마궁.set2Buffs = {
     "속도": 6
 };
+
+겁화연등의연마궁.combat = ["condTargetWeakness:화염", "hitBreakEffect:40", "hitDuration:1"];

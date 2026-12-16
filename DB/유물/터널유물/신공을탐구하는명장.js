@@ -10,3 +10,5 @@ export const 신공을탐구하는명장 = {
 };
 신공을탐구하는명장.set4Buffs = {
 };
+
+신공을탐구하는명장.combat = ["4pc.condTargetState:방어력 감소", "4pc.condCritDmg:28", "4pc.buffName:연소 촉진", "4pc.buffTrigger:applyDefDown", "4pc.buffTeamDmgBonus:15", "4pc.buffDuration:2", "4pc.teamBuffStack:false", "4pc.buffResetOn:selfAttack"];

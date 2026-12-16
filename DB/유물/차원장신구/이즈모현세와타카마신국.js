@@ -7,3 +7,5 @@ export const 이즈모현세와타카마신국 = {
 이즈모현세와타카마신국.set2Buffs = {
     "공격력": 12
 };
+
+이즈모현세와타카마신국.combat = ["battleStartCondSamePathAlliesAtLeast:1", "condCritRate:12"];

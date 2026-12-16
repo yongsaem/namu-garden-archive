@@ -10,3 +10,5 @@ export const 거친파도를헤치는선장 = {
 };
 거친파도를헤치는선장.set4Buffs = {
 };
+
+거친파도를헤치는선장.combat = ["4pc.stackName:조력", "4pc.stackTrigger:targetedByAllySkill", "4pc.stackMax:2", "4pc.ultConsumeFullStackAtkPct:48", "4pc.buffDuration:1"];

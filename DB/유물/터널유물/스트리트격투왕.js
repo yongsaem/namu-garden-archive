@@ -10,3 +10,5 @@ export const 스트리트격투왕 = {
 };
 스트리트격투왕.set4Buffs = {
 };
+
+스트리트격투왕.combat = ["4pc.attackOrHitAtkPct:5", "4pc.stackMax:5", "4pc.stackDuration:battle"];

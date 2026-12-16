@@ -10,3 +10,5 @@ export const 별처럼빛나는천재 = {
 };
 별처럼빛나는천재.set4Buffs = {
 };
+
+별처럼빛나는천재.combat = ["4pc.defIgnore:10", "4pc.condTargetWeakness:양자", "4pc.condDefIgnore:10"];

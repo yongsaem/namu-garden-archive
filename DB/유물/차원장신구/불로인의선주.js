@@ -7,3 +7,5 @@ export const 불로인의선주 = {
 불로인의선주.set2Buffs = {
     "HP": 12
 };
+
+불로인의선주.combat = ["condSpdAtLeast:120", "teamAtkPct:8"];

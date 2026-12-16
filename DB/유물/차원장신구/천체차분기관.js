@@ -7,3 +7,5 @@ export const 천체차분기관 = {
 천체차분기관.set2Buffs = {
     "치명타 피해": 16
 };
+
+천체차분기관.combat = ["condCritDmgAtLeast:120", "battleStartCritRate:60", "buffRemoveOn:firstAttackEnd"];

@@ -10,3 +10,5 @@ export const 개선가를울리는영웅 = {
 };
 개선가를울리는영웅.set4Buffs = {
 };
+
+개선가를울리는영웅.combat = ["4pc.condMemoOnField:true", "4pc.condSpdPct:6", "4pc.memoAttackCritDmg:30", "4pc.memoAttackTargets:selfAndMemo", "4pc.memoAttackDuration:2"];

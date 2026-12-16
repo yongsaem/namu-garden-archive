@@ -14,3 +14,5 @@ export const 도적국탈리아 = {
         return 속도 >= 145 ? 20 : 0;
     }
 };
+
+도적국탈리아.combat = [];

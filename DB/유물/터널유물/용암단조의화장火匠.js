@@ -10,3 +10,5 @@ export const 용암단조의화장 = {
 };
 용암단조의화장.set4Buffs = {
 };
+
+용암단조의화장.combat = ["4pc.skillDmgBonus:12", "4pc.ultNextAttackFireDmgBonus:12"];

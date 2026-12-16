@@ -10,3 +10,5 @@ export const 꿈같은유희속별을밝히는연극인 = {
 };
 꿈같은유희속별을밝히는연극인.set4Buffs = {
 };
+
+꿈같은유희속별을밝히는연극인.combat = ["4pc.skillOrUltOnOtherSingleAllyElation:16", "4pc.buffDuration:3", "4pc.condResourceName:훌륭한 솜씨에는 보상을", "4pc.condResourceAtLeast:10", "4pc.condTeamCritDmg:12", "4pc.condDuration:3"];

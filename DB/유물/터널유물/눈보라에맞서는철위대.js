@@ -9,3 +9,5 @@ export const 눈보라에맞서는철위대 = {
 };
 눈보라에맞서는철위대.set4Buffs = {
 };
+
+눈보라에맞서는철위대.combat = ["2pc.dmgReduction:8", "4pc.turnStartCondSelfHpAtMost:50", "4pc.turnStartHealMaxHp:8", "4pc.turnStartEnergy:5"];

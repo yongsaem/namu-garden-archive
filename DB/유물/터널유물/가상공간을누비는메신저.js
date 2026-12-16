@@ -10,3 +10,5 @@ export const 가상공간을누비는메신저 = {
 };
 가상공간을누비는메신저.set4Buffs = {
 };
+
+가상공간을누비는메신저.combat = ["4pc.ultOnAllyTeamSpdPct:12", "4pc.buffDuration:1", "4pc.teamBuffStack:false"];

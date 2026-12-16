@@ -7,3 +7,5 @@ export const 기묘한나나낙원 = {
 기묘한나나낙원.set2Buffs = {
     "치명타 피해": 16
 };
+
+기묘한나나낙원.combat = ["condSummonOnField:true", "condCritDmg:32"];

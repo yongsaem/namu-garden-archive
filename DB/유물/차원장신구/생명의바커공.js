@@ -7,3 +7,5 @@ export const 생명의바커공 = {
 생명의바커공.set2Buffs = {
     "에너지 회복 효율": 5
 };
+
+생명의바커공.combat = ["condSpdAtLeast:120", "battleStartAdvance:40"];

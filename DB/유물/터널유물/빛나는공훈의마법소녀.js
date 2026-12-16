@@ -10,3 +10,5 @@ export const 빛나는공훈의마법소녀 = {
 };
 빛나는공훈의마법소녀.set4Buffs = {
 };
+
+빛나는공훈의마법소녀.combat = ["4pc.elationDmgDefIgnore:10", "4pc.memoShare:true", "4pc.perTeamPunchline5DefIgnore:1", "4pc.perTeamPunchlineMaxStacks:10"];

@@ -7,3 +7,5 @@ export const 텐고쿠라이브스트리밍 = {
 텐고쿠라이브스트리밍.set2Buffs = {
     "치명타 피해": 16
 };
+
+텐고쿠라이브스트리밍.combat = ["condSpSpentInTurnAtLeast:3", "condCritDmg:32", "condDuration:3"];

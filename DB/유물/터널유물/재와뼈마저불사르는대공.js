@@ -1,6 +1,8 @@
 export const 재와뼈마저불사르는대공 = {
     name: "재와 뼈마저 불사르는 대공",
     type: "tunnel",
-    effect2pc: "추가 공격 피해 20% 증가",
-    effect4pc: "장착한 캐릭터가 추가 공격을 가할 시, 추가 공격이 가한 피해 횟수에 따라 피해를 가할 때마다 장착한 캐릭터의 공격력이 6% 증가한다. 최대 중첩수: 8회. 지속시간: 3턴. 해당 효과는 장착한 캐릭터가 다음번 추가 공격 발동 시 해제된다"
+    effect2pc: "추가 공격으로 가하는 피해 20% 증가",
+    effect4pc: "장착한 캐릭터가 추가 공격을 가할 시, 추가 공격이 가한 피해 횟수에 따라 피해를 가할 때마다 장착한 캐릭터의 공격력이 6% 증가한다. 최대 중첩수: 8회. 지속 시간: 3턴. 해당 효과는 장착한 캐릭터가 다음 추가 공격 발동 시 해제된다"
 };
+
+재와뼈마저불사르는대공.combat = ["2pc.followupDmgBonus:20", "4pc.followupPerHitAtkPct:6", "4pc.stackMax:8", "4pc.stackDuration:3", "4pc.stackResetOn:nextFollowup"];

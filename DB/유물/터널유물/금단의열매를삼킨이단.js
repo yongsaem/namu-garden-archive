@@ -10,3 +10,5 @@ export const 금단의열매를삼킨이단 = {
 };
 금단의열매를삼킨이단.set4Buffs = {
 };
+
+금단의열매를삼킨이단.combat = ["4pc.basicDmgBonus:36", "4pc.basicAtkPct:20", "4pc.basicAtkDuration:2"];

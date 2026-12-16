@@ -7,3 +7,5 @@ export const 추락한별의출항지 = {
 추락한별의출항지.set2Buffs = {
     "치명타 확률": 8
 };
+
+추락한별의출항지.combat = ["battleStartCondSelfAndAllyTrailblaze:true", "condCritDmg:32"];

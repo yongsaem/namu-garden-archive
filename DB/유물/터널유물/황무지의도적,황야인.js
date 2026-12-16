@@ -10,3 +10,5 @@ export const 황무지의도적황야인 = {
 };
 황무지의도적황야인.set4Buffs = {
 };
+
+황무지의도적황야인.combat = ["4pc.vsDebuffedCritRate:10", "4pc.vsImprisonedCritDmg:20"];

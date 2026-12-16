@@ -10,3 +10,5 @@ export const 혹한밀림의사냥꾼 = {
 };
 혹한밀림의사냥꾼.set4Buffs = {
 };
+
+혹한밀림의사냥꾼.combat = ["4pc.ultCritDmg:25", "4pc.buffDuration:2"];

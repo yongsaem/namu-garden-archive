@@ -7,3 +7,5 @@ export const 아공간이상사물수용소 = {
 아공간이상사물수용소.set2Buffs = {
     "속도": 6
 };
+
+아공간이상사물수용소.combat = ["condSpdAtLeast:145", "battleStartTeamBreakEffect:18", "teamBuffStack:false"];

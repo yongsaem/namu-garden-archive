@@ -10,3 +10,5 @@ export const 장수를원하는제자 = {
 };
 장수를원하는제자.set4Buffs = {
 };
+
+장수를원하는제자.combat = ["4pc.hitOrAllyHpCostCritRate:8", "4pc.buffDuration:2", "4pc.buffMaxStacks:2"];

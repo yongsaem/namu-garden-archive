@@ -7,3 +7,5 @@ export const 주인없는황폐한별츠가냐 = {
 주인없는황폐한별츠가냐.set2Buffs = {
     "치명타 확률": 4
 };
+
+주인없는황폐한별츠가냐.combat = ["killCritDmg:4", "killMaxStacks:10"];

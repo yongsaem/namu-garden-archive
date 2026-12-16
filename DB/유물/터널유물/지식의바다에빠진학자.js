@@ -10,3 +10,5 @@ export const 지식의바다에빠진학자 = {
 };
 지식의바다에빠진학자.set4Buffs = {
 };
+
+지식의바다에빠진학자.combat = ["4pc.skillUltDmgBonus:20", "4pc.ultNextSkillDmgBonus:25"];

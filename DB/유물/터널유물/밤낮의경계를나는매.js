@@ -10,3 +10,5 @@ export const 밤낮의경계를나는매 = {
 };
 밤낮의경계를나는매.set4Buffs = {
 };
+
+밤낮의경계를나는매.combat = ["4pc.ultAdvance:25"];

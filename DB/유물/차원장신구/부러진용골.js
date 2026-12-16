@@ -7,3 +7,5 @@ export const 부러진용골 = {
 부러진용골.set2Buffs = {
     "효과 저항": 10
 };
+
+부러진용골.combat = ["condEffectResAtLeast:30", "teamCritDmg:10"];

@@ -14,3 +14,5 @@ export const 범은하상사 = {
         return Math.min(효과명중 * 0.25, 25);
     }
 };
+
+범은하상사.combat = [];

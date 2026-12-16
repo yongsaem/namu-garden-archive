@@ -10,3 +10,5 @@ export const 천지를재창조한구세주 = {
 };
 천지를재창조한구세주.set4Buffs = {
 };
+
+천지를재창조한구세주.combat = ["4pc.trigger:basicOrSkill", "4pc.condMemoOnField:true", "4pc.selfMemoHpPct:24", "4pc.teamDmgBonus:15", "4pc.buffRemoveOn:nextBasicOrSkillEnd"];

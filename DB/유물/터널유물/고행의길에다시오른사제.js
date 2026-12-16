@@ -10,3 +10,5 @@ export const 고행의길에다시오른사제 = {
 };
 고행의길에다시오른사제.set4Buffs = {
 };
+
+고행의길에다시오른사제.combat = ["4pc.skillOrUltOnSingleAllyCritDmg:18", "4pc.buffDuration:2", "4pc.buffMaxStacks:2"];

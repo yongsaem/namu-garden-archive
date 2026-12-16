@@ -10,3 +10,5 @@ export const 천명에응해먼길을떠난점술가 = {
 };
 천명에응해먼길을떠난점술가.set4Buffs = {
 };
+
+천명에응해먼길을떠난점술가.combat = ["4pc.preBattleSpdThresholds:120|160", "4pc.condCritRate:10|18", "4pc.firstElationSkillTeamElation:10", "4pc.teamBuffStack:false"];

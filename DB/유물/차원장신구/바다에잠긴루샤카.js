@@ -7,3 +7,5 @@ export const 바다에잠긴루샤카 = {
 바다에잠긴루샤카.set2Buffs = {
     "에너지 회복 효율": 5
 };
+
+바다에잠긴루샤카.combat = ["condWearerNotFirstSlot:true", "firstSlotAllyAtkPct:12"];

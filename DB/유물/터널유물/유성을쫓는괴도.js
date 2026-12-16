@@ -11,3 +11,5 @@ export const 유성을쫓는괴도 = {
 유성을쫓는괴도.set4Buffs = {
     "격파 특수효과": 16
 };
+
+유성을쫓는괴도.combat = ["4pc.weaknessBreakEnergy:3"];

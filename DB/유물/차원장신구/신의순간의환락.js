@@ -7,3 +7,5 @@ export const 신의순간의환락 = {
 신의순간의환락.set2Buffs = {
     "속도": 6
 };
+
+신의순간의환락.combat = ["condElationAtLeast:40", "battleStartAdvance:40"];

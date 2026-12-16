@@ -11,3 +11,5 @@ export const 바람과구름을가르는용맹함 = {
 바람과구름을가르는용맹함.set4Buffs = {
     "치명타 확률": 6
 };
+
+바람과구름을가르는용맹함.combat = ["4pc.followupUltDmgBonus:36", "4pc.buffDuration:1"];

@@ -11,3 +11,5 @@ export const 들이삭과동행하는거너 = {
 들이삭과동행하는거너.set4Buffs = {
     "속도": 6
 };
+
+들이삭과동행하는거너.combat = ["4pc.basicDmgBonus:10"];

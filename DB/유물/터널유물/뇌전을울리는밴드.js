@@ -10,3 +10,5 @@ export const 뇌전을울리는밴드 = {
 };
 뇌전을울리는밴드.set4Buffs = {
 };
+
+뇌전을울리는밴드.combat = ["4pc.skillAtkPct:20", "4pc.skillAtkDuration:1"];

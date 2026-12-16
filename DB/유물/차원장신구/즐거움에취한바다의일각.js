@@ -7,3 +7,5 @@ export const 즐거움에취한바다의일각 = {
 즐거움에취한바다의일각.set2Buffs = {
     "공격력": 12
 };
+
+즐거움에취한바다의일각.combat = ["condAtkThresholds:2400|3600", "condDotDmgBonus:12|24"];
