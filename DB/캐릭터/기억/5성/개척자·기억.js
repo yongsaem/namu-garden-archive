@@ -2,7 +2,9 @@ export const 개척자기억 =
 {
         name: "개척자·기억", rarity: "5성", element: "얼음", path: "기억", image: "images/개척자·기억.webp",
         baseStats: { hp: 1048, atk: 543, def: 631, spd: 103, maxEnergy: 160 },
-        statNodes: { "체력%": 10, "공격력%": 18, "치명타피해%": 37.3 },
+        statNodes: { "체력%": 14, "공격력%": 14, "치명타피해%": 37.3 },
+        energy: ["basic:20", "enhancedBasic:30", "skill:30", "ultimate:5", "memoSkill:10", "memoSkill2:10"],
+        combat: ["basicSP:+1", "enhancedBasicSP:+1", "skillSP:-1", "techniqueTrigger:battleStart", "techniqueEnemyActionDelay:50%", "techniqueBattleStartAttack:allEnemies", "skillSummon:mem", "skillExistingMemHeal:true", "skillMemCharge:10%", "ultimateSummon:mem", "ultimateMemCharge:40%", "enhancedBasicEpicCost:1", "enhancedBasicCleanseMemControl:true", "enhancedBasicMemCharge:10%", "enhancedBasicCondition:epicAndMemOnField", "memBaseSpeed:130", "talentTeamEnergyPerMemCharge:10", "talentMemChargePerStep:1%", "memChargeMax:100%", "memoSkillHits:4", "memoSkillAoE:1", "memChargeFullImmediateAction:true", "memChargeFullNextAction:memoSkill2", "memoSkill2Target:singleAlly", "memoSkill2Advance:100%", "memoSkill2SelfAdvance:false", "memoSkill2BuffDuration:3", "memoTalent2SummonCharge:50%", "memoTalent3DisappearSelfAdvance:25%", "passive1BattleStartAdvance:30%", "passive1FirstSummonCharge:40%", "passive2MemoSkillCharge:5%", "passive4UltimateEpic:1", "passive4EpicMax:2", "e1BuffSpreadToMemosprite:true", "e2OtherMemospriteActionEnergy:8", "e2TurnLimit:1", "e2Reset:selfTurnStart", "e4ZeroEnergyAllySkillMemCharge:3%"],
         skills: {
             technique: { name: "되살아난 기억", desc: "비술 사용 후 10초 동안 지속되는 특수 영역을 만든다. 특수 영역 내에 있는 적은 시간 정지 상태에 빠진다. 시간 정지 상태의 적은 움직일 수 없다.시간 정지 상태의 적과 전투에 진입하면 모든 적의 행동 게이지가 50% 감소하고, 모든 적에게 개척자 공격력의 100%만큼 얼음 속성 피해를 가한다.아군이 만든 영역 효과는 최대 1개만 존재할 수 있다" },
             basic: { name: "나한테 맡겨!", desc: "지정된 단일 적에게 개척자 공격력의 (100/100/110)%만큼 얼음 속성 피해를 가한다" },
@@ -19,7 +21,7 @@ export const 개척자기억 =
         passives: {
             passive1: { name: "추념의 지팡이", desc: "전투 시작 시 개척자의 행동 게이지가 30% 증가한다. 미미를 처음 소환할 시 미미는 충전을 40% 획득한다" },
             passive2: { name: "자그마한 서사시", desc: "미미가 [나쁜 녀석! 성가셔!] 발동 시 즉시 충전을 5% 획득한다" },
-            passive3: { name: "자석과 사슬", desc: "[미미의 응원] 효과를 보유한 아군의 에너지 최대치가 100pt보다 높을 경우, 10pt를 초과할 때마다 [미미의 응원]으로 가하는 확정 피해 배율이 추가로 2% 증가하고, 최대 20% 증가한다" },
+            passive3: { name: "자석과 사슬", desc: "[미미의 응원]을 보유한 아군의 에너지 최대치가 100pt보다 높을 경우, 10pt를 초과할 때마다 [미미의 응원]으로 가하는 확정 피해 배율이 추가로 2% 증가하고, 최대 20% 증가한다" },
             passive4: { name: "미완의 에필로그", desc: "필살기 발동 후 [서사시]를 1스택 획득하며, 최대 2스택 보유할 수 있다. [서사시]를 보유한 상태에서 미미가 필드에 있을 시 일반 공격이 [내일을, 함께 써내려 가자!]로 강화된다" }
         },
         eidolons: {

@@ -3,6 +3,8 @@ export const 단항음월 =
         name: "단항·음월", rarity: "5성", element: "허수", path: "파멸", image: "images/단항·음월.webp",
         baseStats: { hp: 1242, atk: 699, def: 364, spd: 102, maxEnergy: 140 },
         statNodes: { "체력%": 10, "치명타확률%": 12, "허수피해증가%": 22.4 },
+        energy: ["basic:20", "enhancedBasic1:30", "enhancedBasic2:35", "enhancedBasic3:40", "skill:00", "ultimate:5"],
+        combat: ["basicSP:+1", "enhancedBasic1SP:-1", "enhancedBasic2SP:-2", "enhancedBasic3SP:-3", "skillSP:0", "techniqueBattleStartAttack:allEnemies", "techniqueSquama:1", "basicHits:2", "enhancedBasic1Hits:3", "enhancedBasic2Hits:5", "enhancedBasic3Hits:7", "skillEnhanceMax:3", "skillCountsAsSkill:false", "skillEndsTurn:false", "outroarFromHit:4", "outroarMaxStacks:4", "outroarDuration:untilTurnEnd", "ultimateSquama:2", "squamaMax:3", "squamaSubstituteSP:true", "squamaCountsAsSP:true", "talentRighteousHeartMaxStacks:6", "passive1BattleStartEnergy:15", "passive2ControlResist:35%", "e1RighteousHeartMaxBonus:4", "e1ExtraStackPerHit:1", "e2UltimateSelfAdvance:100%", "e2UltimateExtraSquama:1", "e4OutroarExtendToNextTurnEnd:true", "e6MaxStacks:3"],
         skills: {
             technique: { name: "천공을 가르는 용오름", desc: "비술을 사용하면 20초 동안 [용의 도약] 상태에 진입한다. [용의 도약] 상태에서 공격을 사용하면 빠른 속도로 전방을 향해 일정 거리 이동하고 접촉한 적을 공격한다. 빠른 이동 중에는 적의 모든 공격을 막을 수 있다. [용의 도약] 상태에서 적을 공격해 전투에 진입하면 모든 적에게 단항·음월 공격력의 120%만큼 허수 속성 피해를 주고, [역린]을 1개 획득한다" },
             basic: { name: "연화", desc: "지정된 단일 적에게 2단 공격을 발동하여 단항·음월 공격력의 (100/110/110)%만큼 허수 속성 피해를 준다" },

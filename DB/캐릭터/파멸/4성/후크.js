@@ -2,7 +2,9 @@ export const 후크 =
 {
         name: "후크", rarity: "4성", element: "화염", path: "파멸", image: "images/후크.webp",
         baseStats: { hp: 1341, atk: 617, def: 353, spd: 94, maxEnergy: 120 },
-        statNodes: { "체력%": 18, "공격력%": 24, "치명타피해%": 13.3 },
+        statNodes: { "체력%": 18, "공격력%": 28, "치명타피해%": 13.3 },
+        energy: ["basic:20", "skill:30", "enhancedSkill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "enhancedSkillSP:-1", "techniqueBattleStartAttack:randomEnemy", "techniqueBurnChance:100%", "techniqueBurnDuration:3", "skillBurnChance:100%", "burnDuration:2", "burnTick:enemyTurnStart", "ultimateNextSkillEnhanced:true", "talentAdditionalDamageTrigger:attackBurnedEnemy", "talentExtraEnergy:5", "passive2ControlResist:35%", "passive3UltimateSelfAdvance:20%", "passive3UltimateExtraEnergy:5", "e2SkillBurnExtend:1", "e4TalentAdjacentBurnChance:100%"],
         skills: {
             technique: { name: "윽! 완전 난장판", desc: "적을 바로 공격하며, 전투 진입 후 랜덤 단일 적에게 후크 공격력의 50%만큼 화염 속성 피해를 가하고, 각 단일 적을 100%의 기본 확률로 연소 상태에 빠트린다. 지속 시간: 3턴 연소 상태의 적은 새로운 턴이 시작될 때마다 후크 공격력 50%만큼의 화염 속성 지속 피해를 받는다" },
             basic: { name: "이봐! 불조심!", desc: "지정된 단일 적에게 후크 공격력 (100/110/110)%만큼의 화염 속성 피해를 준다" },

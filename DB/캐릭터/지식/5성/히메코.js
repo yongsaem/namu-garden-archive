@@ -3,6 +3,8 @@ export const 히메코 =
         name: "히메코", rarity: "5성", element: "화염", path: "지식", image: "images/히메코.webp",
         baseStats: { hp: 1048, atk: 757, def: 437, spd: 96, maxEnergy: 120 },
         statNodes: { "공격력%": 18, "효과저항%": 10, "화염피해증가%": 22.4 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueVulnerabilityChance:100%", "techniqueDuration:2", "skillTarget:singleEnemy|adjacent", "ultimateKillEnergy:5", "talentBreakCharge:1", "chargeMax:3", "talentBattleStartCharge:1", "talentFollowupTrigger:allyAttackAtMaxCharge", "talentFollowupTargets:allEnemies", "talentChargeConsume:all", "passive1AfterAttackBurnChance:50%", "burnDuration:2", "burnTick:enemyTurnStart", "e1FollowupSpeedPercent:20%", "e1SpeedDuration:2", "e4SkillBreakExtraCharge:1", "e6UltimateExtraHits:2"],
         skills: {
             technique: { name: "불완전 연소", desc: "비술 사용 후 15초 동안 지속되는 특수영역을 하나 만든다. 특수 영역 안에 있는 적은 전투 진입 후 100%의 기본 확률로 받는 화염 속성 피해가 10% 증가한다. 지속 시간: 2턴. 아군이 만든 영역 효과는 최대 1개만 존재할 수 있다" },
             basic: { name: "무장 조율", desc: "지정된 단일 적에게 히메코 공격력 (100/110/110)%만큼의 화염 속성 피해를 가한다" },

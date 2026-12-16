@@ -3,6 +3,8 @@ export const 게파드 =
         name: "게파드", rarity: "5성", element: "얼음", path: "보존", image: "images/게파드.webp",
         baseStats: { hp: 1397, atk: 543, def: 655, spd: 92, maxEnergy: 100 },
         statNodes: { "방어력%": 12.5, "효과저항%": 18, "얼음피해증가%": 22.4 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartTeamShield:true", "techniqueShieldDuration:2", "skillFreezeChance:65%", "freezeDuration:1", "ultimateShieldTargets:allAllies", "ultimateShieldDuration:3", "talentFatalSave:true", "talentFatalSaveLimit:1PerBattle", "passive1AggroUp:true", "passive2FatalSaveEnergyFull:true", "passive3AtkFromDefRefresh:selfTurnStart", "e1SkillFreezeChanceBonus:35%", "e2FreezeEndSpeedDown:20%", "e2SpeedDownDuration:1", "e6FatalSaveImmediateAction:true"],
         skills: {
             technique: { name: "감정의 증표", desc: "비술 사용 후 다음 전투 시작 시 모든 아군에게 게파드 방어력 24%+150만큼의 피해를 상쇄할 수 있는 실드를 제공한다. 지속 시간: 2턴" },
             basic: { name: "의지의 주먹", desc: "지정된 단일 적에게 게파드 공격력 (100/100/110)%만큼의 얼음 속성 피해를 가한다" },

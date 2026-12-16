@@ -3,6 +3,8 @@ export const 부트힐 =
         name: "부트힐", rarity: "5성", element: "물리", path: "수렵", image: "images/부트힐.webp",
         baseStats: { hp: 1203, atk: 621, def: 437, spd: 107, maxEnergy: 115 },
         statNodes: { "체력%": 10, "공격력%": 18, "격파특수효과%": 37.3 },
+        energy: ["basic:20", "enhancedBasic:30", "skill:00", "ultimate:5"],
+        combat: ["basicSP:+1", "enhancedBasicSP:0", "skillSP:-1", "techniqueFirstSkillImplantWeakness:physical", "techniqueWeaknessDuration:2", "skillStandoff:true", "skillStandoffDuration:2", "skillStandoffTick:selfTurnStart", "skillEndsTurn:false", "standoffEnemyTaunted:true", "standoffBasic:enhancedBasicOnly", "standoffSkillLocked:true", "enhancedBasicTarget:standoffEnemyOnly", "standoffEndOn:targetKilledOrBroken", "standoffEndPocketTrickshot:1", "ultimateImplantWeakness:physical", "ultimateWeaknessDuration:2", "ultimateActionDelay:40|42|42%", "pocketTrickshotMax:3", "pocketTrickshotCarryOver:true", "passive2StandoffNonTargetDmgReduction:30%", "passive3StandoffPocketEnergy:10", "passive3OverflowTriggers:true", "e1BattleStartPocketTrickshot:1", "e2StandoffPocketSP:1", "e2BuffDuration:2", "e2TurnLimit:1"],
         skills: {
             technique: { name: "3-9x의 미소", desc: "비술 사용 후 다음번 전투에서 처음 전투 스킬을 발동할 시, 목표에게 필살기와 동일한 물리 약점을 부여한다. 지속 시간: 2턴" },
             basic: { name: "두개골을 부수는 발굽", desc: "지정된 단일 적에게 부트힐 공격력의 (100/110/110)%만큼 물리 속성 피해를 가한다" },

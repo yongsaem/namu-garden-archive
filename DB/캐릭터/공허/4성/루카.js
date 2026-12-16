@@ -3,6 +3,8 @@ export const 루카 =
         name: "루카", rarity: "4성", element: "물리", path: "공허", image: "images/루카.webp",
         baseStats: { hp: 917, atk: 582, def: 485, spd: 103, maxEnergy: 130 },
         statNodes: { "공격력%": 28, "방어력%": 12.5, "효과명중%": 18 },
+        energy: ["basic:20", "enhancedBasic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "enhancedBasicSP:+1", "skillSP:-1", "techniqueBattleStartAttack:randomEnemy", "techniqueBleedChance:100%", "techniqueFightingSpirit:1", "fightingSpiritBattleStart:1", "fightingSpiritMax:4", "basicFightingSpirit:1", "skillFightingSpirit:1", "ultimateFightingSpirit:2", "enhancedBasicThreshold:2", "enhancedBasicFightingSpiritCost:2", "enhancedBasicPunchHits:3", "enhancedBasicUppercutHits:1", "enhancedBasicBleedDetonate:true", "skillBleedChance:100%", "bleedDuration:3", "bleedTick:enemyTurnStart", "ultimateVulnerabilityDuration:3", "passive1SkillDispel:1", "passive2FightingSpiritEnergy:3", "passive3ExtraPunchChance:50%", "passive3ExtraPunchRecursive:false", "e2SkillPhysicalWeaknessFightingSpirit:1", "e6UppercutDetonatePerPunch:true"],
         skills: {
             technique: { name: "앞서는 자", desc: "적을 바로 공격하며, 전투 진입 후 임의의 단일 적에게 루카 공격력 50%만큼의 물리 속성 피해를 가하고, 100%의 기본 확률로 목표를 전투 스킬과 동일한 열상 상태에 빠트린다. 그 후 루카는 [투지]를 1스택 추가로 획득한다" },
             basic: { name: "돌격 펀치", desc: "지정된 단일 적에게 루카 공격력 (100/100/110)%만큼의 물리 속성 피해를 가한다" },

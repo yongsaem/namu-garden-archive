@@ -3,6 +3,8 @@ export const 연경 =
         name: "연경", rarity: "5성", element: "얼음", path: "수렵", image: "images/연경.webp",
         baseStats: { hp: 893, atk: 679, def: 412, spd: 109, maxEnergy: 140 },
         statNodes: { "체력%": 10, "공격력%": 28, "얼음피해증가%": 14.4 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartBuffDuration:2", "skillSoulsteelSync:true", "soulsteelDuration:1", "soulsteelAggroDown:true", "soulsteelEndOnDamaged:true", "ultimateBuffDuration:1", "talentFollowupTrigger:afterAttack", "talentFollowupChance:60|60|62%", "talentFreezeChance:65%", "freezeDuration:1", "passive1AdditionalDamageTrigger:iceWeaknessTarget", "passive3CritSpeedPercent:10%", "passive3SpeedDuration:2", "e1AdditionalDamageCondition:targetFrozen", "e2SoulsteelERRBonus:10%", "e6KillBuffExtend:1"],
         skills: {
             technique: { name: "어검의 비결", desc: "비술 발동 후 다음 전투 시작 시 연경은 현재 HP 백분율이 50% 이상인 적에게 가하는 피해가 30% 증가한다. 지속 시간: 2턴" },
             basic: { name: "서늘한 칼끝", desc: "지정된 단일 적에게 연경 공격력 (100/110/110)%만큼의 얼음 속성 피해를 준다" },
@@ -21,6 +23,6 @@ export const 연경 =
             e3: { name: "검술의 극의", desc: "전투 스킬 레벨+2, 최대 Lv.15. 일반 공격 레벨+1, 최대 Lv.10" },
             e4: { name: "서릿발", desc: "현재 HP 백분율이 80% 이상일 경우, 자신의 얼음 속성 저항 관통이 12% 증가한다" },
             e5: { name: "무골", desc: "필살기 레벨+2, 최대 Lv.15. 특성 레벨+2, 최대 Lv.15" },
-            e6: { name: "자유자재", desc: "적 처치 시 [신검합일] 또는 필살기 버프 효과를 보유 중일 경우, 해당 버프 효과의 지속 시간이 모두 1턴 연장된다" }
+            e6: { name: "자유자재", desc: "적 처치 시 [신검합일] 또는 필살기의 버프 효과를 보유 중일 경우, 해당 버프 효과의 지속 시간이 모두 1턴 연장된다" }
         }
     };

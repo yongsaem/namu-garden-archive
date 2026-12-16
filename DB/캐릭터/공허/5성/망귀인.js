@@ -3,6 +3,8 @@ export const 망귀인 =
         name: "망귀인", rarity: "5성", element: "화염", path: "공허", image: "images/망귀인.webp",
         baseStats: { hp: 1125, atk: 582, def: 558, spd: 102, maxEnergy: 130 },
         statNodes: { "체력%": 10, "속도": 14, "격파특수효과%": 24 },
+        energy: ["basic:20", "enhancedBasic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "enhancedBasicSP:+1", "skillSP:-1", "techniqueTrigger:preemptiveBattle", "techniqueSelfAdvance:40%", "techniqueDefDownDuration:2", "skillTarget:singleAlly", "skillFoxPrayerDuration:3", "skillFoxPrayerTick:selfTurnStart", "skillFoxPrayerUnique:latestTarget", "skillEmberStateDuration:3", "emberStateBasicEnhanced:true", "foxPrayerWeaknessIgnoreToughness:50%", "foxPrayerAttackDefDownDuration:2", "ultimateIgnoreWeakness:true", "talentEnemyExtraToughness:40%", "passive1BreakEnemyActionDelay:15%", "passive2FirstSkillSP:1", "passive2FirstSkillLimit:1PerBattle", "passive3BuffDuration:2", "passive3MaxStacks:2", "e2WeaknessBreakEnergy:3", "e2UltimateTeamAdvance:24%", "e6FoxPrayerAllAllies:emberState"],
         skills: {
             technique: { name: "대지를 밝히는 통찰", desc: "비술 사용 후 일정 구역 내의 적을 10초 동안 현기증 상태에 빠트린다. 현기증 상태의 적은 아군을 선공할 수 없다.현기증 상태에 빠진 적을 선공하면 전투 진입 후 망귀인의 행동 게이지가 40% 증가하고, 100%의 기본 확률로 각 단일 적을 망귀인의 전투 스킬과 동일한 방어력 감소 효과에 빠트린다, 지속 시간: 2턴" },
             basic: { name: "빛나는 꼬리별", desc: "지정된 단일 적에게 망귀인 공격력의 (100/110/110)%만큼 화염 속성 피해를 가한다" },

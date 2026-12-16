@@ -3,6 +3,8 @@ export const 설의 =
         name: "설의", rarity: "4성", element: "양자", path: "파멸", image: "images/설의.webp",
         baseStats: { hp: 1058, atk: 600, def: 397, spd: 103, maxEnergy: 120 },
         statNodes: { "체력%": 18, "격파특수효과%": 37.3, "양자피해증가%": 8 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartAttack:allEnemies", "skillTarget:singleEnemy|adjacent", "ultimateIgnoreWeakness:true", "talentKarmaTrigger:selfToughnessDamage|allyToughnessDamage", "talentAllyKarma:1", "karmaMax:8", "talentFollowupHits:3", "talentFollowupNoKarma:true", "passive3OverflowKarmaMax:6", "passive3OverflowKarmaRestoreAfterTalent:true", "e2FollowupIgnoreWeakness:true", "e4BuffDuration:2", "e6KarmaMax:6"],
         skills: {
             technique: { name: "즉참", desc: "적을 바로 공격하며, 전투 진입 후 모든 적에게 설의 공격력의 80%만큼 양자 속성 피해를 준다" },
             basic: { name: "파마추", desc: "지정된 단일 적에게 설의 공격력의 (100/110/110)%만큼 양자 속성 피해를 준다" },
@@ -18,7 +20,7 @@ export const 설의 =
         eidolons: {
             e1: { name: "심마 속박", desc: "특성의 추가 공격으로 가하는 피해가 40% 증가한다" },
             e2: { name: "오진(五塵) 극복", desc: "특성의 추가 공격이 약점 속성을 무시하고 적의 강인성을 소모시키며, 동시에 설의 HP 최대치의 5%만큼 HP를 회복한다. 약점 격파 시 양자 속성의 약점 격파 효과가 발동된다" },
-            e3: { name: "고재(苦諦) 알절", desc: "전투 스킬 레벨+2, 최대 Lv.15. 일반 공격 레벨+1, 최대 Lv.10" },
+            e3: { name: "고제(苦諦) 알절", desc: "전투 스킬 레벨+2, 최대 Lv.15. 일반 공격 레벨+1, 최대 Lv.10" },
             e4: { name: "악업 단절", desc: "필살기 발동 시 격파 특수효과가 40% 증가한다. 지속 시간: 2턴" },
             e5: { name: "영신(靈神) 인도", desc: "필살기 레벨+2, 최대 Lv.15. 특성 레벨+2, 최대 Lv.15" },
             e6: { name: "생사 주관", desc: "[업보]의 스택 수 상한이 6스택으로 감소한다" }

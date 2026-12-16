@@ -7,7 +7,7 @@ export const 한아 =
         combat: ["basicSP:+1", "skillSP:-1", "techniqueBurdenTarget:randomEnemy", "skillBurdenTarget:singleEnemy", "burdenUnique:true", "burdenRetarget:replacePrevious", "burdenTrigger:allyBasic|allySkill|allyUltimate", "burdenTriggerCondition:attackBurdenedEnemy", "burdenActionsPerSP:2", "burdenSPRestore:1", "burdenSPRestoreMaxTriggers:2", "burdenExpire:afterSecondSPRestore", "ultimateTarget:singleAlly", "ultimateTargetSpeedSource:selfCurrentSpeed", "ultimateTargetSpeedPercent:20|20|21", "ultimateBuffDuration:2", "passive2BurdenEnemyDefeatedSP:1", "passive2BurdenEnemyDefeatedCondition:SPRestoreTriggers<=1", "passive3BurdenSPRestoreEnergy:2", "e1UltimateBuffedAllyKillAdvance:15%", "e1AdvanceTurnLimit:1", "e2AfterSkillSelfSpeedPercent:20%", "e2AfterSkillSelfSpeedDuration:1", "e4UltimateBuffExtraDuration:1"],
         skills: {
             technique: { name: "판명(判冥)", desc: "적을 바로 공격하며, 전투 진입 후 랜덤 단일 적에게 전투 스킬 효과와 동일한 [부담]을 부여한다" },
-            basic: { name: "명참천필(冥讖天筆)", desc: "지정된 단일 적에게 한아 공격력 (100/100/110)%만큼의 물리 속성 피해를 준다" },
+            basic: { name: "명참천필(冥讖天筆)", desc: "지정된 단일 적에게 한아 공격력 (100/110/110)%만큼의 물리 속성 피해를 준다" },
             skill: { name: "생멸속박", desc: "지정된 단일 적에게 한아 공격력의 (240/264/264)%만큼 물리 속성 피해를 주고, [부담] 상태에 빠트린다.아군이 [부담] 상태의 적에게 일반 공격, 전투 스킬, 필살기를 2회 발동할 때마다 즉시 아군의 전투 스킬 포인트를 1pt 회복한다. [부담]은 가장 최근에 부여된 목표에게만 적용되고, 전투 스킬 포인트 회복 효과를 2회 발동하면 자동으로 해제된다" },
             ultimate: { name: "시왕의 칙령, 모두 복종하라", desc: "지정된 단일 아군의 속도를 한아 속도의 (20/20/21)%만큼 증가시키고, 해당 목표의 공격력을 (60/60/64)% 증가시킨다. 지속 시간: 2턴" },
             talent: { name: "벌악", desc: "아군이 [부담] 상태에 빠진 적에게 일반 공격, 전투 스킬, 필살기 발동 시, 가하는 피해가 (30/30/33)% 증가한다. 지속 시간: 2턴" }

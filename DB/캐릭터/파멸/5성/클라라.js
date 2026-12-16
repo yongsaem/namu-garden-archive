@@ -3,6 +3,8 @@ export const 클라라 =
         name: "클라라", rarity: "5성", element: "물리", path: "파멸", image: "images/클라라.webp",
         baseStats: { hp: 1242, atk: 737, def: 485, spd: 90, maxEnergy: 110 },
         statNodes: { "체력%": 10, "공격력%": 28, "물리피해증가%": 14.4 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueAggroUpDuration:2", "skillTarget:allEnemies", "skillMarkedExtraHit:true", "skillClearMarks:true", "ultimateDmgReductionDuration:2", "ultimateAggroUp:true", "ultimateEnhancedCounters:2", "enhancedCounterTrigger:anyAllyHit", "enhancedCounterAdjacentPercent:50%", "talentCounterTrigger:selfHit", "talentMarkAttacker:true", "passive1HitCleanseChance:35%", "passive2ControlResist:35%", "e1SkillKeepMarks:true", "e2BuffDuration:2", "e4Duration:untilSelfNextTurn", "e6AllyHitCounterChance:50%", "e6ExtraEnhancedCounters:1"],
         skills: {
             technique: { name: "승리를 위한 작은 대가", desc: "적을 바로 공격하며, 전투 진입 후 클라라가 적에게 피격될 확률이 증가한다. 지속 시간: 2턴" },
             basic: { name: "나도 도움이 되고 싶어", desc: "지정된 단일 적에게 클라라 공격력 (100/110/110)%만큼의 물리 속성 피해를 준다" },

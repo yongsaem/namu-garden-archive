@@ -7,7 +7,7 @@ export const 정운 =
         combat: ["basicSP:+1", "skillSP:-1", "techniqueEnergy:50", "skillTarget:singleAlly", "skillBlessingTarget:singleAlly", "skillBlessingDuration:3", "skillBlessingUnique:true", "skillBlessingRetarget:replacePrevious", "ultimateTarget:singleAlly", "ultimateTargetEnergy:50", "ultimateBuffDuration:2", "passive1AfterSkillSelfSpeedPercent:20%", "passive1AfterSkillSelfSpeedDuration:1", "passive3TurnStartEnergy:5", "e1BlessedAllyAfterUltimateSpeedPercent:20%", "e1BlessedAllyAfterUltimateSpeedDuration:1", "e2BlessedAllyKillEnergy:5", "e2BlessedAllyKillTurnLimit:1", "e6UltimateTargetExtraEnergy:10"],
         skills: {
             technique: { name: "산들바람", desc: "비술을 발동하는 즉시 자신의 에너지를 50pt 회복한다" },
-            basic: { name: "축객령", desc: "지정된 단일 적에게 정운 공격력 (100/100/110)%만큼의 번개 속성 피해를 준다" },
+            basic: { name: "축객령", desc: "지정된 단일 적에게 정운 공격력 (100/110/110)%만큼의 번개 속성 피해를 준다" },
             skill: { name: "정다운 화음", desc: "지정된 단일 아군에게 [축복]을 제공한다. 대상의 공격력을 (50/50/55)% 증가시키며 현재 정운 공격력의 (25/25/27)%을 넘지 않는다.[축복]을 획득한 대상은 공격 발동 후 추가로 자신의 공격력 (40/40/44)%만큼의 번개 속성 추가 피해를 1회 가한다.[축복] 지속 시간: 3턴. 최근 정운의 전투 스킬 대상이 된 아군에게만 적용된다" },
             ultimate: { name: "상서로운 구름의 기원", desc: "지정된 단일 아군의 에너지를 50pt 회복하고, 목표가 가하는 피해가 (50/56/56)% 증가한다. 지속 시간: 2턴" },
             talent: { name: "자전 폭풍", desc: "적이 정운의 공격을 받으면 [축복]을 획득한 목표는 즉시 해당 대상에게 자신 공격력 (60/60/66)%만큼의 번개 속성 추가 피해를 가한다" }

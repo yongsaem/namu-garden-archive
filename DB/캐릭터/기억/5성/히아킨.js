@@ -3,6 +3,8 @@ export const 히아킨 =
         name: "히아킨", rarity: "5성", element: "바람", path: "기억", image: "images/히아킨.webp",
         baseStats: { hp: 1086, atk: 388, def: 631, spd: 110, maxEnergy: 140 },
         statNodes: { "체력%": 10, "속도": 14, "효과저항%": 18 },
+        energy: ["basic:20", "skill:30", "ultimate:5", "memoSkill:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartTeamHeal:true", "techniqueMaxHPBuffDuration:2", "skillSummon:ika", "skillHealAllAllies:true", "ultimateSummon:ika", "ultimateHealAllAllies:true", "ultimateState:afterRain", "afterRainDuration:3", "afterRainTick:selfTurnStart", "ikaHPPercent:50%", "talentDmgBuffTrigger:hyacineOrIkaHeal", "talentDmgBuffDuration:2", "talentDmgBuffMaxStacks:3", "memoSkillHealRecordReset:50%", "ikaSpeed:0", "ikaDebuffImmune:true", "ikaInActionOrder:false", "memoTalentHealTrigger:anyTurnStart|afterAction", "memoTalentIkaHPCost:4%", "afterRainIkaBonusTurnAfterSkill:1", "afterRainIkaAutoSkill:memoSkill", "ikaDurationTickAfterSkill:1", "memoTalent2SummonEnergy:15", "memoTalent2FirstSummonExtraEnergy:30", "memoTalent3DisappearSelfAdvance:30%", "passive2SkillUltimateCleanseAllAllies:1", "passive3SpeedThreshold:200", "passive3SpeedCap:200", "e2AllyHPLossSpeedPercent:30%", "e2SpeedDuration:2", "e6MemoSkillHealRecordReset:12%"],
         skills: {
             technique: { name: "날씨 좋고, 모든 게 귀엽고!", desc: "다음 전투 시작 시 모든 아군이 히아킨 HP 최대치의 30%+600만큼 HP를 회복하고, HP 최대치가 20% 증가한다, 지속 시간: 2턴" },
             basic: { name: "산들바람이 구름을 스치는 순간", desc: "지정된 단일 적에게 히아킨 HP 최대치의 (50/55/55)%만큼 바람 속성 피해를 가한다" },

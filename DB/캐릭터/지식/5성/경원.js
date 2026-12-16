@@ -3,11 +3,13 @@ export const 경원 =
         name: "경원", rarity: "5성", element: "번개", path: "지식", image: "images/경원.webp",
         baseStats: { hp: 1164, atk: 699, def: 485, spd: 99, maxEnergy: 130 },
         statNodes: { "공격력%": 28, "방어력%": 12.5, "치명타확률%": 12 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueLordFirstTurnExtraHits:3", "skillLordHits:2", "ultimateLordHits:3", "talentBattleStartSummon:lightningLord", "lordBaseSpeed:60", "lordBaseHits:3", "lordMaxHits:10", "lordSpeedPerHit:10", "lordActionFollowup:true", "lordResetAfterAction:true", "lordDisappearOnOwnerDefeat:true", "lordBlockedWhenOwnerControlled:true", "passive1HitsThreshold:6", "passive2BattleStartEnergy:15", "passive3SkillBuffDuration:2", "e2LordActionBuffDuration:2", "e4LordHitEnergy:2", "e6VulnerabilityMaxStacks:3"],
         skills: {
             technique: { name: "위령 소환", desc: "비술을 발동하면 다음 전투 시작 시 [신군]의 첫 번째 턴 공격 단수가 3단 증가한다" },
             basic: { name: "전광석화", desc: "지정된 단일 적에게 경원 공격력 (100/110/110)%만큼의 번개 속성 피해를 가한다" },
-            skill: { name: "고공을 가르는 뇌전", desc: "모든 적에게 경원 공격력 (100/100/110)%만큼의 번개 속성 피해를 가하고, 동시에 다음 턴 [신군]의 공격 단수가 2단 증가한다" },
-            ultimate: { name: "내가 곧 빛이니", desc: "모든 적에게 경원 공격력 (200/216/216)%만큼의 번개 속성 피해를 가하고, 동시에 다음 턴 [신군]의 공격 단수가 3단 증가한다" },
+            skill: { name: "고공을 가르는 뇌전", desc: "모든 적에게 경원 공격력 (100/100/110)%만큼의 번개 속성 피해를 가하고, 다음 턴 [신군]의 공격 단수가 2단 증가한다" },
+            ultimate: { name: "내가 곧 빛이니", desc: "모든 적에게 경원 공격력 (200/216/216)%만큼의 번개 속성 피해를 가하고, 다음 턴 [신군]의 공격 단수가 3단 증가한다" },
             talent: { name: "퇴마의 형신", desc: "전투 시작 시 [신군]을 소환한다. [신군]은 기본 상태에서 속도 60pt 및 공격 단수 3단을 보유하며, 행동 시 추가 공격을 발동한다. 공격 단수마다 임의의 단일 적에게 경원 공격력 (66/66/72)%만큼의 번개 속성 피해를 주고, 인접한 목표에게 주목표 25%만큼의 번개 속성 피해를 가한다.[신군]은 최대 10단의 공격 단수를 누적할 수 있으며 공격 단수가 1단 증가할 때마다 속도가 10pt 증가하고, 행동 종료 후 속도와 공격 단수가 기본 상태로 회복된다.경원이 전투 불능 상태에 빠지면 [신군]은 사라진다.경원이 제어류 디버프 상태에 빠지면 [신군]도 행동 할 수 없다" }
         },
         passives: {

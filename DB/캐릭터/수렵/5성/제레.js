@@ -3,6 +3,8 @@ export const 제레 =
         name: "제레", rarity: "5성", element: "양자", path: "수렵", image: "images/제레.webp",
         baseStats: { hp: 931, atk: 640, def: 364, spd: 115, maxEnergy: 120 },
         statNodes: { "공격력%": 28, "방어력%": 12.5, "치명타피해%": 24 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueTrigger:preemptiveBattle", "techniqueEnhancedState:true", "techniqueAttack:randomEnemy", "techniqueAttackGuaranteedCrit:true", "skillSpeedPercent:25%", "skillSpeedDuration:3", "autoSkillTrigger:allyAttackTargetHPAtOrBelow50%", "autoSkillSP:0", "autoSkillEnergy:0", "autoSkillTurnLimit:1", "autoSkillReset:selfTurnStart", "autoSkillFallbackTarget:lowestHPEnemy", "ultimateEnhancedState:true", "talentKillTrigger:basic|skill|ultimate", "talentKillBonusTurn:1", "talentEnhancedDuration:3", "talentNoChainFromBonusTurn:true", "passive1MaxStacks:3", "passive1Duration:3", "passive3BasicNextActionAdvance:20%", "e2SkillSpeedMaxStacks:2", "e4KillEnergy:15", "e6ButterflyDuration:3", "e6ButterflyKillTriggersTalent:true"],
         skills: {
             technique: { name: "환신", desc: "비술 사용 후 20초 동안 지속되는 은신 상태에 진입한다. 은신 상태에서는 적에게 발견되지 않으며, 적을 선공하여 전투 진입 시 제레는 즉시 증폭 상태에 진입하고, 랜덤 적에게 제레 전투 스킬 피해 배율만큼 양자 속성 피해를 1회 가한다. 해당 피해는 반드시 치명타이다" },
             basic: { name: "강습", desc: "지정된 단일 적에게 제레 공격력의 (100/100/110)%만큼 양자 속성 피해를 가한다" },

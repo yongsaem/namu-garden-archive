@@ -3,10 +3,12 @@ export const 계네빈 =
         name: "계네빈", rarity: "4성", element: "화염", path: "공허", image: "images/계네빈.webp",
         baseStats: { hp: 882, atk: 582, def: 441, spd: 106, maxEnergy: 120 },
         statNodes: { "격파특수효과%": 24, "효과명중%": 10, "화염피해증가%": 22.4 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartAttack:randomEnemy", "techniqueHits:4", "techniqueFireworksChance:100%", "skillBurnTarget:target|adjacent", "skillBurnChance:100%", "burnDuration:2", "burnTick:enemyTurnStart", "ultimateBurnDetonate:true", "talentFireworksTrigger:burnDamage", "talentFireworksChance:100%", "fireworksDuration:3", "fireworksMaxStacks:3", "passive1BasicBurnChance:80%", "passive2BattleStartAdvance:25%", "e4BurnTickEnergy:2", "e6FireworksExtraMaxStacks:1"],
         skills: {
             technique: { name: "길거리 공연", desc: "적을 바로 공격하며, 전투 진입 후 피해를 4회 준다. 피해를 가할 때마다 임의의 단일 적에게 계네빈 공격력 50%만큼의 화염 속성 피해를 주고 100%의 기본 확률로 목표를 [불쇼] 상태에 빠트린다" },
             basic: { name: "박수갈채", desc: "지정된 단일 적에게 계네빈 공격력 (100/110/110)%만큼의 화염 속성 피해를 준다" },
-            skill: { name: "좋은 출발", desc: "지정된 단일 적에게 계네빈 공격력 (120/132/132)%만큼의 화염 속성 피해를 주고, 인접한 목표에게 계네빈 공격력 (40/44/44)%만큼의 화염 속성 피해를 주며, 100%의 기본 확률로 목표 및 인접한 목표를 연소 상태에 빠트린다. 연소 상태의 적은 턴이 시작될 때마다 계네빈 공격력 (218/218/240)%만큼의 화염 속성 지속 피해를 받는다. 지속 시간: 2턴" },
+            skill: { name: "좋은 출발", desc: "지정된 단일 적에게 계네빈 공격력 (120/132/132)%만큼의 화염 속성 피해를 주고, 인접한 목표에게 계네빈 공격력 (40/44/44)%만큼의 화염 속성 피해를 주며, 100%의 기본 확률로 목표 및 인접한 목표를 연소 상태에 빠트린다. 연소 상태의 적은 턴이 시작될 때마다 계네빈 공격력 (218/240/240)%만큼의 화염 속성 지속 피해를 받는다. 지속 시간: 2턴" },
             ultimate: { name: "주특기 나갑니다!", desc: "모든 적에게 계네빈 공격력 (120/120/129.6)%만큼의 화염 속성 피해를 주고, 목표가 연소 상태인 경우 해당 연소 상태는 즉시 기존 피해 (92/92/96)%만큼의 피해를 생성한다" },
             talent: { name: "관중 없이는 예술가도 없는 법", desc: "계네빈이 필드에 있을 때 적에게 부여된 연소 상태가 피해를 발동하면 100%의 기본 확률로 적을 [불쇼] 상태에 빠트리고 [불쇼] 상태의 적이 받는 피해가 (7.0/7.0/7.6)% 증가한다. 지속 시간: 3턴. 최대 중첩수: 3스택" }
         },

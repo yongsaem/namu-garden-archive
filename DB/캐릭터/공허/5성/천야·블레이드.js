@@ -3,6 +3,8 @@ export const 천야블레이드 =
         name: "천야·블레이드", rarity: "5성", element: "화염", path: "공허", image: "images/천야·블레이드.webp",
         baseStats: { hp: 1358, atk: 543, def: 485, spd: 107, maxEnergy: 160 },
         statNodes: { "체력%": 10, "치명타확률%": 12, "화염피해증가%": 22.4 },
+        energy: ["basic:20", "enhancedBasic:20", "skill:30", "ultimate:5", "enhancedUltimate:5"],
+        combat: ["basicSP:+1", "enhancedBasicSP:+1", "skillSP:0", "techniqueBattleStartTaunt:allEnemies", "techniqueTauntDuration:1", "techniqueDmgReductionDuration:2", "basicTauntDuration:1", "enhancedBasicTauntDuration:1", "skillHPCost:10%", "skillExtraHits:4", "skillRequires:endlessFury", "ultimateVulnerableTargets:allEnemies", "ultimateVulnerableDuration:2", "ultimateHPCost:20%", "ultimateZone:true", "ultimateState:endlessFury", "endlessFuryUnlocks:enhancedBasic|skill|enhancedUltimate", "endlessFuryCountdownSpeed:70", "endlessFuryEndTrigger:countdownTurnStart", "endlessFuryFatalSave:true", "endlessFuryFatalSaveHeal:50%", "endlessFuryFatalSaveEndsState:true", "talentChargeTrigger:allyAttackInZone", "talentChargePerAttack:1", "chargeMax:9", "chargeConsume:9", "chargeEnergy:25|27|27", "chargeExtraSkill:1", "chargeExtraSkillAsFollowup:true", "chargeRequiresHPAbove:1", "passive1OverflowEnergyMax:80", "passive1OverflowResetOn:ultimate", "passive1EnergyFloor:75%", "passive1EnergyFloorTrigger:battleStart|zoneEnd", "passive1FullEnergyCleanse:true", "passive2ZoneAggroUp:true", "passive2HitCharge:1", "e1ChargeSkillCountdownDelay:15%", "e2UltimateCountsAsFollowup:true", "e2ChargeMax:7", "e6DamagedOrHPConsumedCharge:1", "e6TriggerRearm:anyTurnEnd"],
         skills: {
             technique: { name: "십방 처결", desc: "즉시 일정 범위 내의 모든 적을 공격하고, 전투 진입 후 모든 적을 도발 상태에 빠트린다, 지속 시간: 1턴. 또한, 자신이 받는 피해를 90% 감소시킨다, 지속 시간: 2턴" },
             basic: { name: "부러진 검, 전멸", desc: "지정된 단일 적에게 천야·블레이드 HP 최대치의 (50/50/55)%만큼 화염 속성 피해를 가하고, 목표를 도발 상태에 빠트린다, 지속 시간: 1턴" },
@@ -14,7 +16,7 @@ export const 천야블레이드 =
         },
         passives: {
             passive1: { name: "백련골", desc: "천야·블레이드는 초과 에너지를 최대 80pt 축적할 수 있으며, 필살기 발동 후 초기화하고 상응하는 에너지를 회복한다. 전투 시작 시 또는 결계 해제 시 에너지가 75% 미만이면 즉시 75%까지 회복한다. 에너지가 최대치까지 회복되면 자신의 모든 디버프 효과를 해제한다" },
-            passive2: { name: "천단혼", desc: "결계가 지속되는 동안 적에게 피격될 확률이 증가하고, 자신이 받는 피해가 50% 감소하며, 받는 치유량이 50% 증가한다. 또한, 피격 후 해당 목표를 [전신살화] 상태에 빠트며, 천야·블레이드가 충전을 1pt 획득한다" },
+            passive2: { name: "천단혼", desc: "결계가 지속되는 동안 적에게 피격될 확률이 증가하고, 자신이 받는 피해가 50% 감소하며, 받는 치유량이 50% 증가한다. 또한, 피격 후 해당 목표를 [전신살화] 상태에 빠트리며, 천야·블레이드가 충전을 1pt 획득한다" },
             passive3: { name: "만쉬심", desc: "결계가 지속되는 동안 아군이 가하는 피해가 50% 증가하며, 아군 파티 내 천야·블레이드를 제외한 「공허」 운명의 길 캐릭터가 존재할 시 아군이 가하는 필살기 피해가 75% 증가하고, 그렇지 않을 시 천야·블레이드가 가하는 피해가 추가로 75% 증가한다" }
         },
         eidolons: {

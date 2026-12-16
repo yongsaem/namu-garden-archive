@@ -3,6 +3,8 @@ export const 맥택 =
         name: "맥택", rarity: "4성", element: "번개", path: "수렵", image: "images/맥택.webp",
         baseStats: { hp: 811, atk: 600, def: 353, spd: 111, maxEnergy: 120 },
         statNodes: { "체력%": 10, "공격력%": 18, "치명타피해%": 37.3 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueStealth:true", "techniqueDmgBuffDuration:2", "skillPreyTarget:singleEnemy", "skillCharge:9", "skillRequiresOtherAlly:true", "ultimateFollowup:1", "ultimateFollowupRetarget:randomEnemy", "talentDepartedWhilePrey:true", "talentAdditionalDamageTrigger:allyAttackPrey", "talentChargeCostPerHit:1", "talentFollowupPerChargeSpent:3", "talentFollowupFree:true", "preyEndOnZeroCharge:true", "passive1FollowupSP:1", "passive1Cooldown:1turn", "passive2ReturnSelfAdvance:20%", "passive2WaveStartAdvance:30%", "passive3UltimateCountsAsFollowup:true", "e1BattleStartEnergy:20", "e1AdditionalDamageEnergy:2", "e4UltimateBuffDuration:2"],
         skills: {
             technique: { name: "은닉한 날개", desc: "비술 사용 후 20초 동안 지속되는 은신 상태에 진입한다. 은신 상태에선 적에게 들키지 않으며, 맥택이 은신 상태에서 적을 공격해 전투에 진입할 시 피해가 30% 증가한다, 지속 시간: 2턴" },
             basic: { name: "암기 투척", desc: "지정된 단일 적에게 맥택 공격력의 (100/100/110)%만큼 번개 속성 피해를 가한다" },

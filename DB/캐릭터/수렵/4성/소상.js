@@ -3,6 +3,8 @@ export const 소상 =
         name: "소상", rarity: "4성", element: "물리", path: "수렵", image: "images/소상.webp",
         baseStats: { hp: 917, atk: 564, def: 419, spd: 107, maxEnergy: 120 },
         statNodes: { "체력%": 18, "공격력%": 28, "방어력%": 12.5 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartAttack:allEnemies", "skillFlurryChance:33%", "skillFlurryGuaranteedOnBroken:true", "ultimateImmediateAction:true", "ultimateBuffDuration:2", "ultimateExtraFlurryChecks:2", "talentBreakSpeedPercent:20|21|21%", "talentSpeedDuration:2", "passive1LowHPAggroDown:50%", "passive2FlurryBuffMaxStacks:10", "passive3BrokenEnemyAdvance:15%", "passive3Trigger:basic|skill", "e1BrokenSkillSP:1", "e2DmgReductionDuration:1", "e6SpeedMaxStacks:2", "e6BattleStartSpeedStacks:1"],
         skills: {
             technique: { name: "운기검경·함성", desc: "적을 바로 공격하며, 전투 진입 후 모든 적에게 소상 공격력 80%만큼의 물리 속성 피해를 준다" },
             basic: { name: "운기검경·소예", desc: "지정된 단일 적에게 소상 공격력 (100/100/110)%만큼의 물리 속성 피해를 준다" },

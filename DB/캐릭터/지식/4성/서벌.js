@@ -3,10 +3,12 @@ export const 서벌 =
         name: "서벌", rarity: "4성", element: "번개", path: "지식", image: "images/서벌.webp",
         baseStats: { hp: 917, atk: 653, def: 375, spd: 104, maxEnergy: 100 },
         statNodes: { "치명타확률%": 18.7, "효과명중%": 18, "효과저항%": 10 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartAttack:randomEnemy", "techniqueShockChance:100%", "techniqueShockDuration:3", "skillTarget:singleEnemy|adjacent", "skillShockChance:80%", "shockDuration:2", "shockTick:enemyTurnStart", "ultimateShockExtend:2", "talentAdditionalDamageTrigger:afterAttack", "talentAdditionalTargets:allShockedEnemies", "passive1SkillShockChanceBonus:20%", "passive2BattleStartEnergy:15", "passive3KillBuffDuration:2", "e1BasicSplashTarget:randomAdjacent", "e2AdditionalDamageEnergy:4", "e4UltimateShockChance:100%"],
         skills: {
-            technique: { name: "굿나잇, 벨로보그", desc: "적을 바로 공격하며, 전투 진입 후 임의의 단일 적에게 서벌 공격력 50%만큼의 번개 속성 피해를 가하고, 100%의 기본 확률로 각 단일 적을 감전 상태에 빠트린다. 지속 시간: 3턴.감전 상태의 적은 새로운 턴이 시작될 때마다 서벌 공격력 50%만큼의 번개 속성 지속 피해를 받는다" },
+            technique: { name: "굿나잇, 벨로보그", desc: "적을 바로 공격하며, 전투 진입 후 랜덤 단일 적에게 서벌 공격력 50%만큼의 번개 속성 피해를 가하고, 100%의 기본 확률로 각 단일 적을 감전 상태에 빠트린다. 지속 시간: 3턴 감전 상태의 적은 새로운 턴이 시작될 때마다 서벌 공격력 50%만큼의 번개 속성 지속 피해를 받는다" },
             basic: { name: "뇌명의 음계", desc: "지정된 단일 적에게 서벌 공격력 (100/110/110)%만큼의 번개 속성 피해를 가한다" },
-            skill: { name: "전광석화의 순간", desc: "지정된 단일 적에게 서벌 공격력 (140/154/154)%만큼의 번개 속성 피해를 가하고, 인접한 목표에게 서벌 공격력 (60/66/66)%만큼의 번개 속성 피해를 가한다. 또한, 피격된 적은 80%의 기본 확률로 감전 상태에 빠진다. 지속 시간: 2턴감전 상태의 적은 새로운 턴이 시작될 때마다 서벌 공격력 (104/114/114)%만큼의 번개 속성 지속 피해를 받는다" },
+            skill: { name: "전광석화의 순간", desc: "지정된 단일 적에게 서벌 공격력 (140/154/154)%만큼의 번개 속성 피해를 가하고, 인접한 목표에게 서벌 공격력 (60/66/66)%만큼의 번개 속성 피해를 가한다. 또한, 피격된 적은 80%의 기본 확률로 감전 상태에 빠진다. 지속 시간: 2턴 감전 상태의 적은 턴이 시작될 때마다 서벌 공격력 (104/114.4/114.4)%만큼의 번개 속성 지속 피해를 받는다" },
             ultimate: { name: "매커니컬 피버 등장!", desc: "모든 적에게 서벌 공격력 (180/180/194)%만큼의 번개 속성 피해를 가하고, 감전 상태의 적은 감전 상태 지속 시간이 2턴 증가한다" },
             talent: { name: "타오르는 화음", desc: "공격 발동 후 모든 감전 상태의 적에게 서벌 공격력 (72/72/79)%만큼의 번개 속성 추가 피해를 가한다" }
         },

@@ -3,6 +3,8 @@ export const 초구 =
         name: "초구", rarity: "5성", element: "화염", path: "공허", image: "images/초구.webp",
         baseStats: { hp: 1358, atk: 602, def: 509, spd: 98, maxEnergy: 100 },
         statNodes: { "속도": 5, "효과명중%": 28, "화염피해증가%": 14.4 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartAttack:allEnemies", "techniqueScorchStacks:1", "skillScorchTarget:main", "ultimateScorchSetToFieldMax:true", "ultimateZoneDuration:3", "ultimateZoneDurationTick:selfTurnStart", "ultimateZoneEndOnSelfDefeat:true", "zoneEnemyActionScorchChance:60|60|62%", "zoneScorchTriggerMax:6", "zoneScorchTriggerPerEnemyTurn:1", "zoneTriggerResetOn:ultimate", "talentScorchTrigger:basic|skill|ultimate", "talentScorchChance:100%", "scorchMaxStacks:5", "scorchDuration:2", "scorchCountsAs:burn", "scorchTick:enemyTurnStart", "passive1BattleStartEnergy:15", "passive3ZoneEnemyEnterScorch:fieldHighestStacks", "passive3ZoneEnemyEnterScorchMin:1", "e1TalentScorchExtraStack:1", "e6ScorchTransferOnKill:lowestStacksEnemy", "e6ScorchMaxStacks:9"],
         skills: {
             technique: { name: "혼란을 잠재우는 맹화", desc: "비술 사용 후 15초 동안 지속되는 특수 영역을 하나 만든다. 특수 영역 안에 있는 적과 전투 진입 후 모든 적에게 초구 공격력의 100%만큼 화염 속성 피해를 가하고, 100%의 기본 확률로 [훈작]을 1스택 부여한다. 아군이 만든 영역 효과는 최대 1개만 존재할 수 있다" },
             basic: { name: "인화공심", desc: "지정된 단일 적에게 초구 공격력의 (100/110/110)%만큼 화염 속성 피해를 가한다" },

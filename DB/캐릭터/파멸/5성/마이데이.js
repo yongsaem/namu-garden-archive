@@ -3,6 +3,8 @@ export const 마이데이 =
         name: "마이데이", rarity: "5성", element: "허수", path: "파멸", image: "images/마이데이.webp",
         baseStats: { hp: 1552, atk: 427, def: 194, spd: 95, maxEnergy: 160 },
         statNodes: { "체력%": 18, "속도": 5, "치명타피해%": 37.3 },
+        energy: ["basic:20", "skill:30", "enhancedSkill1:30", "enhancedSkill2:10", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:0", "enhancedSkill1SP:0", "enhancedSkill2SP:0", "techniqueTauntDuration:1", "techniqueCharge:50", "skillCurrentHPCost:50%", "skillHPFloor:1", "enhancedSkill1CurrentHPCost:35%", "enhancedSkill1Auto:true", "enhancedSkill2ChargeCost:150", "enhancedSkill2Auto:true", "enhancedSkill2NoChargeGain:true", "ultimateCharge:20", "ultimateTauntDuration:2", "ultimateMarkTarget:latest", "talentChargePerHPLossPercent:1", "chargeMax:200", "bloodFeudThreshold:100", "bloodFeudChargeCost:100", "bloodFeudSelfAdvance:100%", "bloodFeudDefZero:true", "bloodFeudTurnStartAuto:enhancedSkill1", "bloodFeudBonusTurnThreshold:150", "bloodFeudBonusTurn:1", "bloodFeudBonusTurnAuto:enhancedSkill2", "bloodFeudFatalSave:true", "bloodFeudFatalResetCharge:true", "passive1FatalNoExit:3PerBattle", "passive2BloodFeudControlImmune:true", "passive3HPThreshold:4000", "e2HealToCharge:40%", "e2ChargeCapPerAction:40", "e6BattleStartBloodFeud:true", "e6EnhancedSkill2ChargeRequired:100"],
         skills: {
             technique: { name: "부러진 창의 감옥", desc: "비술을 사용하면 일정 구역 내의 적을 끌어당기고 10초 동안 현기증 상태에 빠트린다. 현기증 상태인 적은 아군을 선공할 수 없다. 현기증 상태에 빠진 적을 선공해 전투 진입 시, 모든 적에게 마이데이 HP 최대치의 80%만큼 허수 속성 피해를 가하고, 목표를 도발 상태에 빠트린다, 지속 시간: 1턴. 자신은 특성 충전을 50pt 누적한다" },
             basic: { name: "여정을 답파하는 맹세", desc: "지정된 단일 적에게 마이데이 HP 최대치의 (50/55/55)%만큼 허수 속성 피해를 가한다" },

@@ -3,13 +3,15 @@ export const 라파 =
         name: "라파", rarity: "5성", element: "허수", path: "지식", image: "images/라파.webp",
         baseStats: { hp: 1087, atk: 718, def: 461, spd: 96, maxEnergy: 140 },
         statNodes: { "공격력%": 28, "속도": 9, "격파특수효과%": 13.3 },
+        energy: ["basic:20", "enhancedBasic:5", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "enhancedBasicSP:0", "skillSP:-1", "techniqueTrigger:preemptiveBattle", "techniqueBattleStartToughness:30", "techniqueEnergy:10", "enhancedBasicHits:3", "enhancedBasicIgnoreWeaknessToughness:50%", "ultimateState:sealform", "ultimateBonusTurn:1", "ultimateChroma:3", "sealformBasic:enhancedBasicOnly", "sealformSkillUltimateLocked:true", "enhancedBasicChromaCost:1", "sealformEndOnChromaZero:true", "talentBreakCharge:1", "chargeMax:10", "talentChargeTrigger:enhancedBasicThirdHit", "talentChargeConsume:all", "passive1EliteBreakExtraCharge:1", "passive1EliteBreakEnergy:10", "passive3Duration:2", "e1SealformEndEnergy:20", "e4SealformTeamSpeedPercent:12%", "e6BattleStartCharge:5", "e6ChargeMaxBonus:5", "e6ThirdHitCharge:5"],
         skills: {
             technique: { name: "인보·혈의리", desc: "비술을 사용하면 20초 동안 [그래피티] 상태에 진입한다. [그래피티] 상태에서는 빠른 속도로 전방을 향해 일정 거리 이동하고 접촉한 적을 공격한다. 빠른 이동 중에는 적의 모든 공격을 막을 수 있다. [그래피티] 상태에서 공격 발동 시 지속 시간을 조기 종료할 수 있으며, 적을 선공해 전투에 진입하면 각각의 적에게 약점 속성을 무시하는 강인성 감소를 30pt 가하고, 라파 허수 속성 격파 피해의 200%만큼 격파 피해를 가하며, 대상의 인접한 목표에게 라파 허수 속성 격파 피해의 180%만큼 격파 피해를 가한다. 동시에 자신은 에너지를 10pt 획득한다" },
             basic: { name: "인술·칠전팔기", desc: "지정된 단일 적에게 라파 공격력의 (100/100/110)%만큼 허수 속성 피해를 가한다" },
             enhancedBasic: { name: "인구·항마의 꽃잎", desc: "[인구•항마의 꽃잎]을 발동한다. 처음 2단 공격은 지정된 단일 적에게 라파 공격력의 (100/100/108)%만큼 허수 속성 피해를 가하고, 인접한 목표에게 라파 공격력의 (50/50/54)%만큼 허수 속성 피해를 가한다. 3번째 공격은 모든 적에게 라파 공격력의 (100/100/108)%만큼 허수 속성 피해를 가한다.강화된 일반 공격은 전투 스킬 포인트를 회복할 수 없고, 허수 약점이 없는 적을 공격해도 강인성을 감소시킬 수 있으며, 효과는 기존 강인성 감소 수치의 50%다. 약점 격파 시 허수 속성의 약점 격파 효과를 발동한다" },
             skill: { name: "인절·초지일관", desc: "모든 적에게 라파 공격력의 (120/132/132)%만큼 허수 속성 피해를 가한다" },
-            ultimate: { name: "인도·극·애사천류", desc: "[결인] 상태에 진입하고 보너스 턴 1개 및 [채묵]을 3pt 획득한다. 동시에 약점 격파 효율이 50% 증가하고 격파 특수효과가 (30/30/34)% 증가한다.[결인] 상태에서 일반 공격은 강화되며, 전투 스킬과 필살기를 발동할 수 없다. 강화된 일반 공격을 발동하면 [채묵]을 1pt 소모하며, 소진 시 [결인] 상태가 종료된다" },
-            talent: { name: "닌자·과학·감인 주머니", desc: "적의 약점이 격파될 때마다 라파가 충전을 1pt 획득하고, 최대 10pt의 충전을 보유한다. 라파가 다음번에 [인구•항마의 꽃잎]의 3번째 공격 발동 시 추가로 모든 적에게 라파 허수 속성 격파 피해의 (60/66/66)%만큼 격파 피해를 가한다. 해당 피해는 약점 속성을 무시하고 강인성을 2pt 감소시키며, 충전을 모두 소모한다. 충전 1pt당 이번 격파 피해 배율이 (50/55/5)% 증가하고, 약점 속성을 무시하는 강인성 감소 수치가 1pt 증가한다.약점 격파 시 허수 속성의 약점 격파 효과를 발동한다" }
+            ultimate: { name: "인도·극·애사천류", desc: "[결인] 상태에 진입하고 즉시 보너스 턴 1개 및 [채묵]을 3pt 획득한다. 동시에 약점 격파 효율이 50% 증가하고 격파 특수효과가 (30/30/34)% 증가한다. [결인] 상태에서 일반 공격은 강화되며, 전투 스킬과 필살기를 발동할 수 없다. 강화된 일반 공격을 발동하면 [채묵]을 1pt 소모하며, 소진 시 [결인] 상태가 종료된다" },
+            talent: { name: "닌자·과학·감인 주머니", desc: "적의 약점이 격파될 때마다 라파가 충전을 1pt 획득하고, 최대 10pt의 충전을 보유한다. 라파가 다음번에 [인구•항마의 꽃잎]의 3번째 공격 발동 시 추가로 모든 적에게 라파 허수 속성 격파 피해의 (60/66/66)%만큼 격파 피해를 가한다. 해당 피해는 약점 속성을 무시하고 강인성을 2pt 감소시키며, 충전을 모두 소모한다. 충전 1pt당 이번 격파 피해 배율이 (50/55/55)% 증가하고, 약점 속성을 무시하는 강인성 감소 수치가 1pt 증가한다.약점 격파 시 허수 속성의 약점 격파 효과를 발동한다" }
         },
         passives: {
             passive1: { name: "인법첩·마천", desc: "정예급 이상 적의 약점이 격파될 시 라파는 추가로 충전을 1pt 획득하고 에너지를 10pt 회복한다" },

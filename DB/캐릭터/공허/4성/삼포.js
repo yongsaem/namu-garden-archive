@@ -3,10 +3,12 @@ export const 삼포 =
         name: "삼포", rarity: "4성", element: "바람", path: "공허", image: "images/삼포.webp",
         baseStats: { hp: 1023, atk: 617, def: 397, spd: 102, maxEnergy: 120 },
         statNodes: { "공격력%": 28, "효과명중%": 18, "효과저항%": 10 },
+        energy: ["basic:20", "skill:6", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueTrigger:preemptiveBattle", "techniqueEnemyActionDelay:25%", "skillHitCount:5", "skillEnergyPerHit:6", "talentWindShearChance:65%", "talentWindShearTrigger:afterAttack", "windShearDuration:3", "windShearMaxStacks:5", "windShearTick:enemyTurnStart", "ultimateDotVulnerabilityDuration:2", "passive1WindShearExtraDuration:1", "passive2UltimateExtraEnergy:10", "e1SkillExtraHits:1", "e2KillSpreadWindShear:1", "e2KillSpreadCondition:targetWindSheared", "e4SkillDetonateMinStacks:5"],
         skills: {
             technique: { name: "네가 가장 빛나", desc: "비술 사용 후 일정 영역 내의 적을 10초 동안 실명 상태에 빠트린다. 실명 상태에 진입한 적은 아군을 발견할 수 없다.실명 상태의 적을 선공하여 전투 진입 시 100%의 고정 확률로 각 단일 적의 행동 게이지가 25% 감소한다" },
             basic: { name: "화려한 도흔", desc: "지정된 단일 적에게 삼포 공격력 (100/110/110)%만큼의 바람 속성 피해를 준다" },
-            skill: { name: "변덕스러운 사랑", desc: "지정된 단일 적에게 삼포 공격력 (56/61/61)%만큼의 바람 속성 피해를 주고, 추가로 4회 피해를 가한다. 피해마다 임의의 단일 적에게 삼포 공격력 (56/61/61)%만큼의 바람 속성 피해를 가한다" },
+            skill: { name: "변덕스러운 사랑", desc: "지정된 단일 적에게 삼포 공격력의 (56/61.6/61.6)%만큼 바람 속성 피해를 가하고, 추가로 피해를 4회 가한다. 피해마다 랜덤 단일 적에게 삼포 공격력의 (56/61.6/61.6)%만큼 바람 속성 피해를 가한다" },
             ultimate: { name: "서프라이즈 선물 상자", desc: "모든 적에게 삼포 공격력 (160/160/172)%만큼의 바람 속성 피해를 주고, 100%의 기본 확률로 피격된 적이 받는 지속 피해가 (30/30/32)% 증가한다. 지속 시간: 2턴" },
             talent: { name: "바람을 찢는 비수", desc: "삼포는 적 공격 후 65%의 기본 확률로 적을 풍화 상태에 빠트린다. 지속 시간: 3턴.풍화 상태의 적은 새로운 턴이 시작될 때마다 삼포 공격력 (52/52/57)%만큼의 바람 속성 지속 피해를 받는다. 풍화 상태 최대 중첩수: 5스택" }
         },

@@ -7,9 +7,9 @@ export const 어공 =
         combat: ["basicSP:+1", "skillSP:-1", "techniqueBowstring:2", "techniqueTrigger:preemptiveBattle", "skillBowstring:2", "bowstringMax:2", "bowstringDecrease:1", "bowstringDecreaseTrigger:allyTurnEnd", "bowstringSkipDecrease:selfSkillTurn", "passive3BowstringAllyActionEnergy:2", "passive3BowstringRequired:true", "e1BattleStartTeamSpeedPercent:10%", "e1TeamSpeedDuration:2", "e1TeamSpeedTick:eachAllyTurnStart", "e2AllyEnergyFullTrigger:true", "e2AllyEnergyFullEnergy:5", "e2TriggerLimit:1PerAlly", "e2TriggerReset:selfUltimate", "e6UltimateBeforeBowstring:1"],
         skills: {
             technique: { name: "바람을 가르는 연", desc: "비술 사용 후 20초 동안 질주 상태에 진입한다. 질주 상태에선 자신의 이동 속도가 35% 증가하며, 선공을 가해 적과의 전투 진입 시 어공은 [활시위 호령]을 2스택 획득한다" },
-            basic: { name: "떠도는 화살", desc: "지정된 단일 적에게 어공 공격력 (100/100/110)%만큼의 허수 속성 피해를 가한다" },
+            basic: { name: "떠도는 화살", desc: "지정된 단일 적에게 어공 공격력 (100/110/110)%만큼의 허수 속성 피해를 가한다" },
             skill: { name: "천궁에 울리는 활", desc: "[활시위 호령] 2스택을 획득한다. (최대 2스택 보유) 어공이 [활시위 호령] 효과를 보유할 경우 모든 아군의 공격력이 (80/88/88)% 증가한다. 아군의 턴이 종료될 때마다 어공의 [활시위 호령] 효과가 1스택 감소한다.어공이 전투 스킬을 발동해 [활시위 호령]을 획득한 턴은 [활시위 호령]이 감소하지 않는다" },
-            ultimate: { name: "창공 꿰뚫기", desc: "필살기 발동 시, 어공이 [활시위 호령]을 보유 중이면 추가로 모든 아군의 치명타 확률이 (28/28/29)%, 치명타 피해가 (65/65/70)% 증가한다. 동시에 지정된 단일 적에게 어공 공격력 (380/380/410)%만큼의 허수 속성 피해를 가한다" },
+            ultimate: { name: "창공 꿰뚫기", desc: "필살기 발동 시, 어공이 [활시위 호령]을 보유 중이면 추가로 모든 아군의 치명타 확률이 (28/28/29.4)%, 치명타 피해가 (65/65/70.2)% 증가한다. 동시에 지정된 단일 적에게 어공 공격력 (380/380/410.4)%만큼의 허수 속성 피해를 가한다" },
             talent: { name: "7겹 관통화살", desc: "일반 공격 발동 시 어공 공격력의 (80/80/88)%만큼 허수 속성 피해를 추가로 가한다. 이번 공격의 강인성 감소 수치가 100% 증가한다. 해당 효과는 1턴 후 다시 발동할 수 있다" }
         },
         passives: {

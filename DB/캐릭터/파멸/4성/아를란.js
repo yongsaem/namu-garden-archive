@@ -2,7 +2,9 @@ export const 아를란 =
 {
         name: "아를란", rarity: "4성", element: "번개", path: "파멸", image: "images/아를란.webp",
         baseStats: { hp: 1200, atk: 600, def: 331, spd: 102, maxEnergy: 110 },
-        statNodes: { "체력%": 18, "공격력%": 28, "효과저항%": 18 },
+        statNodes: { "체력%": 10, "공격력%": 28, "효과저항%": 18 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:0", "techniqueBattleStartAttack:allEnemies", "skillHPCost:15%", "skillHPFloor:1", "passive1KillHealHPThreshold:30%", "passive2DotResist:50%", "passive3BattleStartImmunityHPThreshold:50%", "passive3ImmunityEndOn:hit", "e2SkillUltimateCleanse:1", "e4FatalSave:true", "e4FatalSaveHeal:25%", "e4Duration:2"],
         skills: {
             technique: { name: "신속한 수확", desc: "적을 바로 공격하며, 전투 진입 후 모든 적에게 아를란 공격력 80%만큼의 번개 속성 피해를 가한다" },
             basic: { name: "번개 같은 질주", desc: "지정된 단일 적에게 아를란 공격력 (100/110/110)%만큼의 번개 속성 피해를 가한다" },

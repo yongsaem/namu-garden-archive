@@ -1,15 +1,17 @@
 export const 개척자보존 = 
 {
-        name: "개척자·파멸", rarity: "5성", element: "물리", path: "파멸", image: "images/개척자·파멸.webp",
+        name: "개척자·보존", rarity: "5성", element: "화염", path: "보존", image: "images/개척자·보존.webp",
         baseStats: { hp: 1242, atk: 602, def: 606, spd: 95, maxEnergy: 120 },
         statNodes: { "체력%": 10, "공격력%": 18, "방어력%": 35 },
+        energy: ["basic:20", "enhancedBasic:30", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "enhancedBasicSP:+1", "skillSP:-1", "techniqueBattleStartSelfShield:true", "techniqueShieldDuration:1", "basicWill:1", "skillWill:1", "talentHitWill:1", "willMax:8", "enhancedBasicThreshold:4", "enhancedBasicWillCost:4", "skillDmgReductionDuration:1", "skillTauntChance:100%", "skillTauntTargets:allEnemies", "skillTauntDuration:1", "ultimateNextBasicEnhancedFree:true", "talentShieldTrigger:basic|skill|ultimate", "talentShieldTargets:allAllies", "talentShieldDuration:2", "passive1TeamDmgReductionDuration:1", "passive3TurnStartShieldedEnergy:5", "e4BattleStartWill:4", "e6DefBuffMaxStacks:3"],
         skills: {
             technique: { name: "수호자의 부름", desc: "비술 발동 후 다음 전투 시작 시 자신에게 개척자 방어력 30%+384만큼의 피해를 상쇄할 수 있는 실드를 제공한다. 지속 시간: 1턴" },
             basic: { name: "얼음을 관통하는 빛", desc: "지정된 단일 적에게 개척자 공격력 (100/100/110)%만큼의 화염 속성 피해를 주며, [불타는 의지]를 1스택 중첩한다" },
             enhancedBasic: { name: "얼음을 관통하는 빛", desc: "[불타는 의지]를 4스택 소모하고 일반 공격을 강화한다. 지정된 단일 적에게 개척자 공격력 (135/135/146)%만큼의 화염 속성 피해를 주며, 인접한 목표에게도 개척자 공격력 (54/54/58)%만큼의 화염 속성 피해를 준다" },
             skill: { name: "타오르는 불멸의 앰버", desc: "전투 스킬 발동 후 개척자가 받는 피해가 (50/52/52)%감소하고 [불타는 의지]를 1스택 중첩한다. 100%의 기본 확률로 모든 적이 도발 상태에 빠진다. 지속 시간: 1턴" },
-            ultimate: { name: "임전무퇴 화염의 랜스", desc: "모든 적에게 개척자 공격력 (100/100/110)%+방어력 (150/150/157)%만큼의 화염 속성 피해를 준다. 다음 일반 공격 발동 시 자동으로 강화를 획득하며 [불타는 의지]를 소모하지 않는다" },
-            talent: { name: "축성가의 유물", desc: "피격될 때마다 [불타는 의지]를 1스택 중첩한다. 최대 중첩수: 8스택 [불타는 의지]가 4스택 이상일 경우 일반 공격이 강화되며, 지정된 단일 적 및 인접한 목표에게 피해를 준다.개척자가 일반 공격, 전투 스킬, 필살기 발동 후 모든 아군에게 개척자 방어력 n%+n만큼의 피해를 상쇄할 수 있는 실드를 제공한다. 지속 시간: 2턴" }
+            ultimate: { name: "임전무퇴 화염의 랜스", desc: "모든 적에게 개척자 공격력 (100/100/110)%+방어력 (150/150/165)%만큼의 화염 속성 피해를 준다. 다음 일반 공격 발동 시 자동으로 강화를 획득하며 [불타는 의지]를 소모하지 않는다" },
+            talent: { name: "축성가의 유물", desc: "피격될 때마다 [불타는 의지]를 1스택 중첩한다. 최대 중첩수: 8스택 [불타는 의지]가 4스택 이상일 경우 일반 공격이 강화되며, 지정된 단일 적 및 인접한 목표에게 피해를 준다.개척자가 일반 공격, 전투 스킬, 필살기 발동 후 모든 아군에게 개척자 방어력 (6/6.4/6.4)%+(80/89/89)만큼의 피해를 상쇄할 수 있는 실드를 제공한다. 지속 시간: 2턴" }
         },
         passives: {
             passive1: { name: "약자를 돕는 강자", desc: "전투 스킬 발동 후 모든 아군이 받는 피해가 15% 감소한다. 지속 시간: 1턴" },

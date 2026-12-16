@@ -2,7 +2,9 @@ export const 헤르타 =
 {
         name: "헤르타", rarity: "4성", element: "얼음", path: "지식", image: "images/헤르타.webp",
         baseStats: { hp: 953, atk: 582, def: 397, spd: 100, maxEnergy: 110 },
-        statNodes: { "방어력%": 22.5, "치명타확률%": 22.5, "얼음피해증가%": 22.4 },
+        statNodes: { "방어력%": 22.5, "치명타확률%": 6.7, "얼음피해증가%": 22.4 },
+        energy: ["basic:20", "skill:30", "ultimate:5"],
+        combat: ["basicSP:+1", "skillSP:-1", "techniqueBattleStartAtkBuffDuration:3", "talentFollowupTrigger:enemyHPDropsTo50%ByAlly", "talentFollowupTargets:allEnemies", "talentTriggerPerEnemy:once", "passive2ControlResist:35%", "e2CritMaxStacks:5", "e6BuffDuration:1"],
         skills: {
             technique: { name: "최적화가 필요해", desc: "비술 발동 후 다음 전투 시작 시 헤르타의 공격력이 40% 증가한다. 지속 시간: 3턴" },
             basic: { name: "보긴 뭘 봐", desc: "지정된 단일 적에게 헤르타 공격력 (100/110/110)%만큼의 얼음 속성 피해를 가한다" },
