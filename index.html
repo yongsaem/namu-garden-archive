@@ -700,7 +700,7 @@
     <div id="sim-tab-view">
         <!-- 1. 상단 안내 배너 -->
         <div class="sim-notice-banner">
-            ⚠️ ※ 보스 속도를 0으로 두면 보스가 행동하지 않는 기준입니다. 보스 속도를 넣으면 보스가 행동 순서에 들어가 공격(피격 에너지·반격)하고 디버프 지속 턴이 줄어듭니다. 적 약점(기본: 전부)과 전투 시작 캐릭터는 약점 조건 효과와 달리아 [춤 파트너]에 쓰입니다. 적 강인성을 넣으면 약점 격파를 계산하고, 격파된 적은 회복 기준 속도의 보스가 턴을 맞을 즈음(격파 지연 포함) 강인성이 회복됩니다. 보스 기믹과 피해량은 반영되지 않습니다.
+            ⚠️ ※ 적은 행동하지 않지만 모든 약점을 보유하고 있으며, 약점 격파되면 주기적으로 강인성이 회복됩니다.
         </div>
 
         <!-- 2. 상단 공통 전역 제어 바 -->
@@ -715,40 +715,8 @@
             </div>
 
             <div class="sim-control-group">
-                <strong style="color: #fc8181;">👹 보스 속도:</strong>
-                <input type="number" id="sim-boss-spd" min="0" max="400" step="1" value="0" style="width: 64px; padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
-                <select id="sim-boss-attack" style="padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
-                    <option value="single">단일 공격</option>
-                    <option value="aoe">전체 공격</option>
-                </select>
-            </div>
-
-            <div class="sim-control-group" id="sim-weakness-group">
-                <strong style="color: #fbd38d;">적 약점:</strong>
-                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="물리"> 물리</label>
-                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="화염"> 화염</label>
-                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="얼음"> 얼음</label>
-                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="번개"> 번개</label>
-                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="바람"> 바람</label>
-                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="양자"> 양자</label>
-                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="허수"> 허수</label>
-            </div>
-
-            <div class="sim-control-group">
-                <strong style="color: #9ae6b4;">전투 시작 캐릭터:</strong>
-                <select id="sim-initiator" style="padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
-                    <option value="0">1번 자리</option>
-                    <option value="1">2번 자리</option>
-                    <option value="2">3번 자리</option>
-                    <option value="3">4번 자리</option>
-                </select>
-            </div>
-
-            <div class="sim-control-group">
                 <strong style="color: #b794f4;">💥 적 강인성:</strong>
-                <input type="number" id="sim-toughness" min="0" max="5000" step="10" value="1200" title="0이면 약점 격파를 계산하지 않음 (nanoka 몬스터 '인성' 단위)" style="width: 70px; padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
-                <span style="color: #a0aec0; font-size: 12px;">회복 기준 속도</span>
-                <input type="number" id="sim-recover-spd" min="1" max="1000" step="1" value="350" title="격파되면 이 속도의 보스가 턴을 맞을 즈음 강인성이 회복됨" style="width: 60px; padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                <span style="color: #e2e8f0;">1200 · 회복 기준 속도 350 · 적 행동 없음 (고정)</span>
                 <span id="sim-tough-text" style="color: #d6bcfa; font-size: 13px; font-weight: bold;"></span>
             </div>
 
@@ -1455,7 +1423,9 @@
             createEmptyTabState()
         ];
         const ALL_WEAKNESS = ['물리', '화염', '얼음', '번개', '바람', '양자', '허수'];
-        let simSettings = { enemyCount: 1, bossSpd: 0, bossAttack: 'single', weakness: [...ALL_WEAKNESS], weaknessV2: true, initiatorSlot: 0, toughness: 1200, toughV2: true, recoverSpd: 350 }; // 5번 탭 공통 설정 (적 수, 보스, 적 약점(기본 전부), 전투 시작 캐릭터, 적 강인성·회복 기준 속도)
+        // 고정값: 적은 행동하지 않음, 모든 약점 보유, 적 강인성 1200, 강인성 회복 기준 속도 350 (화면에서 바꿀 수 없음, 저장값도 무시)
+        const SIM_FIXED = Object.freeze({ bossSpd: 0, toughness: 1200, recoverSpd: 350 });
+        let simSettings = { enemyCount: 1 }; // 5번 탭 공통 설정: 적 수만 바꿀 수 있음 (적 약점은 항상 전부, 전투 시작 캐릭터는 자동, 나머지는 SIM_FIXED)
 
         let currentStep = 0; 
         let selectedOptions = createEmptyOptions();
@@ -1731,7 +1701,7 @@
                 simSlotToUnit[idx] = defs.length;
                 defs.push(buildUnit(idx, charData, tab, simGearOf(tab)));
             });
-            sim = new ActionSim(defs, { enemyCount: simSettings.enemyCount, bossSpd: simSettings.bossSpd, bossAttack: simSettings.bossAttack, weakness: simSettings.weakness || [], initiatorSlot: simSettings.initiatorSlot || 0, toughness: simSettings.toughness ?? 1200, recoverSpd: simSettings.recoverSpd || 350 });
+            sim = new ActionSim(defs, { enemyCount: simSettings.enemyCount, bossSpd: SIM_FIXED.bossSpd, weakness: ALL_WEAKNESS, toughness: SIM_FIXED.toughness, recoverSpd: SIM_FIXED.recoverSpd });
         }
 
         // 행동 기록: 시뮬레이터 로그를 시간 순으로 (최근 80줄, 전체 보기 체크 시 전부)
@@ -1770,17 +1740,6 @@
 
             // --- 상단 바: 적 수 / SP / 남은 AV ---
             document.querySelectorAll('input[name="enemy-count"]').forEach(r => { r.checked = (parseInt(r.value) === simSettings.enemyCount); });
-            const bossSpdEl = document.getElementById('sim-boss-spd');
-            if (bossSpdEl && document.activeElement !== bossSpdEl) bossSpdEl.value = simSettings.bossSpd || 0;
-            const bossAtkEl = document.getElementById('sim-boss-attack');
-            if (bossAtkEl) bossAtkEl.value = simSettings.bossAttack || 'single';
-            document.querySelectorAll('input[name="sim-weakness"]').forEach(c => { c.checked = (simSettings.weakness || []).includes(c.value); });
-            const initEl = document.getElementById('sim-initiator');
-            if (initEl) initEl.value = String(simSettings.initiatorSlot || 0);
-            const toughEl = document.getElementById('sim-toughness');
-            if (toughEl && document.activeElement !== toughEl) toughEl.value = simSettings.toughness ?? 1200;
-            const recEl = document.getElementById('sim-recover-spd');
-            if (recEl && document.activeElement !== recEl) recEl.value = simSettings.recoverSpd || 350;
             const toughText = document.getElementById('sim-tough-text');
             if (toughText) {
                 const ens = st.enemies || [];
@@ -2017,20 +1976,6 @@
                     renderSimulatorTabUI();   // 설정이 바뀌면 처음부터 다시
                 } else if (t.id === 'sim-log-all') {
                     renderSimLog();
-                } else if (t.name === 'sim-weakness') {
-                    simSettings.weakness = [...document.querySelectorAll('input[name="sim-weakness"]:checked')].map(c => c.value);
-                    renderSimulatorTabUI();
-                } else if (t.id === 'sim-toughness' || t.id === 'sim-recover-spd') {
-                    simSettings.toughness = Math.max(0, parseFloat(document.getElementById('sim-toughness').value) || 0);
-                    simSettings.recoverSpd = Math.max(1, parseFloat(document.getElementById('sim-recover-spd').value) || 350);
-                    renderSimulatorTabUI();
-                } else if (t.id === 'sim-initiator') {
-                    simSettings.initiatorSlot = parseInt(t.value, 10) || 0;
-                    renderSimulatorTabUI();
-                } else if (t.id === 'sim-boss-spd' || t.id === 'sim-boss-attack') {
-                    simSettings.bossSpd = Math.max(0, parseFloat(document.getElementById('sim-boss-spd').value) || 0);
-                    simSettings.bossAttack = document.getElementById('sim-boss-attack').value === 'aoe' ? 'aoe' : 'single';
-                    renderSimulatorTabUI();
                 } else if (t.name === 'enemy-count') {
                     simSettings.enemyCount = parseInt(t.value) || 1;
                     renderSimulatorTabUI();
@@ -2230,9 +2175,9 @@
                 if (parsed.simSettings) {
                     simSettings = { ...simSettings, ...parsed.simSettings };
                     // 예전 저장본(약점 기본값 없음) → 기본을 모든 약점으로
-                    if (!parsed.simSettings.weaknessV2) { simSettings.weakness = [...ALL_WEAKNESS]; simSettings.weaknessV2 = true; }
-                    // 예전 기본값(540) → 현재 보스 기준 1200
-                    if (!parsed.simSettings.toughV2) { if (simSettings.toughness === 540 || simSettings.toughness === undefined) simSettings.toughness = 1200; simSettings.toughV2 = true; }
+                    delete simSettings.weakness; delete simSettings.weaknessV2; delete simSettings.initiatorSlot;   // 적 약점은 항상 전부, 전투 시작 캐릭터는 자동
+                    // 예전 저장본의 보스 속도·강인성·회복 속도는 버림 (고정값 사용)
+                    delete simSettings.bossSpd; delete simSettings.bossAttack; delete simSettings.toughness; delete simSettings.recoverSpd; delete simSettings.toughV2;
                 }
                 if (parsed.tabsData && Array.isArray(parsed.tabsData)) {
                     tabsData = [0, 1, 2, 3].map(i => ({ ...createEmptyTabState(), ...(parsed.tabsData[i] || {}) }));

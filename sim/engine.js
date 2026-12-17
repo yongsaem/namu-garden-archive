@@ -210,10 +210,12 @@ export class ActionSim {
         this.bossAttack = opts.bossAttack === 'aoe' ? 'aoe' : 'single';
         // 적의 기본 약점 속성 (설정에서 고름) — 브로냐 E4(바람 약점), 아낙사 [질적 공개] 등이 확인
         this.baseWeak = new Set(Array.isArray(opts.weakness) ? opts.weakness : []);
-        // 전투를 시작한(필드에서 적을 공격한) 캐릭터의 자리 → 달리아 [춤 파트너], 아낙사 비술 약점 속성
-        const initSlot = Number.isInteger(opts.initiatorSlot) ? opts.initiatorSlot : 0;
-        const initIdx = unitDefs.findIndex(d => d.slot === initSlot);
-        this.initiator = initIdx >= 0 ? initIdx : 0;
+        // 전투를 시작한(필드에서 적을 공격한) 캐릭터 → 달리아 [춤 파트너], 아낙사 비술 약점 속성, 전투 시작 강인성 감소
+        //  자리를 직접 주지 않으면 자동: 비술을 체크한 캐릭터 중 공격형 비술(적을 공격하며 전투에 들어감)을 가진 첫 번째 자리,
+        //  없으면 첫 번째 자리가 일반 공격으로 시작
+        const initIdx = Number.isInteger(opts.initiatorSlot) ? unitDefs.findIndex(d => d.slot === opts.initiatorSlot) : -1;
+        const autoIdx = unitDefs.findIndex(d => d.useTech && (TOUGHNESS[d.name]?._technique || d.has('techniqueBattleStartToughness')));
+        this.initiator = initIdx >= 0 ? initIdx : autoIdx >= 0 ? autoIdx : 0;
         // 약점 격파: 적 강인성(0 = 격파 계산 안 함, nanoka 몬스터 '인성' 단위)과 강인성 회복 기준 속도
         //  적은 행동하지 않지만, 격파되면 이 속도의 보스가 턴을 맞을 즈음(격파 지연 포함) 강인성이 회복된다
         this.toughMax = Math.max(0, Number(opts.toughness) || 0);
