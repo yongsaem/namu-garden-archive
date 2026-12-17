@@ -15,15 +15,17 @@
             box-sizing: border-box;
         }
     
-        /* ★ 고정 배경 레이어 */
+        /* ★ 고정 배경 레이어: 캐릭터 일러스트(1800×1800)를 패널에 가리지 않는 빈 공간 안에 통째로 맞춰서 잘리지 않게
+           위: 선택 경로 아래(80px) / 아래: 하단 시트 탭(40px) / 넓은 화면에서는 왼쪽 스탯 패널·오른쪽 유물 패널 사이 */
         #bg-layer {
             position: fixed;
-            top: 0;
+            top: 80px;
             left: 0;
-            width: 100vw;
-            height: 100vh;
+            right: 0;
+            bottom: 40px;
             z-index: -999;
-            background-position: center 70%;
+            background-position: center center;
+            background-size: contain;
             background-repeat: no-repeat;
             transition: background-image 0.4s ease-in-out;
             pointer-events: none;
@@ -246,6 +248,13 @@
         }
         #relic-grid-panel .substat-upgrades-container { gap: 4px !important; margin-left: 22px !important; }
         #relic-grid-panel select:disabled { opacity: 0.45; }
+
+        @media (min-width: 1101px) {
+            #bg-layer { left: 360px; right: 390px; }
+            /* 선택창도 왼쪽 패널 폭 안에 두어 일러스트를 가리지 않게 */
+            #dropdown-area { width: 330px; min-width: 0; max-width: 330px; }
+            #current-select, #relic-input { width: 100%; min-width: 0; }
+        }
 
         /* 좁은 화면: 패널을 위아래로 쌓음 */
         @media (max-width: 1100px) {
