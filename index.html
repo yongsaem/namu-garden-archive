@@ -7,10 +7,11 @@
         body { 
             font-family: 'Malgun Gothic', sans-serif; 
             padding: 20px; 
-            padding-bottom: 60px; /* 하단 엑셀 탭 공간 확보 */
+            padding-bottom: 60px; /* 하단 시트 탭 공간 확보 */
             margin: 0;
             min-height: 100vh;
-            background-color: #f0f2f5;
+            background-color: #151a21;
+            color: #eaeaea;
             box-sizing: border-box;
         }
     
@@ -27,81 +28,257 @@
             transition: background-image 0.4s ease-in-out;
             pointer-events: none;
         }
-        
-        /* 선택창 반투명 박스 */
-        #breadcrumb-area, #dropdown-area {
-            background-color: rgba(255, 255, 255, 0.85);
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            display: inline-block;
-            min-width: 300px;
+
+        /* ==========================================
+           ★ 1~4번 탭 (캐릭터 세팅) 다크 UI — 5번 탭과 같은 패널 톤
+           ========================================== */
+        /* 공통 패널: 짙은 반투명 + 얇은 테두리 */
+        #breadcrumb-area, #dropdown-area, #stat-panel, #relic-grid-panel {
+            background-color: rgba(20, 25, 30, 0.92);
+            border: 1px solid #444;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            color: #eaeaea;
+            box-sizing: border-box;
+            backdrop-filter: blur(5px);
         }
+
+        /* 선택 경로 (브레드크럼) */
         #breadcrumb-area {
             display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-            min-height: 24px;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            min-height: 46px;
         }
-
+        #breadcrumb-area:empty::before {
+            content: "아직 고른 항목이 없습니다";
+            color: #8a94a3;
+            font-size: 13px;
+        }
         .breadcrumb-item {
             font-size: 13px;
-            color: #555;
-            background-color: #f1f1f1;
-            padding: 4px 10px;
-            border-radius: 4px;
+            color: #e2e8f0;
+            background-color: #2d3748;
+            padding: 5px 12px;
+            border-radius: 999px;
             cursor: pointer;
-            border: 1px solid #ddd;
-            transition: background-color 0.2s;
+            border: 1px solid #4a5568;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
         }
-
         .breadcrumb-item:hover {
-            background-color: #e2e2e2;
+            background-color: #4a2a2a;
+            border-color: #fc8181;
+            color: #fed7d7;
             text-decoration: line-through;
         }
 
-        select {
-            padding: 8px;
-            font-size: 15px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            min-width: 200px;
+        /* 현재 단계 선택창 */
+        #dropdown-area {
+            display: inline-block;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            min-width: 340px;
+            max-width: 520px;
         }
-
         .step-label {
             font-weight: bold;
-            margin-bottom: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
             display: block;
-            color: #333;
+            color: #ffd700;
+        }
+        .step-hint {
+            margin-top: 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #8a94a3;
+        }
+        #char-tab-view select, #char-tab-view input[type="text"] {
+            background-color: #2d3748;
+            color: #fff;
+            border: 1px solid #4a5568;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+        #char-tab-view select:focus, #char-tab-view input[type="text"]:focus {
+            outline: none;
+            border-color: #63b3ed;
+            box-shadow: 0 0 0 2px rgba(99, 179, 237, 0.25);
+        }
+        #current-select, #relic-input {
+            padding: 8px 10px;
+            font-size: 14px;
+            min-width: 300px;
+            box-sizing: border-box;
+        }
+
+        /* 캐릭터 이름 */
+        .char-name-title {
+            display: inline-block;
+            color: #fff;
+            margin: 10px 0 5px;
+            padding: 4px 22px;
+            font-size: 30px;
+            letter-spacing: 1px;
+            background: rgba(15, 20, 25, 0.55);
+            border-radius: 999px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+        }
+
+        /* 패널 머리글 */
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            border-bottom: 1px solid #555;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .panel-title {
+            margin: 0;
+            color: #ffd700;
+            font-size: 18px;
+        }
+        .panel-sub {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #8a94a3;
+            font-weight: normal;
+        }
+
+        /* 왼쪽: 최종 스탯 */
+        #stat-panel {
+            position: absolute;
+            left: 15px;
+            top: 150px;
+            width: 330px;
+            padding: 18px 20px;
+            z-index: 100;
+        }
+        #stat-list {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        #toggle-detail-stats { cursor: pointer; width: 15px; height: 15px; }
+        #stat-panel .panel-head label { white-space: nowrap; flex: none; margin-top: 2px !important; }
+
+        /* 오른쪽: 유물 옵션 (화면 높이에 맞춰 안에서 스크롤) */
+        #relic-grid-panel {
+            position: absolute;
+            right: 15px;
+            top: 150px;
+            width: 360px;
+            padding: 14px;
+            z-index: 100;
+            max-height: calc(100vh - 210px);
+            overflow-y: auto;
+        }
+        #relic-grid-panel .panel-head { align-items: center; position: sticky; top: -14px; background: rgba(20, 25, 30, 0.98); padding-top: 4px; z-index: 2; }
+        #reset-all-btn {
+            font-size: 12px;
+            padding: 5px 10px;
+            background: #c53030;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #reset-all-btn:hover { background: #e53e3e; }
+        #relic-grid-panel .relic-box {
+            background: rgba(255,255,255,0.04) !important;
+            border: 1px solid #3a4250 !important;
+            border-radius: 8px !important;
+            padding: 10px !important;
+            margin-bottom: 4px;
+        }
+        #relic-grid-panel .relic-box > div:first-child { margin-bottom: 6px !important; }
+        #relic-grid-panel .relic-box h4 { font-size: 14px !important; color: #63b3ed !important; }
+        #relic-grid-panel .reset-piece-btn {
+            font-size: 11px !important;
+            padding: 2px 7px !important;
+            background: #4a5568 !important;
+            border-radius: 4px !important;
+        }
+        #relic-grid-panel .reset-piece-btn:hover { background: #718096 !important; }
+        #relic-grid-panel .upgrade-counter { font-size: 12px !important; color: #a0aec0 !important; }
+        #relic-grid-panel .relic-box label { font-size: 12px !important; color: #e2e8f0; }
+        /* 주옵 줄 */
+        #relic-grid-panel .relic-box > div:nth-child(2) {
+            font-size: 13px !important;
+            color: #cbd5e0;
+            margin-bottom: 8px !important;
+            gap: 8px !important;
+        }
+        #relic-grid-panel .main-stat-select {
+            width: auto !important;
+            flex: 1;
+            padding: 3px 6px !important;
+            font-size: 13px !important;
+        }
+        /* 부옵 줄 (JS가 인라인 스타일로 만들어서 !important로 덮음) */
+        #relic-grid-panel .substat-wrapper { padding-bottom: 6px !important; margin-bottom: 6px !important; }
+        #relic-grid-panel .substat-wrapper > div:first-child > span { font-size: 12px !important; color: #a0aec0 !important; }
+        #relic-grid-panel .sub-type-select,
+        #relic-grid-panel .sub-val-select,
+        #relic-grid-panel .sub-up-select,
+        #relic-grid-panel .sub-upgrade-val {
+            height: 26px !important;
+            font-size: 13px !important;
+            padding: 0 4px !important;
+            background-color: #2d3748 !important;
+            color: #fff !important;
+            border: 1px solid #4a5568 !important;
+            border-radius: 5px !important;
+        }
+        #relic-grid-panel .sub-type-select { width: 140px !important; min-width: 140px !important; max-width: 140px !important; }
+        #relic-grid-panel .sub-val-select { width: 70px !important; min-width: 70px !important; max-width: 70px !important; }
+        #relic-grid-panel .sub-up-select,
+        #relic-grid-panel .sub-upgrade-val {
+            width: 56px !important; min-width: 56px !important; max-width: 56px !important;
+            color: #ffd700 !important;
+            border-color: #b7950b !important;
+            font-weight: bold;
+        }
+        #relic-grid-panel .substat-upgrades-container { gap: 4px !important; margin-left: 22px !important; }
+        #relic-grid-panel select:disabled { opacity: 0.45; }
+
+        /* 좁은 화면: 패널을 위아래로 쌓음 */
+        @media (max-width: 1100px) {
+            #stat-panel, #relic-grid-panel { position: static; width: 100%; max-height: none; margin-bottom: 12px; }
+            #dropdown-area { display: block; max-width: none; }
         }
 
         /* ==========================================
-           ★ 엑셀 스타일 좌측 하단 시트 탭 바 CSS
+           ★ 하단 시트 탭 바
            ========================================== */
         #excel-tab-bar {
             position: fixed;
             bottom: 0;
             left: 0;
             width: 100%;
-            height: 38px;
-            background-color: #dcdcdc;
-            border-top: 1px solid #aaa;
+            height: 40px;
+            background-color: #0f1318;
+            border-top: 1px solid #333;
             display: flex;
             align-items: flex-end;
             padding-left: 15px;
             gap: 4px;
             z-index: 1000;
-            box-shadow: 0 -2px 8px rgba(0,0,0,0.15);
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.4);
             user-select: none;
         }
 
         .excel-tab {
-            padding: 6px 20px;
+            padding: 7px 20px;
             font-size: 13px;
-            color: #444;
-            background-color: #e9e9e9;
-            border: 1px solid #aaa;
+            color: #a0aec0;
+            background-color: #1f2630;
+            border: 1px solid #3a4250;
             border-bottom: none;
             border-radius: 6px 6px 0 0;
             cursor: pointer;
@@ -109,16 +286,16 @@
         }
 
         .excel-tab:hover {
-            background-color: #f5f5f5;
+            background-color: #2d3748;
+            color: #e2e8f0;
         }
 
         .excel-tab.active {
-            background-color: #ffffff;
-            color: #107c41;
+            background-color: #151a21;
+            color: #ffd700;
             font-weight: bold;
-            border-top: 3px solid #107c41;
-            padding-bottom: 7px;
-            box-shadow: 0 -2px 5px rgba(0,0,0,0.08);
+            border-top: 3px solid #ffd700;
+            padding-bottom: 8px;
         }
 
         /* ==========================================
@@ -291,6 +468,15 @@
             background-color: #4a5568;
         }
 
+        .sim-action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .sim-ult-btn:disabled {
+            cursor: not-allowed;
+        }
+
         .sim-ult-btn {
             grid-column: span 2;
             padding: 8px;
@@ -311,6 +497,23 @@
         }
 
         /* 하단 종합 리포트 테이블 */
+        .sim-log-list {
+            max-height: 320px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.7;
+            font-family: inherit;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 8px 12px;
+        }
+        .sim-log-list .log-t { color: #718096; display: inline-block; min-width: 56px; font-variant-numeric: tabular-nums; }
+        .sim-log-list .log-break { color: #d6bcfa; font-weight: bold; }
+        .sim-log-list .log-followup { color: #f6ad55; }
+        .sim-log-list .log-boss { color: #fc8181; }
+        .sim-log-list .log-weak { color: #fbd38d; }
+        .sim-log-list .log-ult { color: #ffd700; }
         .sim-report-box {
             background-color: rgba(20, 25, 30, 0.92);
             border: 1px solid #444;
@@ -347,13 +550,14 @@
     <div id="char-tab-view" style="position: relative; width: 100%; min-height: 120vh;">
 
         <!-- 1. 브레드크럼 -->
-        <div id="breadcrumb-area" style="font-size: 13px; margin-bottom: 5px; padding: 10px;"></div>
+        <div id="breadcrumb-area"></div>
 
         <!-- 2. 중앙 드롭다운 (선택창) -->
-        <div id="dropdown-area" style="padding: 0 10px;">
-            <span class="step-label" id="step-title" style="font-size: 15px;">성급 선택</span>
-            <select id="current-select" style="padding: 4px; font-size: 13px;"></select>
-            <input type="text" id="relic-input" list="relic-datalist" style="display: none; padding: 4px; font-size: 13px; border: 1px solid #ccc; border-radius: 4px; min-width: 150px;" placeholder="직접 입력/선택">
+        <div id="dropdown-area">
+            <span class="step-label" id="step-title">성급 선택</span>
+            <select id="current-select"></select>
+            <input type="text" id="relic-input" list="relic-datalist" style="display: none;" placeholder="직접 입력/선택">
+            <div class="step-hint">성급 → 운명의 길 → 속성 → 캐릭터 → 광추 → 유물 순서로 고르면 스탯이 계산됩니다. 위의 선택 칸을 누르면 그 단계부터 다시 고를 수 있어요.</div>
             <datalist id="relic-datalist"></datalist>
         </div>
 
@@ -361,21 +565,21 @@
         <div id="character-info-area" style="margin-top: 10px; text-align: center;"></div>
 
         <!-- ★ [왼쪽 패널] 최종 합산 스탯 -->
-        <div id="stat-panel" style="display: none; position: absolute; left: 15px; top: 140px; background-color: rgba(20, 25, 30, 0.9); color: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.8); min-width: 320px; backdrop-filter: blur(5px); z-index: 100;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #555; padding-bottom: 10px; margin-bottom: 15px;">
-                <h3 style="margin: 0; color: #ffd700; font-size: 22px;">📊 최종 스탯 <br><span style="font-size: 13px; color:#aaa; font-weight:normal;">(마우스 호버로 상세 수치 확인)</span></h3>
+        <div id="stat-panel" style="display: none;">
+            <div class="panel-head">
+                <h3 class="panel-title">📊 최종 스탯 <br><span class="panel-sub">마우스를 올리면 기본·추가 수치</span></h3>
                 <label style="font-size: 13px; color: #ddd; cursor: pointer; display: flex; align-items: center; gap: 5px; margin-top: 5px;">
                     <input type="checkbox" id="toggle-detail-stats" style="cursor: pointer; width: 16px; height: 16px;"> 상세 보기
                 </label>
             </div>
-            <div id="stat-list" style="font-size: 18px; line-height: 2.2;"></div>
+            <div id="stat-list"></div>
         </div>
 
         <!-- ★ [오른쪽 패널] 1x6 세로형 유물 그리드 -->
-        <div id="relic-grid-panel" style="display: none; position: absolute; right: 15px; top: 140px; background-color: rgba(20, 25, 30, 0.85); color: #fff; padding: 8px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 100; width: 280px; box-sizing: border-box;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #555; padding-bottom: 4px; margin-bottom: 6px;">
-                <h3 style="margin: 0; color: #ffd700; font-size: 13px;">🛡️ 유물 옵션 세팅</h3>
-                <button id="reset-all-btn" style="font-size: 10px; padding: 2px 6px; background: #d9534f; color: #fff; border: none; border-radius: 3px; cursor: pointer;">전체 초기화</button>
+        <div id="relic-grid-panel" style="display: none;">
+            <div class="panel-head">
+                <h3 class="panel-title">🛡️ 유물 옵션 세팅</h3>
+                <button id="reset-all-btn">전체 초기화</button>
             </div>
             
             <div style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
@@ -496,7 +700,7 @@
     <div id="sim-tab-view">
         <!-- 1. 상단 안내 배너 -->
         <div class="sim-notice-banner">
-            ⚠️ ※ 이 행동 순서는 보스가 행동하지 않는 기준이며, 보스 기믹 및 피격 변수에 따라 변화가 있을 수 있습니다.
+            ⚠️ ※ 보스 속도를 0으로 두면 보스가 행동하지 않는 기준입니다. 보스 속도를 넣으면 보스가 행동 순서에 들어가 공격(피격 에너지·반격)하고 디버프 지속 턴이 줄어듭니다. 적 약점(기본: 전부)과 전투 시작 캐릭터는 약점 조건 효과와 달리아 [춤 파트너]에 쓰입니다. 적 강인성을 넣으면 약점 격파를 계산하고, 격파된 적은 회복 기준 속도의 보스가 턴을 맞을 즈음(격파 지연 포함) 강인성이 회복됩니다. 보스 기믹과 피해량은 반영되지 않습니다.
         </div>
 
         <!-- 2. 상단 공통 전역 제어 바 -->
@@ -508,6 +712,44 @@
                 <label style="cursor:pointer;"><input type="radio" name="enemy-count" value="3"> 3마리</label>
                 <label style="cursor:pointer;"><input type="radio" name="enemy-count" value="4"> 4마리</label>
                 <label style="cursor:pointer;"><input type="radio" name="enemy-count" value="5"> 5마리</label>
+            </div>
+
+            <div class="sim-control-group">
+                <strong style="color: #fc8181;">👹 보스 속도:</strong>
+                <input type="number" id="sim-boss-spd" min="0" max="400" step="1" value="0" style="width: 64px; padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                <select id="sim-boss-attack" style="padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                    <option value="single">단일 공격</option>
+                    <option value="aoe">전체 공격</option>
+                </select>
+            </div>
+
+            <div class="sim-control-group" id="sim-weakness-group">
+                <strong style="color: #fbd38d;">적 약점:</strong>
+                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="물리"> 물리</label>
+                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="화염"> 화염</label>
+                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="얼음"> 얼음</label>
+                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="번개"> 번개</label>
+                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="바람"> 바람</label>
+                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="양자"> 양자</label>
+                <label style="cursor:pointer;"><input type="checkbox" name="sim-weakness" value="허수"> 허수</label>
+            </div>
+
+            <div class="sim-control-group">
+                <strong style="color: #9ae6b4;">전투 시작 캐릭터:</strong>
+                <select id="sim-initiator" style="padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                    <option value="0">1번 자리</option>
+                    <option value="1">2번 자리</option>
+                    <option value="2">3번 자리</option>
+                    <option value="3">4번 자리</option>
+                </select>
+            </div>
+
+            <div class="sim-control-group">
+                <strong style="color: #b794f4;">💥 적 강인성:</strong>
+                <input type="number" id="sim-toughness" min="0" max="5000" step="10" value="1200" title="0이면 약점 격파를 계산하지 않음 (nanoka 몬스터 '인성' 단위)" style="width: 70px; padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                <span style="color: #a0aec0; font-size: 12px;">회복 기준 속도</span>
+                <input type="number" id="sim-recover-spd" min="1" max="1000" step="1" value="350" title="격파되면 이 속도의 보스가 턴을 맞을 즈음 강인성이 회복됨" style="width: 60px; padding: 2px 4px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                <span id="sim-tough-text" style="color: #d6bcfa; font-size: 13px; font-weight: bold;"></span>
             </div>
 
             <div class="sim-control-group">
@@ -525,7 +767,8 @@
             <div class="sim-control-group">
                 <strong style="color: #a0aec0;">⏱️ 남은 행동 게이지:</strong>
                 <span id="sim-av-text" style="color: #68d391; font-weight: bold; font-size: 15px;">[ 300.0 / 300.0 AV ]</span>
-                <button id="sim-reset-btn" class="sim-action-btn" style="background-color: #c53030; border-color: #9b2c2c; margin-left: 8px;">🔄 시뮬레이션 초기화</button>
+                <button id="sim-undo-btn" class="sim-action-btn" style="margin-left: 8px;">↩️ 되돌리기</button>
+                <button id="sim-reset-btn" class="sim-action-btn" style="background-color: #c53030; border-color: #9b2c2c;">🔄 시뮬레이션 초기화</button>
             </div>
         </div>
 
@@ -569,6 +812,15 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- 5. 행동 기록 (시뮬레이터 안에서 일어난 일: 추가 공격, 약점 격파, 보스 공격 …) -->
+        <div class="sim-report-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h4 style="margin: 0; color: #ffd700; font-size: 15px;">📜 행동 기록</h4>
+                <label style="font-size: 12px; color: #a0aec0; cursor: pointer;"><input type="checkbox" id="sim-log-all"> 전체 보기 (기본: 최근 80줄)</label>
+            </div>
+            <div id="sim-log-list" class="sim-log-list"></div>
+        </div>
     </div>
 
     <!-- ==========================================
@@ -587,7 +839,7 @@
         // ★ [GitHub 배포용 스위치] 
         // 깃허브에 푸시할 때 5번 탭을 숨기려면 아래 true를 false로 변경하세요!
         // ==========================================
-        const ENABLE_SIMULATOR_TAB = false;
+        const ENABLE_SIMULATOR_TAB = true;
 
         const simTabBtn = document.getElementById('sim-tab-btn');
         if (!ENABLE_SIMULATOR_TAB && simTabBtn) {
@@ -597,6 +849,7 @@
         import { CharacterDB } from './DB/캐릭터/index.js';
         import { LightConeDB } from './DB/광추/index.js';
         import { RelicDB } from './DB/유물/index.js';
+        import { buildUnit, ActionSim, AV_LIMIT } from './sim/engine.js';
 
         const characterDB = Object.values(CharacterDB);
         const lightConeDB = Object.values(LightConeDB);
@@ -1060,11 +1313,19 @@
             totalStats["방어력"] = baseDEF * (1 + (relicPercent["방어력%"] / 100)) + relicFlat["방어력"];
             totalStats["속도"] = baseSPD * (1 + (relicPercent["속도%"] / 100)) + relicFlat["속도"]; 
 
-            // 5번 탭 연동용으로 현재 탭의 최종 스탯 요약 저장
+            // 5번 탭 연동용으로 현재 탭의 최종 스탯 저장 (all = 계산된 스탯 전체, 나머지는 자주 쓰는 값)
+            const allStats = {};
+            Object.entries(totalStats).forEach(([k, v]) => { if (typeof v === 'number' && Number.isFinite(v)) allStats[k] = Math.round(v * 10) / 10; });
             currentCalculatedStats = {
+                all: allStats,
                 townSpd: Math.round(totalStats["속도"] * 10) / 10,
                 err: Math.round((totalStats["에너지 회복효율"] || 100) * 10) / 10,
-                maxEnergy: charBase.maxEnergy || charData.maxEnergy || 120
+                maxEnergy: charBase.maxEnergy || charData.maxEnergy || 120,
+                hp: Math.round(totalStats["체력"] || 0),
+                atk: Math.round(totalStats["공격력"] || 0),
+                elation: Math.round((totalStats["환락도"] || 0) * 10) / 10,
+                be: Math.round((totalStats["격파 특수효과"] || 0) * 10) / 10,
+                cr: Math.round((totalStats["치명타 확률"] || 0) * 10) / 10
             };
 
             const sortedKeys = Object.keys(totalStats).sort((a, b) => {
@@ -1082,7 +1343,7 @@
             
             statListEl.innerHTML = `
                 <style>
-                    .stat-row-hover { position: relative; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 8px 0; cursor: help; align-items: center; }
+                    .stat-row-hover { position: relative; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 6px 0; cursor: help; align-items: center; }
                     .stat-row-hover .custom-tooltip { visibility: hidden; opacity: 0; position: absolute; left: 105%; top: 50%; transform: translateY(-50%); background-color: rgba(20, 25, 30, 0.95); padding: 8px 14px; border-radius: 8px; font-size: 15px; white-space: nowrap; border: 1px solid #555; box-shadow: 0 4px 15px rgba(0,0,0,0.8); transition: opacity 0.15s ease-in-out; pointer-events: none; z-index: 999; }
                     .stat-row-hover:hover .custom-tooltip { visibility: visible; opacity: 1; }
                 </style>
@@ -1107,14 +1368,14 @@
 
                     if (isDetailMode) {
                         const detailInline = (addV > 0) 
-                            ? `<div style="font-size: 14px; line-height: 1.2; margin-top: 2px;"><span style="color:#ffd700;">${tipBase}</span> <span style="color:#ffffff;">+ ${tipAdd}</span></div>` 
-                            : `<div style="font-size: 14px; line-height: 1.2; margin-top: 2px; color:#ffd700;">${tipBase}</div>`;
+                            ? `<div style="font-size: 12px; line-height: 1.2; margin-top: 2px;"><span style="color:#ffd700;">${tipBase}</span> <span style="color:#ffffff;">+ ${tipAdd}</span></div>` 
+                            : `<div style="font-size: 12px; line-height: 1.2; margin-top: 2px; color:#ffd700;">${tipBase}</div>`;
                             
                         statListEl.innerHTML += `
-                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 8px 0; align-items: center;">
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 6px 0; align-items: center;">
                                 <span style="color: #ccc;">${displayKey}</span>
                                 <div style="display: flex; flex-direction: column; align-items: flex-end;">
-                                    <span style="font-weight: bold; color: #63b3ed; font-size: 19px;">${displayVal}</span>
+                                    <span style="font-weight: bold; color: #63b3ed; font-size: 16px;">${displayVal}</span>
                                     ${detailInline}
                                 </div>
                             </div>
@@ -1135,6 +1396,31 @@
                 }
             });
         }
+
+        // ==========================================
+        // ★ 1~4번 탭: 스탯·유물 패널을 선택창(없으면 선택 경로) 바로 아래에 배치
+        // ==========================================
+        function layoutCharPanels() {
+            const bc = document.getElementById('breadcrumb-area');
+            const dd = document.getElementById('dropdown-area');
+            const statP = document.getElementById('stat-panel');
+            const relicP = document.getElementById('relic-grid-panel');
+            if (!bc || !dd || !statP || !relicP) return;
+            if (window.matchMedia('(max-width: 1100px)').matches) { statP.style.top = relicP.style.top = ''; relicP.style.maxHeight = ''; return; }
+            const base = (dd.style.display !== 'none' && dd.offsetHeight > 0) ? dd : bc;
+            const top = base.offsetTop + base.offsetHeight + 14;
+            statP.style.top = top + 'px';
+            relicP.style.top = top + 'px';
+            relicP.style.maxHeight = Math.max(320, window.innerHeight - top - 70) + 'px';
+        }
+        (function watchCharLayout() {
+            const targets = ['breadcrumb-area', 'dropdown-area'].map(id => document.getElementById(id)).filter(Boolean);
+            if (window.ResizeObserver) { const ro = new ResizeObserver(layoutCharPanels); targets.forEach(t => ro.observe(t)); }
+            const mo = new MutationObserver(layoutCharPanels);
+            targets.forEach(t => mo.observe(t, { attributes: true, attributeFilter: ['style'] }));
+            window.addEventListener('resize', layoutCharPanels);
+            layoutCharPanels();
+        })();
 
         // ==========================================
         // ★ 멀티 탭(1~4번) 및 5번 시뮬레이터 탭 관리
@@ -1168,6 +1454,8 @@
             createEmptyTabState(),
             createEmptyTabState()
         ];
+        const ALL_WEAKNESS = ['물리', '화염', '얼음', '번개', '바람', '양자', '허수'];
+        let simSettings = { enemyCount: 1, bossSpd: 0, bossAttack: 'single', weakness: [...ALL_WEAKNESS], weaknessV2: true, initiatorSlot: 0, toughness: 1200, toughV2: true, recoverSpd: 350 }; // 5번 탭 공통 설정 (적 수, 보스, 적 약점(기본 전부), 전투 시작 캐릭터, 적 강인성·회복 기준 속도)
 
         let currentStep = 0; 
         let selectedOptions = createEmptyOptions();
@@ -1285,7 +1573,7 @@
                 const selectedCharData = characterDB.find(c => c.name === val);
                 if (selectedCharData) {
                     document.getElementById("bg-layer").style.backgroundImage = `url('${selectedCharData.image}')`;
-                    document.getElementById("character-info-area").innerHTML = `<h1 style="color: #fff; margin-top: 15px; margin-bottom: 5px; font-size: 32px; text-shadow: 2px 2px 8px rgba(0,0,0,0.8);">${selectedCharData.name}</h1>`;
+                    document.getElementById("character-info-area").innerHTML = `<h1 class="char-name-title">${selectedCharData.name}</h1>`;
                 }
                 
                 document.getElementById("stat-panel").style.display = "block";
@@ -1390,7 +1678,7 @@
             } else { 
                 const selectedCharData = characterDB.find(c => c.name === selectedOptions.character);
                 if (selectedCharData) {
-                    document.getElementById("character-info-area").innerHTML = `<h1 style="color: #fff; margin-top: 15px; margin-bottom: 5px; font-size: 32px; text-shadow: 2px 2px 8px rgba(0,0,0,0.8);">${selectedCharData.name}</h1>`;
+                    document.getElementById("character-info-area").innerHTML = `<h1 class="char-name-title">${selectedCharData.name}</h1>`;
                 }
             }
             
@@ -1401,132 +1689,355 @@
 
         // ==========================================
         // ★ 5번 탭 (행동 시뮬레이터) UI 렌더링 함수
+        // - 계산은 sim/engine.js, 이 부분은 화면 그리기와 버튼 연결만 담당
         // ==========================================
+        let sim = null;              // ActionSim 인스턴스
+        let simSlotToUnit = [];      // 탭 슬롯(0~3) → 시뮬레이터 유닛 인덱스 (없으면 -1)
+        const simChoice = {};        // 단계 선택형 버튼에서 마지막으로 고른 행동 ("슬롯-basic")
+
+        const SIM_ACTION_LABEL = { basic: "기본 공격", skill: "전투 스킬" };
+        const fmtSP = n => n > 0 ? `+${n} SP` : n < 0 ? `${n} SP` : "SP 0";
+
+        // 탭에서 고른 광추·유물 → 시뮬레이터에 넘길 DB 항목
+        function simGearOf(tab) {
+            const o = tab.options || {};
+            const step = tab.step || 0;
+            const find = (db, name) => {
+                if (!name) return null;
+                const clean = String(name).replace(/\s+/g, '');
+                return db.find(it => it && it.name && String(it.name).replace(/\s+/g, '') === clean) || null;
+            };
+            const lightCone = step >= 5 ? find(lightConeDB, o.lightCone) : null;
+            const superimpose = parseInt(String(o.superimpose || '1').replace(/[^0-9]/g, ''), 10) || 1;
+            const relics = [];
+            if (step >= 7 && o.relicSet1) {
+                const four = !String(o.relicSet1).includes('2세트');
+                const r1 = find(relicDB, o.relicSet1);
+                if (r1) relics.push({ data: r1, pc4: four });
+                if (!four && step >= 8) { const r2 = find(relicDB, o.relicSet2); if (r2) relics.push({ data: r2, pc4: false }); }
+            }
+            if (step >= 9) { const p = find(relicDB, o.planarOrnament); if (p) relics.push({ data: p, pc4: false }); }
+            return { lightCone, superimpose, relics };
+        }
+
+        // 1~4번 탭 데이터로 시뮬레이터를 새로 만든다 (탭 진입, 성혼/비술/적 수 변경 시)
+        function buildSimFromTabs() {
+            const defs = [];
+            simSlotToUnit = [];
+            tabsData.forEach((tab, idx) => {
+                const charName = tab.options && tab.options.character;
+                const charData = charName ? characterDB.find(c => c.name === charName) : null;
+                if (!charData) { simSlotToUnit[idx] = -1; return; }
+                simSlotToUnit[idx] = defs.length;
+                defs.push(buildUnit(idx, charData, tab, simGearOf(tab)));
+            });
+            sim = new ActionSim(defs, { enemyCount: simSettings.enemyCount, bossSpd: simSettings.bossSpd, bossAttack: simSettings.bossAttack, weakness: simSettings.weakness || [], initiatorSlot: simSettings.initiatorSlot || 0, toughness: simSettings.toughness ?? 1200, recoverSpd: simSettings.recoverSpd || 350 });
+        }
+
+        // 행동 기록: 시뮬레이터 로그를 시간 순으로 (최근 80줄, 전체 보기 체크 시 전부)
+        function renderSimLog() {
+            const box = document.getElementById('sim-log-list');
+            if (!box) return;
+            if (!sim) { box.innerHTML = '<span style="color:#777;">파티원이 배치되면 기록이 표시됩니다.</span>'; return; }
+            const all = document.getElementById('sim-log-all');
+            const logs = sim.state.log || [];
+            const view = all && all.checked ? logs : logs.slice(-80);
+            const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const cls = t => /약점 격파|서조의 불빛|강인성 회복|격파 연장|빙결/.test(t) ? 'log-break'
+                : /^보스/.test(t) ? 'log-boss'
+                : /추가 공격|반격|직감/.test(t) ? 'log-followup'
+                : /약점 부여/.test(t) ? 'log-weak' : '';
+            const ults = new Set(sim.defs.map(d => d.actionName('ultimate')));
+            box.innerHTML = view.map(x => {
+                const text = typeof x === 'string' ? x : x.text;
+                const t = typeof x === 'string' ? '' : (x.t ?? 0).toFixed(1);
+                const c = cls(text) || ([...ults].some(u => u && text.endsWith(u)) ? 'log-ult' : '');
+                return `<div><span class="log-t">${t}</span><span class="${c}">${esc(text)}</span></div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
         function renderSimulatorTabUI() {
+            buildSimFromTabs();
+            renderSimView();
+        }
+
+        function renderSimView() {
             const cardsContainer = document.getElementById('sim-cards-container');
             const reportTbody = document.getElementById('sim-report-tbody');
             const queueList = document.getElementById('sim-queue-list');
+            const st = sim.state;
 
-            cardsContainer.innerHTML = '';
-            reportTbody.innerHTML = '';
+            // --- 상단 바: 적 수 / SP / 남은 AV ---
+            document.querySelectorAll('input[name="enemy-count"]').forEach(r => { r.checked = (parseInt(r.value) === simSettings.enemyCount); });
+            const bossSpdEl = document.getElementById('sim-boss-spd');
+            if (bossSpdEl && document.activeElement !== bossSpdEl) bossSpdEl.value = simSettings.bossSpd || 0;
+            const bossAtkEl = document.getElementById('sim-boss-attack');
+            if (bossAtkEl) bossAtkEl.value = simSettings.bossAttack || 'single';
+            document.querySelectorAll('input[name="sim-weakness"]').forEach(c => { c.checked = (simSettings.weakness || []).includes(c.value); });
+            const initEl = document.getElementById('sim-initiator');
+            if (initEl) initEl.value = String(simSettings.initiatorSlot || 0);
+            const toughEl = document.getElementById('sim-toughness');
+            if (toughEl && document.activeElement !== toughEl) toughEl.value = simSettings.toughness ?? 1200;
+            const recEl = document.getElementById('sim-recover-spd');
+            if (recEl && document.activeElement !== recEl) recEl.value = simSettings.recoverSpd || 350;
+            const toughText = document.getElementById('sim-tough-text');
+            if (toughText) {
+                const ens = st.enemies || [];
+                toughText.innerText = !ens.length ? '(격파 계산 꺼짐)' : ens.map((en, i) => {
+                    if (!en.broken) return `적${i + 1} ${Math.max(0, Math.ceil(en.tough))}/${sim.toughMax}`;
+                    const ent = (st.entities || []).find(x => x.id === `recover-${i}`);
+                    return `적${i + 1} 격파${ent ? ` (회복까지 ${ent.av.toFixed(1)} AV)` : ''}`;
+                }).join(' · ');
+            }
+            document.getElementById('sim-sp-dots').innerHTML =
+                Array.from({ length: st.spMax }, (_, i) => `<span class="sp-dot ${i < st.sp ? 'filled' : ''}"></span>`).join('');
+            document.getElementById('sim-sp-text').innerText = `( ${st.sp} / ${st.spMax} )` + (sim.elationActive ? `  ·  웃음 포인트 ${st.punchline}` : '');
+            document.getElementById('sim-av-text').innerText = st.ended
+                ? `[ 종료 · ${st.t.toFixed(1)} AV 사용 ]`
+                : `[ ${sim.remainingAV().toFixed(1)} / ${AV_LIMIT.toFixed(1)} AV ]`;
+            const undoBtn = document.getElementById('sim-undo-btn');
+            if (undoBtn) undoBtn.disabled = sim.history.length === 0;
+
+            // --- 좌측 행동 순서 ---
             queueList.innerHTML = '';
+            if (!st.units.length) {
+                queueList.innerHTML = `<div style="color: #777; font-size: 12px; text-align: center; margin-top: 30px;">파티원이 배치되면<br>300 AV 행동 순서가 표시됩니다.</div>`;
+            } else {
+                let html = '';
+                let limitLineDrawn = false;
+                sim.queue(14).forEach((ev, i) => {
+                    if (!limitLineDrawn && ev.at > AV_LIMIT + 1e-9) {
+                        html += `<div class="queue-divider">[ 300 AV 제한선 ]</div>`;
+                        limitLineDrawn = true;
+                    }
+                    html += `
+                        <div class="queue-item ${ev.now ? 'now' : ''}" style="${ev.at > AV_LIMIT + 1e-9 ? 'opacity: 0.45;' : ''}">
+                            <span style="${ev.boss ? 'color: #fc8181;' : ev.recover ? 'color: #b794f4;' : ev.summon ? 'color: #9ae6b4;' : ev.entity ? 'color: #f6ad55;' : ''}">${i + 1}. ${ev.boss ? '👹 ' : ev.recover ? '🛡️ ' : ev.summon ? '🐾 ' : ev.entity ? '⏳ ' : ''}${ev.name}</span>
+                            <span>AV: ${ev.at.toFixed(1)} ${ev.now ? '◀ NOW' : ''}</span>
+                        </div>`;
+                });
+                if (!limitLineDrawn) html += `<div class="queue-divider">[ 300 AV 제한선 ]</div>`;
+                queueList.innerHTML = html;
+            }
 
-            const activeParty = [];
-
+            // --- 우측 4인 카드 + 하단 통계 ---
+            let cardsHtml = '';
+            let reportHtml = '';
             tabsData.forEach((tab, idx) => {
-                const charName = tab.options && tab.options.character ? tab.options.character : null;
-                const townSpd = (tab.summaryStats && tab.summaryStats.townSpd) ? tab.summaryStats.townSpd : 100.0;
-                const maxEp = (tab.summaryStats && tab.summaryStats.maxEnergy) ? tab.summaryStats.maxEnergy : 120;
-                const simCfg = tab.simConfig || { eidolon: "E0", useTech: true };
-
-                if (!charName) {
-                    // 미입력 슬롯 카드
-                    cardsContainer.innerHTML += `
+                const ui = simSlotToUnit[idx];
+                if (ui === undefined || ui < 0) {
+                    cardsHtml += `
                         <div class="sim-char-card" style="opacity: 0.5; justify-content: center; align-items: center; min-height: 190px;">
                             <div style="font-size: 15px; color: #888;">[${idx + 1}번 슬롯] 미입력 상태</div>
                             <div style="font-size: 12px; color: #666;">캐릭터${idx + 1} 탭에서 캐릭터를 먼저 선택해 주세요.</div>
-                        </div>
-                    `;
-                    reportTbody.innerHTML += `
-                        <tr style="color: #666;">
-                            <td>${idx + 1}번</td><td>미입력</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
-                        </tr>
-                    `;
-                } else {
-                    const isPhainon = charName.includes("파이논");
-                    const isAcheron = charName.includes("아케론");
-                    const resourceLabel = isPhainon ? `충전: [======----] (조건중)` : (isAcheron ? `EP: [==========] 9/9 스택` : `EP: 60 / ${maxEp}`);
-
-                    activeParty.push({ slot: idx + 1, name: charName, spd: townSpd });
-
-                    cardsContainer.innerHTML += `
-                        <div class="sim-char-card" data-slot="${idx}">
-                            <div class="sim-card-header">
-                                <span style="font-size: 16px; font-weight: bold; color: #ffd700;">[${idx + 1}번] ${charName}</span>
-                                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
-                                    <label>성혼: 
-                                        <select class="sim-eidolon-select" data-slot="${idx}" style="min-width: 55px; padding: 2px 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
-                                            ${["E0","E1","E2","E3","E4","E5","E6"].map(e => `<option value="${e}" ${simCfg.eidolon === e ? 'selected' : ''}>${e}</option>`).join('')}
-                                        </select>
-                                    </label>
-                                    <label style="cursor: pointer;"><input type="checkbox" class="sim-tech-chk" data-slot="${idx}" ${simCfg.useTech ? 'checked' : ''}> 비술</label>
-                                </div>
-                            </div>
-
-                            <div style="font-size: 13px; display: flex; justify-content: space-between;">
-                                <span>마을 속도: <strong>${townSpd}</strong></span>
-                                <span style="color: #63b3ed;">실제 속도: <strong>${townSpd.toFixed(1)}</strong></span>
-                            </div>
-
-                            <div>
-                                <div style="font-size: 12px; color: #ccc; margin-bottom: 4px; display: flex; justify-content: space-between;">
-                                    <span>${resourceLabel}</span>
-                                    <span>에충: ${(tab.summaryStats && tab.summaryStats.err) ? tab.summaryStats.err : 100.0}%</span>
-                                </div>
-                                <div class="sim-ep-bar-bg">
-                                    <div class="sim-ep-bar-fill" style="width: 50%;"></div>
-                                </div>
-                            </div>
-
-                            <div class="sim-btn-row">
-                                <button class="sim-action-btn">기본 공격 (+1 SP)</button>
-                                <button class="sim-action-btn">전투 스킬 (-1 SP)</button>
-                                <button class="sim-ult-btn">★ 필살기 (충전중)</button>
-                            </div>
-
-                            <div style="font-size: 11px; color: #a0aec0; text-align: right;">
-                                * 누적: 일반 0회 / 전스 0회 / 궁 0회
-                            </div>
-                        </div>
-                    `;
-
-                    reportTbody.innerHTML += `
-                        <tr>
-                            <td>${idx + 1}번</td>
-                            <td style="font-weight: bold; color: #fff;">${charName}</td>
-                            <td>${townSpd}</td>
-                            <td style="color: #63b3ed; font-weight: bold;">${townSpd.toFixed(1)}</td>
-                            <td>0회</td>
-                            <td>0회</td>
-                            <td>0회</td>
-                            <td style="font-weight: bold; color: #ffd700;">0회</td>
-                            <td>0 SP</td>
-                        </tr>
-                    `;
+                        </div>`;
+                    reportHtml += `<tr style="color: #666;"><td>${idx + 1}번</td><td>미입력</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`;
+                    return;
                 }
+
+                const d = sim.defs[ui];
+                const u = st.units[ui];
+                const isNow = st.current === ui && !st.ended;
+                const hasEnergy = d.maxEnergy > 0 && !d.uniqueResource;
+                const res = sim.resourceInfo(ui);   // 고유 자원 (꿈 조각, 비황, 불씨 ...)
+                const epPct = res ? Math.min(100, res.cur / (res.need || res.max || 1) * 100) : hasEnergy ? Math.min(100, u.energy / d.maxEnergy * 100) : 0;
+                const ultReady = sim.canUlt(ui);
+                const missingEnergy = d.uniqueResource ? [] : Object.entries(d.energyTable).filter(([, v]) => v.missing).map(([k]) => k);
+                const resourceLabel = res
+                    ? `${res.label}: ${res.cur} / ${res.need}${res.max && res.max !== res.need ? ` (최대 ${res.max})` : ''}`
+                    : hasEnergy ? `EP: ${u.energy.toFixed(1)} / ${d.maxEnergy}` : `고유 자원 캐릭터`;
+
+                // 일반 공격 / 전투 스킬 버튼: 캐릭터 상태에 따라 강화 버전으로 자동 전환
+                const slotBtn = (slot) => {
+                    const info = sim.slotInfo(ui, slot);
+                    const enhanced = info.key !== slot;
+                    const style = enhanced ? 'border-color: #d69e2e; color: #fbd38d;' : '';
+                    if (info.choices) {
+                        return `
+                        <div style="display: flex; gap: 6px; min-width: 0;">
+                            <select class="sim-choice-select" data-slot="${idx}" data-sim-slot="${slot}" style="flex: 1; min-width: 0; padding: 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                                ${info.choices.map(c => `<option value="${c.key}" ${c.ok ? '' : 'disabled'} ${simChoice[`${idx}-${slot}`] === c.key && c.ok ? 'selected' : ''}>${c.label} (${fmtSP(c.sp)})</option>`).join('')}
+                            </select>
+                            <button class="sim-action-btn" data-sim-act="${slot}" data-slot="${idx}" ${isNow ? '' : 'disabled'}>실행</button>
+                        </div>`;
+                    }
+                    const title = info.locked ? info.reason : info.label;
+                    const text = info.locked ? `${info.label} (사용 불가)` : `${enhanced ? '✦ ' : ''}${info.label} (${fmtSP(info.sp)})`;
+                    return `<button class="sim-action-btn" title="${title}" style="${style}" data-sim-act="${slot}" data-slot="${idx}" ${sim.canAct(ui, slot) ? '' : 'disabled'}>${text}</button>`;
+                };
+                const ultInfo = sim.ultInfo(ui);
+                const statusText = sim.status(ui);
+
+                // 히메코·노바 전투 지원 스킬 (파티에 히메코·노바가 있으면 모든 카드에 표시, 턴 소모)
+                const assist = sim.assistInfo(ui);
+                const assistHtml = assist ? `
+                    <button class="sim-action-btn" data-sim-act="assist" data-slot="${idx}" style="grid-column: span 2; border-color: #c05621; color: #fbd38d;" ${sim.canAssist(ui) ? '' : 'disabled'}
+                        title="자신의 턴을 소모해 사용">🚀 전투 지원 스킬 (${assist.noCost ? '소모 없음' : `남은 ${assist.uses}/${assist.cap}회`})${u.bonusSrc === 'assist' ? ' · 추가 턴' : ''}</button>` : '';
+
+                // 필살기 조종 모드 (히메코·노바 「별의 인도자」): 시간이 멈춘 채로 여러 번 누르는 버튼
+                const ultMode = st.ultMode && st.ultMode.ui === ui;
+                const ultModeHtml = ultMode ? `
+                    <div style="grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border: 1px dashed #ecc94b; border-radius: 6px;">
+                        <div style="grid-column: span 2; font-size: 12px; color: #ecc94b; text-align: center;">${st.ultMode.title || (st.ultMode.kind === 'biso' ? '천지 격쇄 6연격 선택' : '「별의 인도자」 조종 중')} · 시간 정지</div>
+                        ${sim.ultModeActions().map(a => `<button class="sim-ult-btn ready" style="grid-column: span 1;" data-sim-act="ultmode" data-kind="${a.kind}" data-slot="${idx}" ${a.ok ? '' : 'disabled'}>${a.label}</button>`).join('')}
+                    </div>` : '';
+
+                // 대상 아군을 고르는 캐릭터 (Mar.7th·수렵의 사부, 펄의 연구 대상)
+                const targetHtml = ((d.mech && d.mech.needsTarget) || d.singleAllySkill) ? `
+                    <label style="font-size: 12px; display: flex; align-items: center; gap: 6px;">대상 아군:
+                        <select class="sim-target-select" data-slot="${idx}" style="flex: 1; padding: 2px 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                            ${sim.defs.map((o, j) => j === ui ? '' : `<option value="${o.slot}" ${(d.target === o.slot || (d.target === null && j === sim.defs.findIndex((_, k) => k !== ui))) ? 'selected' : ''}>[${o.slot + 1}번] ${o.name}</option>`).join('')}
+                        </select>
+                    </label>` : '';
+
+                // 필살기를 골라 쓰는 캐릭터 (아젠티 90 / 180)
+                const ultPrefHtml = (d.mech && d.mech.ultPrefOptions) ? `
+                    <label style="font-size: 12px; display: flex; align-items: center; gap: 6px;">필살기:
+                        <select class="sim-ultpref-select" data-slot="${idx}" style="flex: 1; padding: 2px 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                            ${d.mech.ultPrefOptions.map(o => `<option value="${o.value}" ${d.ultPref === o.value ? 'selected' : ''}>${o.label}</option>`).join('')}
+                        </select>
+                    </label>` : '';
+
+                // 전용 규칙이 아직 없는 캐릭터의 강화 행동은 수동으로 고른다
+                const manualHtml = d.manualActions.length ? `
+                    <div style="display: flex; gap: 6px; grid-column: span 2;">
+                        <select class="sim-manual-select" data-slot="${idx}" style="flex: 1; min-width: 0; padding: 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                            ${d.manualActions.map(a => `<option value="${a.key}">${a.label} (${fmtSP(sim.spCost(ui, a.key))})</option>`).join('')}
+                        </select>
+                        <button class="sim-action-btn" data-sim-act="manual" data-slot="${idx}" ${isNow ? '' : 'disabled'}>강화 행동(수동)</button>
+                    </div>` : '';
+
+                cardsHtml += `
+                    <div class="sim-char-card" data-slot="${idx}" style="${isNow ? 'border-color: #ffd700; box-shadow: 0 0 12px rgba(255, 215, 0, 0.35);' : ''}${u.departed ? 'opacity: 0.45;' : ''}">
+                        ${u.departed ? `<div style="font-size: 12px; color: #fc8181; text-align: center;">${sim.departedLabel(idx)}</div>` : ''}
+                        <div class="sim-card-header">
+                            <span style="font-size: 16px; font-weight: bold; color: #ffd700;">[${idx + 1}번] ${d.name}${isNow ? ' <span style="font-size: 12px; color: #63b3ed;">◀ 행동 차례</span>' : ''}</span>
+                            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
+                                <label>성혼:
+                                    <select class="sim-eidolon-select" data-slot="${idx}" style="min-width: 55px; padding: 2px 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                                        ${["E0","E1","E2","E3","E4","E5","E6"].map(e => `<option value="${e}" ${`E${d.eidolon}` === e ? 'selected' : ''}>${e}</option>`).join('')}
+                                    </select>
+                                </label>
+                                <label style="cursor: pointer;"><input type="checkbox" class="sim-tech-chk" data-slot="${idx}" ${d.useTech ? 'checked' : ''}> 비술</label>
+                            </div>
+                        </div>
+
+                        <div style="font-size: 13px; display: flex; justify-content: space-between;">
+                            <span>마을 속도: <strong>${d.townSpd}</strong></span>
+                            <span style="color: #63b3ed;">실제 속도: <strong>${u.spd.toFixed(1)}</strong></span>
+                        </div>
+
+                        <div>
+                            <div style="font-size: 12px; color: #ccc; margin-bottom: 4px; display: flex; justify-content: space-between;">
+                                <span>${resourceLabel}</span>
+                                <span>에충: ${d.err}%</span>
+                            </div>
+                            <div class="sim-ep-bar-bg">
+                                <div class="sim-ep-bar-fill" style="width: ${epPct}%;"></div>
+                            </div>
+                            ${missingEnergy.length ? `<div style="font-size: 11px; color: #f6ad55; margin-top: 3px;">※ 에너지 미입력: ${missingEnergy.join(', ')}</div>` : ''}
+                        </div>
+                        ${statusText ? `<div style="font-size: 12px; color: #fbd38d; background: rgba(214, 158, 46, 0.12); border-radius: 4px; padding: 4px 8px;">${statusText}</div>` : ''}
+                        ${d.gearNames && d.gearNames.length ? `<div style="font-size: 11px; color: #a0aec0;">장비 효과 적용: ${d.gearNames.join(' · ')}</div>` : ''}
+                        ${targetHtml}
+                        ${ultPrefHtml}
+
+                        <div class="sim-btn-row">
+                            ${slotBtn('basic')}
+                            ${slotBtn('skill')}
+                            ${manualHtml}
+                            ${assistHtml}
+                            ${ultModeHtml}
+                            <button class="sim-ult-btn ${ultReady ? 'ready' : ''}" title="${ultInfo.reason}" data-sim-act="ult" data-slot="${idx}" ${ultReady ? '' : 'disabled'}>★ ${ultInfo.key !== 'ultimate' ? d.actionName(ultInfo.key) : '필살기'} ${ultReady ? '(사용 가능)' : ultInfo.locked ? '(사용 불가)' : (hasEnergy || res) ? '(충전중)' : ''}</button>
+                        </div>
+
+                        <div style="font-size: 11px; color: #a0aec0; text-align: right;">
+                            * 누적: 일반 ${u.counts.basic}회 / 전스 ${u.counts.skill}회${u.counts.enhanced ? ` (강화 ${u.counts.enhanced}회)` : ''} / 궁 ${u.counts.ultimate}회${u.counts.assist ? ` / 지원 ${u.counts.assist}회` : ''}${u.counts.freeAssist ? ` / 추가 지원 ${u.counts.freeAssist}회` : ''}${u.counts.elation ? ` / 환락 스킬 ${u.counts.elation}회` : ''}
+                        </div>
+                    </div>`;
+
+                const turns = u.counts.turns;
+                reportHtml += `
+                    <tr>
+                        <td>${idx + 1}번</td>
+                        <td style="font-weight: bold; color: #fff;">${d.name}</td>
+                        <td>${d.townSpd}</td>
+                        <td style="color: #63b3ed; font-weight: bold;">${u.spd.toFixed(1)}</td>
+                        <td>${u.counts.basic}회</td>
+                        <td>${u.counts.skill}회</td>
+                        <td>${u.counts.ultimate}회</td>
+                        <td style="font-weight: bold; color: #ffd700;">${turns}회</td>
+                        <td>-${u.spUsed} / +${u.spGained} SP</td>
+                    </tr>`;
             });
-
-            // 좌측 300 AV 액션 큐 미리보기 생성
-            if (activeParty.length === 0) {
-                queueList.innerHTML = `<div style="color: #777; font-size: 12px; text-align: center; margin-top: 30px;">파티원이 배치되면<br>300 AV 행동 순서가 표시됩니다.</div>`;
-            } else {
-                let simulatedEvents = [];
-                activeParty.forEach(p => {
-                    const baseAv = 10000 / (p.spd || 100);
-                    for (let turn = 1; turn <= 5; turn++) {
-                        simulatedEvents.push({ name: p.name, av: baseAv * turn });
-                    }
-                });
-                simulatedEvents.sort((a, b) => a.av - b.av);
-
-                let limitLineDrawn = false;
-                simulatedEvents.slice(0, 12).forEach((ev, idx) => {
-                    if (!limitLineDrawn && ev.av > 300) {
-                        queueList.innerHTML += `<div class="queue-divider">[ 300 AV 제한선 ]</div>`;
-                        limitLineDrawn = true;
-                    }
-                    queueList.innerHTML += `
-                        <div class="queue-item ${idx === 0 ? 'now' : ''}">
-                            <span>${idx + 1}. ${ev.name}</span>
-                            <span>AV: ${ev.av.toFixed(1)} ${idx === 0 ? '◀ NOW' : ''}</span>
-                        </div>
-                    `;
-                });
-                if (!limitLineDrawn) {
-                    queueList.innerHTML += `<div class="queue-divider">[ 300 AV 제한선 ]</div>`;
-                }
-            }
+            cardsContainer.innerHTML = cardsHtml;
+            reportTbody.innerHTML = reportHtml;
+            renderSimLog();
         }
+
+        // ★ 5번 탭 버튼/설정 연결 (이벤트 위임)
+        (function bindSimulatorEvents() {
+            const view = document.getElementById('sim-tab-view');
+            view.addEventListener('click', (e) => {
+                if (!sim) return;
+                if (e.target.closest('#sim-reset-btn')) { sim.reset(); renderSimView(); return; }
+                if (e.target.closest('#sim-undo-btn')) { sim.undo(); renderSimView(); return; }
+                const btn = e.target.closest('[data-sim-act]');
+                if (!btn || btn.disabled) return;
+                const slot = parseInt(btn.dataset.slot);
+                const ui = simSlotToUnit[slot];
+                if (ui === undefined || ui < 0) return;
+                const act = btn.dataset.simAct;
+                if (act === 'ult') sim.ult(ui);
+                else if (act === 'assist') sim.assist(ui);
+                else if (act === 'ultmode') sim.ultModeAct(btn.dataset.kind);
+                else if (act === 'manual') {
+                    const sel = view.querySelector(`.sim-manual-select[data-slot="${slot}"]`);
+                    if (sel) sim.act(ui, 'manual', sel.value);
+                } else {
+                    const sel = view.querySelector(`.sim-choice-select[data-slot="${slot}"][data-sim-slot="${act}"]`);
+                    if (sel) simChoice[`${slot}-${act}`] = sel.value;
+                    sim.act(ui, act, sel ? sel.value : undefined);
+                }
+                renderSimView();
+            });
+            view.addEventListener('change', (e) => {
+                const t = e.target;
+                if (t.classList.contains('sim-choice-select')) {
+                    simChoice[`${t.dataset.slot}-${t.dataset.simSlot}`] = t.value;
+                } else if (t.classList.contains('sim-eidolon-select') || t.classList.contains('sim-tech-chk') || t.classList.contains('sim-target-select') || t.classList.contains('sim-ultpref-select')) {
+                    const slot = parseInt(t.dataset.slot);
+                    const cfg = { eidolon: "E0", useTech: true, ...(tabsData[slot].simConfig || {}) };
+                    if (t.classList.contains('sim-eidolon-select')) cfg.eidolon = t.value;
+                    else if (t.classList.contains('sim-target-select')) cfg.target = parseInt(t.value);
+                    else if (t.classList.contains('sim-ultpref-select')) cfg.ultPref = t.value;
+                    else cfg.useTech = t.checked;
+                    tabsData[slot].simConfig = cfg;
+                    renderSimulatorTabUI();   // 설정이 바뀌면 처음부터 다시
+                } else if (t.id === 'sim-log-all') {
+                    renderSimLog();
+                } else if (t.name === 'sim-weakness') {
+                    simSettings.weakness = [...document.querySelectorAll('input[name="sim-weakness"]:checked')].map(c => c.value);
+                    renderSimulatorTabUI();
+                } else if (t.id === 'sim-toughness' || t.id === 'sim-recover-spd') {
+                    simSettings.toughness = Math.max(0, parseFloat(document.getElementById('sim-toughness').value) || 0);
+                    simSettings.recoverSpd = Math.max(1, parseFloat(document.getElementById('sim-recover-spd').value) || 350);
+                    renderSimulatorTabUI();
+                } else if (t.id === 'sim-initiator') {
+                    simSettings.initiatorSlot = parseInt(t.value, 10) || 0;
+                    renderSimulatorTabUI();
+                } else if (t.id === 'sim-boss-spd' || t.id === 'sim-boss-attack') {
+                    simSettings.bossSpd = Math.max(0, parseFloat(document.getElementById('sim-boss-spd').value) || 0);
+                    simSettings.bossAttack = document.getElementById('sim-boss-attack').value === 'aoe' ? 'aoe' : 'single';
+                    renderSimulatorTabUI();
+                } else if (t.name === 'enemy-count') {
+                    simSettings.enemyCount = parseInt(t.value) || 1;
+                    renderSimulatorTabUI();
+                }
+                // 저장은 document의 change 리스너(saveToLocalStorage)가 이어서 처리
+            });
+        })();
 
         // ==========================================
         // ★ 탭별 데이터 캡처 & 복원 & 전환 로직
@@ -1568,7 +2079,8 @@
             }
             const fullSave = {
                 activeTabIndex: activeTabIndex,
-                tabsData: tabsData
+                tabsData: tabsData,
+                simSettings: simSettings
             };
             localStorage.setItem('hsrSimulatorMultiTabSave', JSON.stringify(fullSave));
             updateTabBarUI();
@@ -1663,7 +2175,7 @@
                 const charData = characterDB.find(c => c.name === selectedOptions.character);
                 if (charData) {
                     document.getElementById("bg-layer").style.backgroundImage = `url('${charData.image}')`;
-                    document.getElementById("character-info-area").innerHTML = `<h1 style="color: #fff; margin-top: 15px; margin-bottom: 5px; font-size: 32px; text-shadow: 2px 2px 8px rgba(0,0,0,0.8);">${charData.name}</h1>`;
+                    document.getElementById("character-info-area").innerHTML = `<h1 class="char-name-title">${charData.name}</h1>`;
                     document.getElementById("stat-panel").style.display = "block";
                 }
             } else {
@@ -1715,6 +2227,13 @@
             
             try {
                 const parsed = JSON.parse(saved);
+                if (parsed.simSettings) {
+                    simSettings = { ...simSettings, ...parsed.simSettings };
+                    // 예전 저장본(약점 기본값 없음) → 기본을 모든 약점으로
+                    if (!parsed.simSettings.weaknessV2) { simSettings.weakness = [...ALL_WEAKNESS]; simSettings.weaknessV2 = true; }
+                    // 예전 기본값(540) → 현재 보스 기준 1200
+                    if (!parsed.simSettings.toughV2) { if (simSettings.toughness === 540 || simSettings.toughness === undefined) simSettings.toughness = 1200; simSettings.toughV2 = true; }
+                }
                 if (parsed.tabsData && Array.isArray(parsed.tabsData)) {
                     tabsData = [0, 1, 2, 3].map(i => ({ ...createEmptyTabState(), ...(parsed.tabsData[i] || {}) }));
                     tabsData.forEach(tab => {
@@ -1731,6 +2250,11 @@
                 const toggleDetail = document.getElementById('toggle-detail-stats');
                 if (toggleDetail) toggleDetail.checked = false;
 
+                // 1~4번 탭 스탯을 지금 계산 코드로 전부 다시 계산 (5번 탭은 이 값을 그대로 씀 → 탭을 다시 열어 저장할 필요 없음)
+                [0, 1, 2, 3].forEach(i => {
+                    if (i !== activeTabIndex && tabsData[i] && tabsData[i].options && tabsData[i].options.character) applyTabStateToUI(i);
+                });
+
                 applyTabStateToUI(activeTabIndex);
             } catch (e) {
                 console.error("저장된 멀티 탭 데이터를 불러오는 중 오류 발생:", e);
@@ -1745,4 +2269,4 @@
         loadFromLocalStorage();
     </script>
 </body>
-</html>
+</html>
