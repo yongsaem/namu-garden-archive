@@ -1808,7 +1808,7 @@
                 const missingEnergy = d.uniqueResource ? [] : Object.entries(d.energyTable).filter(([, v]) => v.missing).map(([k]) => k);
                 const resourceLabel = res
                     ? `${res.label}: ${res.cur} / ${res.need}${res.max && res.max !== res.need ? ` (최대 ${res.max})` : ''}`
-                    : hasEnergy ? `EP: ${u.energy.toFixed(1)} / ${d.maxEnergy}` : `고유 자원 캐릭터`;
+                    : hasEnergy ? `EP: ${Math.min(u.energy, d.maxEnergy).toFixed(1)} / ${d.maxEnergy}${u.energy > d.maxEnergy + 1e-9 ? ` (+초과 ${(u.energy - d.maxEnergy).toFixed(1)})` : ''}` : `고유 자원 캐릭터`;
 
                 // 일반 공격 / 전투 스킬 버튼: 캐릭터 상태에 따라 강화 버전으로 자동 전환
                 const slotBtn = (slot) => {

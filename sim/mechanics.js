@@ -165,18 +165,54 @@ export const MECHANICS = {
         status(sim, ui) { return M(sim, ui).enh > 0 ? '다음 일반 공격 강화' : ''; },
     },
 
-    // ---------- 세이버: 필살기 → 다음 일반 공격 강화, 마력 방출 SP ----------
+    // ---------- 세이버: 필살기 → 다음 일반 공격 강화, 마력 방출 SP
+    //  [노심 공명]: 전투 시작 1(+비술 2), 아무 아군 필살기 3, 강화 일반 공격 2, E1 일반 공격·전투 스킬 1
+    //  전투 스킬: [노심 공명]×8로 에너지를 가득 채울 수 있으면 전부 소모해 에너지 회복(고정), 아니면 [노심 공명] 3
+    //  행적: 초과 에너지 120 저장(E6 200, 공통 규칙), 전투 시작 시 에너지 60% 보장 / E6: 첫 필살기 후 에너지 300(고정), 이후 3회마다 ----------
     "세이버": {
-        battleStart(sim, ui) { sim.changeSP(ui, D(sim, ui).c('passive1ManaBurstSP', 1)); },
+        init(sim, ui) { Object.assign(M(sim, ui), { enh: 0, cr: 0, ults: 0 }); },
+        battleStart(sim, ui) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            sim.changeSP(ui, d.c('passive1ManaBurstSP', 1));
+            m.cr = d.c('talentBattleStartCoreResonance', 1) + (d.useTech ? d.c('techniqueCoreResonance', 0) : 0);
+            if (d.has('passive2BattleStartEnergyFloor')) sim.setEnergyFloor(ui, d.c('passive2BattleStartEnergyFloor', 60));
+        },
         resolve(sim, ui, slot) { return (slot === 'basic' && M(sim, ui).enh > 0) ? { key: 'enhancedBasic' } : { key: slot }; },
-        afterUlt(sim, ui) { M(sim, ui).enh = 1; },
-        afterAction(sim, ui, key) {
-            if (key === 'enhancedBasic') {
-                M(sim, ui).enh = 0;
-                sim.changeSP(ui, D(sim, ui).c('passive1ManaBurstSP', 1));
+        afterUlt(sim, ui) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            m.enh = 1;
+            m.cr += d.c('talentAllyUltimateCoreResonance', 3);
+            m.ults++;
+            const every = d.c('e6EnergyUltimateInterval', 3);
+            if (d.has('e6FirstUltimateEnergy') && (m.ults - 1) % every === 0) {
+                sim.gainEnergy(ui, d.c('e6FirstUltimateEnergy', 300), { fixed: true });
+                sim.log('세이버 E6: 에너지 300');
             }
         },
-        status(sim, ui) { return M(sim, ui).enh > 0 ? '다음 일반 공격 강화' : ''; },
+        onAllyUlt(sim, ui) { M(sim, ui).cr += D(sim, ui).c('talentAllyUltimateCoreResonance', 3); },
+        afterAction(sim, ui, key) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (key === 'enhancedBasic') {
+                m.enh = 0;
+                m.cr += d.c('enhancedBasicCoreResonance', 2);
+                sim.changeSP(ui, d.c('passive1ManaBurstSP', 1));
+            }
+            if ((key === 'basic' || key === 'skill') && d.has('e1BasicSkillCoreResonance')) m.cr += d.c('e1BasicSkillCoreResonance', 1);
+            if (key === 'skill') {
+                const u = U(sim, ui);
+                const per = d.c('coreResonanceEnergy', 8);
+                if (m.cr > 0 && m.cr * per >= d.maxEnergy - u.energy) {
+                    const n = m.cr;
+                    m.cr = 0;
+                    sim.gainEnergy(ui, n * per, { fixed: true });
+                    sim.log(`세이버: [노심 공명] ${n} 소모 → 에너지 ${n * per}`);
+                } else m.cr += d.c('skillCoreResonanceGainOtherwise', 3);
+            }
+        },
+        status(sim, ui) { const m = M(sim, ui); return [`노심 공명 ${m.cr}`, m.enh > 0 ? '다음 일반 공격 강화' : ''].filter(Boolean).join(' · '); },
     },
 
     // ---------- 후크: 필살기 → 다음 전투 스킬 강화, 행동 게이지 20% ----------
@@ -597,6 +633,7 @@ export const MECHANICS = {
             if (who === ui && key === 'skill') return;
             addDream(sim, ui, 1);
         },
+        activateUltimate(sim, ui) { const m = M(sim, ui); m.dream = Math.max(m.dream, D(sim, ui).c('ultCost', 9)); return true; },
         ultReady(sim, ui) { return M(sim, ui).dream >= D(sim, ui).c('ultCost', 9); },
         payUlt(sim, ui) {
             const d = D(sim, ui);
@@ -626,6 +663,7 @@ export const MECHANICS = {
             // 동료가 공격하면 즉시 추가 공격 (턴마다 1회)
             if (who !== ui && m.fuReady) { m.fuReady = false; bisoFollowup(sim, ui, true); }
         },
+        activateUltimate(sim, ui) { const m = M(sim, ui); m.fervor = Math.max(m.fervor, D(sim, ui).c('ultCost', 6)); return true; },
         ultReady(sim, ui) { return M(sim, ui).fervor >= D(sim, ui).c('ultCost', 6); },
         payUlt(sim, ui) {
             const d = D(sim, ui);
@@ -678,6 +716,7 @@ export const MECHANICS = {
         // 아군이 파이논을 대상으로 스킬/필살기를 쓰면 불씨 +1
         onAllyAction(sim, ui, who, key) { if (targetsUnit(sim, who, ui) && /skill/i.test(key)) addEmber(sim, ui, D(sim, ui).c('talentTargetedBySkillEmber', 1)); },
         onAllyUlt(sim, ui, who) { if (targetsUnit(sim, who, ui)) addEmber(sim, ui, D(sim, ui).c('talentTargetedBySkillEmber', 1)); },
+        activateUltimate(sim, ui) { const m = M(sim, ui); if (!m.khaslana) m.ember = Math.max(m.ember, D(sim, ui).c('ultCost', 12)); return true; },
         ultReady(sim, ui) { return !M(sim, ui).khaslana && M(sim, ui).ember >= D(sim, ui).c('ultCost', 12); },
         payUlt(sim, ui) {
             const d = D(sim, ui);
@@ -755,6 +794,7 @@ export const MECHANICS = {
         resolve(sim, ui, slot) {
             return (slot === 'skill' && sim.hasCountdown('netherwing')) ? { key: 'enhancedSkill' } : { key: slot };
         },
+        activateUltimate(sim, ui) { const m = M(sim, ui); m.newbud = Math.max(m.newbud, newbudMax(sim, ui)); return true; },
         ultReady(sim, ui) { return M(sim, ui).newbud >= newbudMax(sim, ui); },
         payUlt(sim, ui) {
             const d = D(sim, ui);
@@ -828,10 +868,10 @@ export const MECHANICS = {
                 m.memory -= d.c('ultCost', 24);
                 m.ultUsed = true;
                 m.pastTide = true;
-                // 대상 아군 즉시 보너스 턴 + 모든 동료의 필살기 활성화(에너지 가득)
+                // 대상 아군 즉시 보너스 턴 + 모든 동료의 필살기 활성화 (고유 자원 캐릭터 포함: 파이논·아케론·비소·카스토리스 등)
                 const t = targetUnit(sim, ui);
                 if (t >= 0) sim.addBonusTurn(t, 'cyrene');
-                sim.defs.forEach((od, j) => { if (j !== ui && od.maxEnergy > 0 && !od.uniqueResource) U(sim, j).energy = od.maxEnergy; });
+                sim.defs.forEach((od, j) => { if (j !== ui) sim.activateUltimate(j); });
                 sim.log('데미우르고스 소환');
             } else {
                 m.memory -= d.c('ultCostPastTide', 12);
@@ -895,6 +935,7 @@ export const MECHANICS = {
             if (m.rearm && sim.state.punchline >= D(sim, ui).c('talentPunchlineThreshold', 40)) { m.rearm = false; addForce(sim, ui, D(sim, ui).c('talentThresholdForce', 1)); }
         },
         onTurnEnd(sim, ui) { M(sim, ui).rearm = true; },
+        activateUltimate(sim, ui) { const m = M(sim, ui); m.force = Math.max(m.force, D(sim, ui).c('forceUltimateRequired', 8)); return true; },
         ultReady(sim, ui) { return M(sim, ui).force >= D(sim, ui).c('forceUltimateRequired', 8); },
         payUlt(sim, ui) {
             const d = D(sim, ui);
@@ -943,6 +984,7 @@ export const MECHANICS = {
             if (!m.invincible || delta >= 0 || U(sim, ui).banger <= 0) return;
             for (let k = 0; k < -delta; k++) openChest(sim, ui, false);
         },
+        activateUltimate(sim, ui) { const m = M(sim, ui); m.score = Math.max(m.score, D(sim, ui).c('ultimateHiddenScoreRequired', 60)); return true; },
         ultReady(sim, ui) { const m = M(sim, ui); return !m.invincible && m.score >= D(sim, ui).c('ultimateHiddenScoreRequired', 60); },
         payUlt(sim, ui) {
             const d = D(sim, ui);
@@ -1159,6 +1201,9 @@ export const MECHANICS = {
     "로빈·서머레토": {
         init(sim, ui) { Object.assign(M(sim, ui), { heat: 0, members: 0, fever: false, guest: -1, guestTurns: 0 }); },
         ultWhileDeparted(sim, ui) { return M(sim, ui).fever; },   // Fever 중엔 턴은 오지 않지만 필살기는 사용 가능
+        // E6: Fever 중에는 필살기를 2회까지 저장 (에너지를 최대치의 2배까지)
+        ultStoreCount(sim, ui) { const d = D(sim, ui); return d.has('e6FeverUltimateStore') && M(sim, ui).fever ? d.c('e6FeverUltimateStore', 2) : undefined; },
+        energyOverflow(sim, ui) { const n = sim.hook(ui, 'ultStoreCount') || 1; return n > 1 ? D(sim, ui).maxEnergy * (n - 1) : undefined; },
         departedLabel(sim, ui) { return M(sim, ui).fever ? 'Fever · 로빈 턴 정지 (필살기는 사용 가능)' : ''; },
         battleStart(sim, ui) { const d = D(sim, ui); if (d.useTech) addHeat(sim, ui, d.c('techniqueStageHeat', 6)); },
         afterAction(sim, ui, key) {
@@ -1204,6 +1249,7 @@ export const MECHANICS = {
                 sim.onAttack(ui);
                 sim.hookAll('onSummonAction', ui, id);
             } else if (id === 'fever-countdown') {
+                if (d.has('e6FeverEnergy')) sim.gainEnergy(ui, d.c('e6FeverEnergy', 140), { fixed: true });   // E6: 카운트다운 턴 시작 시 에너지 140
                 m.heat -= Math.max(Math.ceil(m.heat * d.c('feverCountdownHeatDrain', 50) / 100), d.c('feverCountdownHeatDrainMin', 12));
                 sim.log(`Fever 카운트다운: 무대 열기 ${Math.max(0, m.heat)}`);
                 if (m.heat <= 0) {
@@ -1687,6 +1733,8 @@ function checkSession(sim, ui) {
         sim.addSummon(ui, 'session', '맑은하늘 세션', sessionSpeed(sim, ui));
         sim.addCountdown(ui, 'fever-countdown', 'Fever 카운트다운', d.c('feverCountdownSpeed', 140), { turns: 9999 });
         sim.log('Fever 진입');
+        // E6: 이번 전투에서 처음 Fever에 들어가면 에너지 140 (고정)
+        if (d.has('e6FeverEnergy') && !m.e6First) { m.e6First = true; sim.gainEnergy(ui, d.c('e6FeverEnergy', 140), { fixed: true }); }
     }
 }
 

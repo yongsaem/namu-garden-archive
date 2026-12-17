@@ -304,7 +304,23 @@ export class ActionSim {
         const errBonus = Object.values(u.errMods || {}).reduce((a, m) => a + (m.pct || 0), 0);
         const add = fixed ? amount : amount * ((d.err + errBonus) / 100);
         const before = u.energy;
-        u.energy = Math.min(d.maxEnergy, u.energy + add);
+        // 초과 에너지 저장 (세이버·천야·블레이드 행적, 에바네시아+아하 E2, 로빈·서머레토 E6 Fever 필살기 2회 저장)
+        //  필살기는 비용만큼만 빼므로, 남은 초과분이 '필살기 후 에너지 초기화 → 상응하는 에너지 회복'과 같아진다
+        const cap = d.maxEnergy + Math.max(0, this.hook(ui, 'energyOverflow') || 0);
+        u.energy = Math.min(Math.max(cap, before), u.energy + add);
+        if (u.energy > before) this.hookAll('onEnergyGain', ui, u.energy - before);
+    }
+    // 필살기 활성화(키레네 첫 필살기 등): 에너지를 '필살기 저장 횟수 × 최대치'까지 채운다.
+    //  - 로빈·서머레토 E6 Fever 중엔 2회분(280)까지 차서 바로 2스택
+    //  - 기존에 더 많이 쌓여 있으면(초과 저장분) 깎지 않는다
+    activateUltimate(ui) {
+        const u = this.state.units[ui];
+        const d = this.defs[ui];
+        if (d.uniqueResource) { this.hook(ui, 'activateUltimate'); return; }   // 고유 자원은 각 캐릭터가 필살기 조건치까지 채움
+        if (d.maxEnergy <= 0) return;
+        const store = Math.max(1, this.hook(ui, 'ultStoreCount') || 1);
+        const before = u.energy;
+        u.energy = Math.max(before, d.maxEnergy * store);
         if (u.energy > before) this.hookAll('onEnergyGain', ui, u.energy - before);
     }
     setEnergyFloor(ui, pct) {

@@ -102,6 +102,43 @@ check('보스 속도를 넣으면 격파 지연만큼 보스 턴이 밀림', () 
     return nb < na || `격파 없음 ${na}회 / 격파 ${nb}회`;
 });
 
+check('초과 에너지: 세이버 최대 360+120, E6 첫 필살기 후 에너지 300', () => {
+    const s0 = makeSim([['세이버', 130], ['길가메시', 110], ['로빈', 125], ['링스', 105]]);
+    const s6 = makeSim([['세이버', 130, { e: 'E6' }], ['길가메시', 110], ['로빈', 125], ['링스', 105]]);
+    let mx = 0;
+    const og = s0.gainEnergy.bind(s0);
+    s0.gainEnergy = (u, n, o) => { og(u, n, o); if (u === 0) mx = Math.max(mx, s0.state.units[0].energy); };
+    s0.state.units[0].energy = 350; s0.gainEnergy(0, 500, { fixed: true });
+    auto(s6);
+    return (mx === 480 && logCount(s6, /세이버 E6/) > 0) || `최대 ${mx} / E6 ${logCount(s6, /세이버 E6/)}`;
+});
+
+check('로빈·서머레토 E6: Fever 중 필살기 2회 저장 (에너지 280까지)', () => {
+    const sim = makeSim([['로빈·서머레토', 140, { e: 'E6', target: 1 }], ['반디', 130], ['링스', 110], ['선데이', 150]]);
+    let mx = 0;
+    const og = sim.gainEnergy.bind(sim);
+    sim.gainEnergy = (u, n, o) => { og(u, n, o); if (u === 0) mx = Math.max(mx, sim.state.units[0].energy); };
+    auto(sim);
+    return mx > 140 || `최대 ${mx}`;
+});
+
+check('키레네 첫 필살기: 수로빈 E6(Fever) 280 = 2스택, 초과 저장분은 깎지 않음', () => {
+    const sim = makeSim([['키레네', 160, { target: 1 }], ['로빈·서머레토', 140, { e: 'E6' }], ['세이버', 130], ['링스', 110]]);
+    const R = sim.state.units[1], S = sim.state.units[2];
+    R.m.fever = true; R.energy = 0; S.energy = 450;
+    sim.activateUltimate(1); sim.activateUltimate(2);
+    const r1 = R.energy;
+    R.m.fever = false; R.energy = 0; sim.activateUltimate(1);
+    return (r1 === 280 && R.energy === 140 && S.energy === 450) || `Fever ${r1} / 평소 ${R.energy} / 세이버 ${S.energy}`;
+});
+
+check('키레네 첫 필살기: 고유 자원(파이논·아케론·카스토리스)도 필살기 활성화', () => {
+    const sim = makeSim([['키레네', 160], ['파이논', 120], ['아케론', 130], ['카스토리스', 110]]);
+    [1, 2, 3].forEach(j => sim.activateUltimate(j));
+    const r = [1, 2, 3].map(j => sim.canUlt(j));
+    return r.every(Boolean) || `파이논 ${r[0]} / 아케론 ${r[1]} / 카스토리스 ${r[2]}`;
+});
+
 check('300 AV를 넘지 않음', () => {
     const sim = makeSim([['스파클', 160], ['제레', 150], ['브로냐', 145], ['링스', 140]]);
     auto(sim, 300);

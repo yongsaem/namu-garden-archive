@@ -119,6 +119,12 @@ export const UNIVERSAL = {
         });
     },
     onSummonAction(sim, ui, owner, id) { if (ui === owner && MEMO_IDS[id]) sim.memoSkillUsed(owner, MEMO_IDS[id]); },
+    // 초과 에너지 최대치: 세이버 행적 120 (E6 200), 천야·블레이드 행적 80
+    energyOverflow(sim, ui) {
+        const d = D(sim, ui);
+        const n = d.c('e6OverflowEnergyMax', 0) || d.c('passive2OverflowEnergyMax', 0) || d.c('passive1OverflowEnergyMax', 0);
+        return n || undefined;
+    },
     // ---- 약점 격파 (설정에서 적 강인성을 넣었을 때) ----
     // 적이 격파될 때: 개척자·화합 에너지 10, 망귀인 E2 에너지 3, 소상 속도 20%, 라파 에너지 10(정예 이상), 은랑 [결함], 반디 카운트다운 지연·E2 보너스 턴
     onWeaknessBreak(sim, ui, breaker, e, key) {
@@ -344,6 +350,38 @@ export const GENERIC = {
             if (key === 'skill' && sim.enemyBroken(0)) sim.changeSP(ui, d.c('e1BrokenSkillSP', 0));
             if ((key === 'basic' || key === 'skill') && sim.anyEnemyBroken() && d.has('passive3BrokenEnemyAdvance')) sim.advance(ui, d.c('passive3BrokenEnemyAdvance', 15));
         },
+    },
+
+    // ---------- 에바네시아: 에너지를 누적 240 얻을 때마다 [여우 선생님] 추가 공격 + 에너지 10 (한 번에 세는 양은 최대 240)
+    //  E6: 첫 필살기 후 에너지 120(고정), 이후 필살기 4회마다 / 아하 E2 + [환락만상] 중: 초과 에너지 240 저장 ----------
+    "에바네시아": {
+        init(sim, ui) { Object.assign(M(sim, ui), { acc: 0, ults: 0 }); },
+        onEnergyGain(sim, ui, who, amt) {
+            if (who !== ui) return;
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            const need = d.c('talentFoxEnergyThreshold', 240);
+            m.acc += Math.min(amt, d.c('talentFoxEnergyGainCountCap', 240));
+            while (m.acc >= need) {
+                m.acc -= need;
+                sim.log('에바네시아: [여우 선생님] 추가 공격');
+                sim.onAttack(ui, { followup: true, src: 'fox' });
+                sim.gainEnergy(ui, d.c('talentFoxEnergyRestore', 10));
+            }
+        },
+        afterUlt(sim, ui) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            m.ults++;
+            const every = d.c('e6UltimateEnergyRestoreInterval', 4);
+            if (d.has('e6UltimateEnergyRestore') && (m.ults - 1) % every === 0) sim.gainEnergy(ui, d.c('e6UltimateEnergyRestore', 120), { fixed: true });
+        },
+        energyOverflow(sim, ui) {
+            const a = sim.defs.findIndex(x => x.has('e2EvannesiaOverflowEnergyMax'));
+            if (a < 0 || !(M(sim, a).myriad > 0)) return undefined;
+            return sim.defs[a].c('e2EvannesiaOverflowEnergyMax', 240);
+        },
+        status(sim, ui) { return `여우 선생님까지 ${Math.max(0, Math.ceil(D(sim, ui).c('talentFoxEnergyThreshold', 240) - M(sim, ui).acc))}`; },
     },
 
     // ---------- 히메코: 적이 격파될 때 충전 1 (E4 전투 스킬로 격파 시 +1), 최대 3 → 아군 공격 후 추가 공격 (에너지 10), 전투 시작 충전 1
