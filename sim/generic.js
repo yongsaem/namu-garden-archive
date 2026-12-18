@@ -6,7 +6,7 @@
 // 처치/피격/적 턴(지속 피해 발동)/격파/확률에 따른 효과는 이 시뮬레이터에서 일어나지 않으므로 넣지 않는다
 // ==========================================
 
-import { ascVal } from './ascension.js';
+import { ascVal } from './ascension.js?v=20261218e';
 
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];

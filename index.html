@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" href="data:,">
     <title>캐릭터 선택 시뮬레이터</title>
     <style>
         body { 
@@ -979,7 +980,7 @@
         import { CharacterDB } from './DB/캐릭터/index.js';
         import { LightConeDB } from './DB/광추/index.js';
         import { RelicDB } from './DB/유물/index.js';
-        import { buildUnit, ActionSim, AV_LIMIT } from './sim/engine.js';
+        import { buildUnit, ActionSim, AV_LIMIT } from './sim/engine.js?v=20261218e';   // ?v= 바꾸면 브라우저가 새 파일을 받음 (sim 파일 고칠 때마다 같이 올리기)
 
         const characterDB = Object.values(CharacterDB);
         const lightConeDB = Object.values(LightConeDB);
@@ -2260,7 +2261,18 @@
             } else {
                 let html = '';
                 let limitLineDrawn = false;
-                sim.queue(14).forEach((ev, i) => {
+                let num = 0;
+                sim.queue(14).forEach((ev) => {
+                    // 방금 저절로 지나간 소환체·아하 턴 (전투 시작 직후 긴 밤 즉시 행동 등)
+                    if (ev.done) {
+                        html += `
+                        <div class="queue-item" style="opacity: 0.55;">
+                            <span style="color: ${ev.summon ? '#9ae6b4' : '#f6ad55'};">✓ ${ev.summon ? '🐾 ' : '⏳ '}${ev.name}</span>
+                            <span>AV: ${ev.at.toFixed(1)} 완료</span>
+                        </div>`;
+                        return;
+                    }
+                    const i = num++;
                     if (!limitLineDrawn && ev.at > AV_LIMIT + 1e-9) {
                         html += `<div class="queue-divider">[ 300 AV 제한선 ]</div>`;
                         limitLineDrawn = true;
@@ -2279,6 +2291,8 @@
             let cardsHtml = '';
             let reportHtml = '';
             tabsData.forEach((tab, idx) => {
+              const c0 = cardsHtml, r0 = reportHtml;
+              try { ((tab, idx) => {
                 const ui = simSlotToUnit[idx];
                 if (ui === undefined || ui < 0) {
                     cardsHtml += `
@@ -2341,7 +2355,7 @@
                 const targetHtml = ((d.mech && d.mech.needsTarget) || d.singleAllySkill) ? `
                     <label style="font-size: 12px; display: flex; align-items: center; gap: 6px;">대상 아군:
                         <select class="sim-target-select" data-slot="${idx}" style="flex: 1; padding: 2px 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
-                            ${sim.defs.map((o, j) => (j === ui && !sim.canTargetSelf(ui)) ? '' : `<option value="${o.slot}" ${(d.target === o.slot || (d.target === null && j === sim.defs.findIndex((_, k) => k !== ui))) ? 'selected' : ''}>[${o.slot + 1}번] ${o.name}${j === ui ? ' (자신)' : ''}</option>`).join('')}
+                            ${sim.defs.map((o, j) => (j === ui && !(sim.canTargetSelf && sim.canTargetSelf(ui))) ? '' : `<option value="${o.slot}" ${(d.target === o.slot || (d.target === null && j === sim.defs.findIndex((_, k) => k !== ui))) ? 'selected' : ''}>[${o.slot + 1}번] ${o.name}${j === ui ? ' (자신)' : ''}</option>`).join('')}
                         </select>
                     </label>` : '';
 
@@ -2424,6 +2438,16 @@
                         <td style="font-weight: bold; color: #ffd700;">${turns}회</td>
                         <td>-${u.spUsed} / +${u.spGained} SP</td>
                     </tr>`;
+              })(tab, idx); } catch (err) {
+                // 카드 하나가 실패해도 나머지 카드는 그대로 (보통 배포 직후 옛 파일이 캐시에 남아 있을 때)
+                console.error(err);
+                cardsHtml = c0 + `
+                    <div class="sim-char-card" style="justify-content: center; align-items: center; min-height: 190px; border-color: #e53e3e;">
+                        <div style="font-size: 14px; color: #fc8181;">[${idx + 1}번] 카드를 그리지 못했어요</div>
+                        <div style="font-size: 12px; color: #aaa;">Ctrl + F5 로 새로고침해 주세요</div>
+                    </div>`;
+                reportHtml = r0;
+              }
             });
             cardsContainer.innerHTML = cardsHtml;
             reportTbody.innerHTML = reportHtml;

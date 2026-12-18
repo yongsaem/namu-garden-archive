@@ -4,13 +4,13 @@
 // - 보스는 행동하지 않는 기준, 300 AV까지 진행
 // - 캐릭터별 강화 상태/자원은 sim/mechanics.js 에서 처리
 // ==========================================
-import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js';
-import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js';
-import { BASE_AGGRO } from './aggro.js';
-import { TOUGHNESS } from './toughness.js';
-import { buildGear } from './gear.js';
-import { MECHANICS } from './mechanics.js';
-import { EXTRAS } from './extras.js';
+import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js?v=20261218e';
+import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js?v=20261218e';
+import { BASE_AGGRO } from './aggro.js?v=20261218e';
+import { TOUGHNESS } from './toughness.js?v=20261218e';
+import { buildGear } from './gear.js?v=20261218e';
+import { MECHANICS } from './mechanics.js?v=20261218e';
+import { EXTRAS } from './extras.js?v=20261218e';
 
 export const AV_LIMIT = 300;
 export const START_SP = 3;
@@ -269,6 +269,7 @@ export class ActionSim {
             ultModeQueue: [],             // 조종 모드가 겹치면 대기
             punchline: 0,                 // 웃음 포인트 (환락)
             log: [],
+            autoDone: [],                 // 마지막 조작 이후 저절로 지나간 소환체·아하 턴 (행동 순서 맨 위에 '완료'로 표시)
             units: this.defs.map(d => ({
                 slot: d.slot,
                 name: d.name,
@@ -533,7 +534,10 @@ export class ActionSim {
 
             if (best.kind === 'entity') {
                 const ent = s.entities[best.i];
-                if (ent.kind !== 'recover') this.log(`${ent.label} 턴`);
+                if (ent.kind !== 'recover') {
+                    this.log(`${ent.label} 턴`);
+                    (s.autoDone || (s.autoDone = [])).push({ ui: ent.owner, name: ent.label, at: s.t, entity: true, summon: ent.kind === 'summon', boss: ent.kind === 'boss', done: true });
+                }
                 if (ent.kind === 'boss') {
                     ent.av = 10000 / ent.spd;
                     // 보스가 격파된 상태면 이 턴에 강인성 회복 (빙결이면 턴을 건너뛰고 다음 턴 50% 당김, [다시 핀 매화]면 연장)
@@ -636,7 +640,7 @@ export class ActionSim {
         this.hook(ui, 'afterTurnEnd', u.lastAction);
     }
 
-    snapshot() { this.history.push(clone(this.state)); if (this.history.length > 300) this.history.shift(); }
+    snapshot() { this.history.push(clone(this.state)); if (this.history.length > 300) this.history.shift(); this.state.autoDone = []; }
 
     undo() {
         if (!this.history.length) return false;
@@ -1374,6 +1378,8 @@ export class ActionSim {
         const out = [];
         if (!s.units.length) return out;
         let t = s.t;
+        // 직전 조작 뒤 저절로 지나간 턴 (예: 전투 시작 직후 긴 밤 즉시 행동) — 개수에는 넣지 않음
+        const done = (s.autoDone || []).slice(-6);
         if (s.current !== null && !s.ended) {
             out.push({ ui: s.current, name: s.units[s.current].name, at: t, now: true });
         }
@@ -1406,7 +1412,7 @@ export class ActionSim {
                 avs[best.i] = 10000 / s.units[best.i].spd;
             }
         }
-        return out;
+        return done.concat(out);
     }
 
     remainingAV() { return Math.max(0, AV_LIMIT - this.state.t); }

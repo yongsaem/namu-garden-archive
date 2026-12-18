@@ -261,6 +261,15 @@ check('개척자·환락은 자신에게 필살기 가능 (갤럭시 시티 웃�
     return (s.allyTargetOf(0) === 0 && s.state.punchline - p0 >= 20) || `target ${s.allyTargetOf(0)} +${s.state.punchline - p0}`;
 });
 
+check('에버나이트: 비술 기억 물질 +1, 행적은 긴 밤 스킬에도 발동, E2는 획득마다 +2', () => {
+    const on = makeSim([['에버나이트', 120], ['링스', 100]]).state.units[0].m.memoria;
+    const off = makeSim([['에버나이트', 120, { tech: false }], ['링스', 100]]).state.units[0].m.memoria;
+    const s = makeSim([['에버나이트', 120, { e: 'E2', tech: false }], ['링스', 100]]);
+    const m = s.state.units[0].m; const b = m.memoria; m.rearm = false;
+    s.hook(0, 'onSummonAction', 0, 'longnight');
+    return (on - off === 1 && m.memoria - b === 3) || JSON.stringify({ on, off, e2gain: m.memoria - b });
+});
+
 check('300 AV를 넘지 않음', () => {
     const sim = makeSim([['스파클', 160], ['제레', 150], ['브로냐', 145], ['링스', 140]]);
     auto(sim, 300);

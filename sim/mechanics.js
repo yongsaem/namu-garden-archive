@@ -12,7 +12,7 @@
 //  altSP() / payAltSP(need) : 전투 스킬 포인트 대체 자원, status() → 카드에 표시할 글
 // ==========================================
 
-import { ascVal } from './ascension.js';
+import { ascVal } from './ascension.js?v=20261218e';
 
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];
@@ -1245,7 +1245,9 @@ export const MECHANICS = {
         init(sim, ui) { Object.assign(M(sim, ui), { memoria: 0, riddle: 0, rearm: true }); },
         battleStart(sim, ui) {
             const d = D(sim, ui);
-            addMemoria(sim, ui, d.c('passive2BattleStartMemoria', 1) + (d.useTech ? d.c('techniqueMemoria', 1) : 0));
+            // 행적·비술은 따로 얻는 것 (E2 +2 가 각각 붙음)
+            addMemoria(sim, ui, d.c('passive2BattleStartMemoria', 1));
+            if (d.useTech) addMemoria(sim, ui, d.c('techniqueMemoria', 1));
             summonLongNight(sim, ui);
         },
         onTurnStart(sim, ui) {
@@ -1259,8 +1261,8 @@ export const MECHANICS = {
             if (key === 'skill') {
                 summonLongNight(sim, ui);
                 addMemoria(sim, ui, d.c('skillMemoria', 2) + (m.riddleOn ? d.c('skillDarkestRiddleExtraMemoria', 12) : 0));
-                evernightP2(sim, ui);
             }
+            evernightP2(sim, ui);   // 행적: 에버나이트가 스킬(일반 공격 포함)을 쓰면
         },
         afterUlt(sim, ui) {
             const d = D(sim, ui);
@@ -1268,9 +1270,11 @@ export const MECHANICS = {
             summonLongNight(sim, ui);
             m.riddle = d.c('darkestRiddleCharges', 2) + d.c('e2UltimateExtraRiddleCharges', 0);
             m.riddleOn = true;
+            evernightP2(sim, ui);
         },
         onHPLoss(sim, ui, who) { if (who === ui) addMemoria(sim, ui, D(sim, ui).c('talentHPLossMemoria', 2)); },
-        onSummonAction(sim, ui, owner) { if (owner !== ui) evernightP2(sim, ui); },
+        // 행적: 아군 기억 정령(긴 밤 포함)이 스킬을 쓰면
+        onSummonAction(sim, ui) { evernightP2(sim, ui); },
         onCountdown(sim, ui, id) {
             if (id !== 'longnight') return;
             const d = D(sim, ui);
@@ -1841,6 +1845,8 @@ function updateServantSpeed(sim, ui) {
 function addMemoria(sim, ui, n) {
     const d = D(sim, ui);
     const m = M(sim, ui);
+    // E2: [기억 물질]을 얻을 때마다 2 추가
+    if (n > 0) n += d.c('e2MemoriaGainBonus', 0);
     m.memoria += (n || 0);
     // 16 이상: 긴 밤 즉시 행동 (이슬처럼 사라지는 미몽 후 다시 발동 가능)
     if (m.rearm && m.memoria >= d.c('memoriaThreshold', 16) && sim.hasCountdown('longnight')) {
@@ -1853,7 +1859,7 @@ function summonLongNight(sim, ui) {
     sim.addSummon(ui, 'longnight', '긴 밤', D(sim, ui).c('longNightBaseSpeed', 160), { immediate: true });
     addMemoria(sim, ui, 0);
 }
-// 행적: 자신의 전투 스킬 또는 아군 기억 정령 스킬 후 에너지 5, 기억 물질 1
+// 행적 [불꽃을 깨우고 빛을 재우리]: 에버나이트 또는 아군 기억 정령(긴 밤 포함)이 스킬을 쓰면 에너지 5, 기억 물질 1
 function evernightP2(sim, ui) {
     const d = D(sim, ui);
     sim.gainEnergy(ui, d.c('passive2SkillEnergy', 5));
