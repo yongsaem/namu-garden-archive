@@ -12,6 +12,8 @@
 //  altSP() / payAltSP(need) : 전투 스킬 포인트 대체 자원, status() → 카드에 표시할 글
 // ==========================================
 
+import { ascVal } from './ascension.js';
+
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];
 const M = (sim, ui) => sim.state.units[ui].m;
@@ -75,12 +77,30 @@ export const MECHANICS = {
             if (M(sim, ui).standoff > 0) return slot === 'basic' ? { key: 'enhancedBasic' } : { key: 'skill', ...locked('대치 중에는 전투 스킬 불가') };
             return { key: slot };
         },
+        init(sim, ui) { Object.assign(M(sim, ui), { standoff: 0, pocket: 0 }); },
+        battleStart(sim, ui) { const d = D(sim, ui); M(sim, ui).pocket = Math.min(d.c('pocketTrickshotMax', 3), d.c('e1BattleStartPocketTrickshot', 0)); },
         afterAction(sim, ui, key) {
             if (key === 'skill') M(sim, ui).standoff = D(sim, ui).c('skillStandoffDuration', 2);
         },
+        // 대치 대상(적1)이 약점 격파되면 [포켓 어드벤티지] 1스택 + 대치 해제 (행적: 에너지 10, E2: SP 1 — 턴당 1회)
+        onWeaknessBreak(sim, ui, breaker, e) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (!(m.standoff > 0) || e !== 0) return;
+            m.pocket = Math.min(d.c('pocketTrickshotMax', 3), m.pocket + d.c('standoffEndPocketTrickshot', 1));
+            m.standoff = 0;
+            sim.log(`부트힐: [포켓 어드벤티지] ${m.pocket}스택 · 대치 해제`);
+            if (d.has('passive3StandoffPocketEnergy')) sim.gainEnergy(ui, d.c('passive3StandoffPocketEnergy', 10));
+            const turn = U(sim, ui).counts.turns;
+            if (d.has('e2StandoffPocketSP') && m.e2Turn !== turn) { m.e2Turn = turn; sim.changeSP(ui, d.c('e2StandoffPocketSP', 1)); }
+        },
+        // 스택마다 강화 일반 공격 강인성 감소 50%
+        breakEfficiency(sim, ui, attacker, key) { return (attacker === ui && key === 'enhancedBasic') ? M(sim, ui).pocket * 50 || undefined : undefined; },
+        // 필살기: 대상 행동 게이지 40% 감소
+        afterUlt(sim, ui) { sim.delayEnemy(0, D(sim, ui).c('ultimateActionDelay', 40)); },
         endsTurn(sim, ui, key) { return key !== 'skill'; },
         onTurnStart(sim, ui) { const m = M(sim, ui); if (m.standoff > 0) m.standoff--; },
-        status(sim, ui) { const m = M(sim, ui); return m.standoff > 0 ? `목숨 건 대치 ${m.standoff}턴` : ''; },
+        status(sim, ui) { const m = M(sim, ui); return [m.standoff > 0 ? `목숨 건 대치 ${m.standoff}턴` : '', m.pocket ? `포켓 어드벤티지 ${m.pocket}` : ''].filter(Boolean).join(' · '); },
     },
 
     // ---------- 망귀인: 전투 스킬 → 작열 상태 3턴, 일반 공격 강화 ----------
@@ -144,7 +164,11 @@ export const MECHANICS = {
                 if (m.tiles.some(n => n >= 4)) { m.tiles = [0, 0, 0]; m.hidden = true; }
             }
             if (key === 'basic') discardTile(m, d.c('basicConsumeTiles', 1));
-            if (key === 'enhancedBasic') m.hidden = false;
+            if (key === 'enhancedBasic') {
+                m.hidden = false;
+                // 행적 [맞불]: 강화 일반 공격 후 속도 10% (1턴)
+                if (d.has('passive3EnhancedBasicSpeedPercent')) sim.setSpeedMod(ui, 'qingque-p3', { pct: d.c('passive3EnhancedBasicSpeedPercent', 10), turns: 1 });
+            }
         },
         endsTurn(sim, ui, key) { return key !== 'skill'; },
         status(sim, ui) {
@@ -174,7 +198,7 @@ export const MECHANICS = {
         battleStart(sim, ui) {
             const d = D(sim, ui);
             const m = M(sim, ui);
-            sim.changeSP(ui, d.c('passive1ManaBurstSP', 1));
+            m.burst = d.has('passive1ManaBurstSP');   // [마력 방출]: 전투 진입 시 획득
             m.cr = d.c('talentBattleStartCoreResonance', 1) + (d.useTech ? d.c('techniqueCoreResonance', 0) : 0);
             if (d.has('passive2BattleStartEnergyFloor')) sim.setEnergyFloor(ui, d.c('passive2BattleStartEnergyFloor', 60));
         },
@@ -198,7 +222,7 @@ export const MECHANICS = {
             if (key === 'enhancedBasic') {
                 m.enh = 0;
                 m.cr += d.c('enhancedBasicCoreResonance', 2);
-                sim.changeSP(ui, d.c('passive1ManaBurstSP', 1));
+                if (d.has('passive1ManaBurstSP')) m.burst = true;   // 강화 일반 공격 시 [마력 방출] 획득
             }
             if ((key === 'basic' || key === 'skill') && d.has('e1BasicSkillCoreResonance')) m.cr += d.c('e1BasicSkillCoreResonance', 1);
             if (key === 'skill') {
@@ -209,6 +233,8 @@ export const MECHANICS = {
                     m.cr = 0;
                     sim.gainEnergy(ui, n * per, { fixed: true });
                     sim.log(`세이버: [노심 공명] ${n} 소모 → 에너지 ${n * per}`);
+                    // [마력 방출] 소모: SP 1 + 즉시 행동
+                    if (m.burst) { m.burst = false; sim.changeSP(ui, d.c('passive1ManaBurstSP', 1)); sim.actNow(ui); sim.log('세이버 [마력 방출]: SP 1 · 즉시 행동'); }
                 } else m.cr += d.c('skillCoreResonanceGainOtherwise', 3);
             }
         },
@@ -326,13 +352,20 @@ export const MECHANICS = {
         },
     },
 
-    // ---------- 펄: [연구] 횟수가 남아 있으면 일반 공격 강화 (대상이 환락이면 1번, 아니면 2번) ----------
+    // ---------- 펄 ----------
+    //  [심층 학습] 횟수가 남아 있으면 일반 공격 강화 (대상이 환락이면 1번, 아니면 2번)
+    //  전투 스킬: 훌솜보 15, 필살기: 훌솜보 20 + [미학의 저본](대상) 행동 게이지 10/15/30% (파티 환락 1/2/3명 이상)
+    //    파티 환락 4명 이상이면 대상 보너스 턴 1개: 시작 시 훌솜보 30 + 웃음 포인트 60, 보너스 턴 종료 시 해제 (E2 2배, 다른 환락 아군도 행동 게이지)
+    //  행적: [미학의 저본]인 환락 아군이 필살기를 쓰면 펄 에너지 90 (1회, 전투 시작·펄 필살기 시 재장전)
+    //  환락만상 승격: 보너스 턴 종료 시 그 턴에 받은 훌솜보·웃음 포인트 10% 유지 (아하 E2 20%)
     "펄": {
         needsTarget: true,
-        init(sim, ui) { M(sim, ui).study = 0; },
+        init(sim, ui) { Object.assign(M(sim, ui), { study: 0, p3: true, temp: null }); },
         battleStart(sim, ui) {
             const d = D(sim, ui);
-            if (d.useTech) M(sim, ui).study = d.c('techniqueStudyCharges', 2);
+            const m = M(sim, ui);
+            m.p3 = true;
+            if (d.useTech) m.study = d.c('techniqueStudyCharges', 2);
         },
         resolve(sim, ui, slot) {
             if (slot !== 'basic' || M(sim, ui).study <= 0) return { key: slot };
@@ -341,9 +374,53 @@ export const MECHANICS = {
             return { key: elation ? 'enhancedBasic' : 'enhancedBasic2' };
         },
         afterAction(sim, ui, key) {
-            if (key === 'enhancedBasic' || key === 'enhancedBasic2') M(sim, ui).study = Math.max(0, M(sim, ui).study - D(sim, ui).c('studyChargeCost', 1));
+            const d = D(sim, ui);
+            if (key === 'enhancedBasic' || key === 'enhancedBasic2') M(sim, ui).study = Math.max(0, M(sim, ui).study - d.c('studyChargeCost', 1));
+            if (key === 'skill') sim.gainBanger(ui, d.c('skillBanger', 0), { src: 'pearl-skill' });
         },
-        afterUlt(sim, ui) { M(sim, ui).study = D(sim, ui).c('ultimateStudyCharges', 3); },
+        afterUlt(sim, ui) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            m.study = d.c('ultimateStudyCharges', 3);
+            m.p3 = true;
+            sim.gainBanger(ui, d.c('ultimateBanger', 0), { src: 'pearl-ult' });
+            const t = targetUnit(sim, ui);
+            if (t < 0 || t === ui) return;
+            const n = sim.defs.filter(x => x.isElation).length;
+            const pct = n >= 3 ? d.c('ultimateAdvance3', 30) : n === 2 ? d.c('ultimateAdvance2', 15) : n === 1 ? d.c('ultimateAdvance1', 10) : 0;
+            if (pct) {
+                sim.advance(t, pct);
+                if (d.has('e2AdvanceOtherElationAllies')) sim.defs.forEach((x, j) => { if (j !== ui && j !== t && x.isElation) sim.advance(j, pct); });
+            }
+            if (n >= d.c('ultimateBonusTurnElationCount', 4)) { sim.log(`펄 필살기: ${sim.defs[t].name} 보너스 턴`); sim.addBonusTurn(t, 'pearl'); }
+        },
+        onAllyTurnStart(sim, ui, who) {
+            const u = U(sim, who);
+            if (!u.bonusActive || u.bonusSrc !== 'pearl') return;
+            const d = D(sim, ui);
+            const mul = d.c('e2BonusTurnResourceMultiplier', 1);
+            const b = d.c('bonusTurnBanger', 30) * mul, p = d.c('bonusTurnPunchline', 60) * mul;
+            M(sim, ui).temp = { who, b, p };
+            sim.gainBanger(who, b, { src: 'pearl-bonus' });
+            sim.addPunchline(p, who);
+        },
+        onAnyTurnEnd(sim, ui, who) {
+            const m = M(sim, ui);
+            if (!m.temp || m.temp.who !== who) return;
+            const keep = ascVal(sim, '펄', 'keep');
+            const u = U(sim, who);
+            u.bangerPts = Math.max(0, u.bangerPts - m.temp.b * (1 - keep));
+            sim.state.punchline = Math.max(0, sim.state.punchline - Math.round(m.temp.p * (1 - keep)));
+            if (keep) sim.log(`펄 환락만상: 보너스 턴 자원 ${Math.round(keep * 100)}% 유지`);
+            m.temp = null;
+        },
+        onAllyUlt(sim, ui, who) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (!m.p3 || !d.has('passive3EnergyRestore') || who !== targetUnit(sim, ui) || !sim.defs[who].isElation) return;
+            m.p3 = false;
+            sim.gainEnergy(ui, d.c('passive3EnergyRestore', 90));
+        },
         status(sim, ui) {
             const t = targetUnit(sim, ui);
             return `연구 ${M(sim, ui).study}회 · 대상: ${t >= 0 ? sim.state.units[t].name : '없음'}`;
@@ -369,7 +446,26 @@ export const MECHANICS = {
             M(sim, ui).fury = false;
             sim.setEnergyFloor(ui, D(sim, ui).c('passive1EnergyFloor', 75));
         },
-        status(sim, ui) { return M(sim, ui).fury ? '무한한 분노' : ''; },
+        // 특성: 결계(무한한 분노) 중 아군이 공격할 때마다 [충전] 1 → 9(E2 7) 도달 시 소모, 에너지 25 + 추가 전투 스킬
+        onAnyAttack(sim, ui) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (!m.fury || m.inExtra) return;
+            const max = d.has('e2ChargeMax') ? d.c('e2ChargeMax', 7) : d.c('chargeConsume', 9);
+            m.charge = (m.charge || 0) + d.c('talentChargePerAttack', 1);
+            if (m.charge < max) return;
+            m.charge -= max;
+            sim.gainEnergy(ui, d.c('chargeEnergy', 25));
+            sim.log('천야·블레이드 특성: [충전] 소모 → 에너지 25 · 추가 전투 스킬');
+            m.inExtra = true;
+            sim.applyToughness(ui, 'followup', { stanceKey: 'skill' });
+            sim.onAttack(ui, { followup: true, src: 'tianya', key: 'skill' });
+            m.inExtra = false;
+            // E1: 추가 전투 스킬 후 카운트다운 행동 게이지 15% 감소 (결계가 길어짐)
+            const cd = sim.getEntity('tianya-countdown');
+            if (cd && d.has('e1ChargeSkillCountdownDelay')) cd.av += (10000 / cd.spd) * d.c('e1ChargeSkillCountdownDelay', 15) / 100;
+        },
+        status(sim, ui) { const m = M(sim, ui); return m.fury ? `무한한 분노 · 충전 ${m.charge || 0}` : ''; },
     },
 
     // ---------- 라파: 필살기 → 결인 상태 + 추가 턴, [채색] 소모 ----------
@@ -711,7 +807,10 @@ export const MECHANICS = {
             if (key === 'skill') addEmber(sim, ui, d.c('skillEmber', 2));
             if (key === 'enhancedBasic') m.ruin = Math.min(4, m.ruin + d.c('enhancedBasicRuin', 2));
             if (key === 'enhancedSkill1') m.ruin = Math.min(4, m.ruin + sim.enemyCount * d.c('enhancedSkill1RuinPerEnemy', 1));
-            if (key === 'enhancedSkill2') m.ruin = 0;
+            if (key === 'enhancedSkill2') {
+                if (m.ruin >= 4 && d.has('e2FullRuinBonusTurn')) { sim.addBonusTurn(ui, 'phainon-e2'); sim.log('파이논 E2: 훼멸 4 소모 → 보너스 턴'); }
+                m.ruin = 0;
+            }
         },
         // 아군이 파이논을 대상으로 스킬/필살기를 쓰면 불씨 +1
         onAllyAction(sim, ui, who, key) { if (targetsUnit(sim, who, ui) && /skill/i.test(key)) addEmber(sim, ui, D(sim, ui).c('talentTargetedBySkillEmber', 1)); },
@@ -882,7 +981,8 @@ export const MECHANICS = {
             const d = D(sim, ui);
             const acts = [{ kind: 'memoSkill', label: d.actionName('memoSkill'), ok: true }];
             sim.defs.forEach((od, j) => {
-                if (j === ui) return;
+                // 키레네 자신 = [「진아」에 바치는 시]
+                if (j === ui) { if (D(sim, ui).has('memoSkill16StoryThreshold')) acts.push({ kind: `memoSkill2:${j}`, label: `${d.actionName('memoSkill2')} → ${od.name} ★진아`, ok: true }); return; }
                 const heir = CYRENE_HEIRS[od.name] ? ' ★전용' : '';
                 acts.push({ kind: `memoSkill2:${j}`, label: `${d.actionName('memoSkill2')} → ${od.name}${heir}`, ok: true });
             });
@@ -891,7 +991,8 @@ export const MECHANICS = {
         ultModeAct(sim, ui, kind) {
             if (kind.startsWith('memoSkill2:')) {
                 const j = parseInt(kind.split(':')[1]);
-                applyCyreneHeir(sim, ui, j);
+                if (j === ui) { M(sim, ui).trueSelf = true; M(sim, ui).heirs['키레네(진아)'] = true; sim.log('데미우르고스: 「진아」에 바치는 시 → 키레네'); }
+                else applyCyreneHeir(sim, ui, j);
                 sim.memoSkillUsed(ui, 'memoSkill2');
             } else { sim.log('데미우르고스: 꽃과 화살의 무곡'); sim.memoSkillUsed(ui, 'memoSkill'); }
             sim.closeUltMode();
@@ -935,6 +1036,12 @@ export const MECHANICS = {
             if (m.rearm && sim.state.punchline >= D(sim, ui).c('talentPunchlineThreshold', 40)) { m.rearm = false; addForce(sim, ui, D(sim, ui).c('talentThresholdForce', 1)); }
         },
         onTurnEnd(sim, ui) { M(sim, ui).rearm = true; },
+        // 환락만상: 아하 타임 종료 시 소모한 쾌감 포인트의 10% 환급
+        onAhaInstantEnd(sim, ui, counted, consume) {
+            const r = ascVal(sim, '에이언즈★아하', 'refund');
+            const n = Math.floor((counted || 0) * r);
+            if (consume && n > 0) { sim.log(`환락만상: 쾌감 포인트 ${n} 환급`); sim.addPunchline(n, ui); }
+        },
         activateUltimate(sim, ui) { const m = M(sim, ui); m.force = Math.max(m.force, D(sim, ui).c('forceUltimateRequired', 8)); return true; },
         ultReady(sim, ui) { return M(sim, ui).force >= D(sim, ui).c('forceUltimateRequired', 8); },
         payUlt(sim, ui) {
@@ -960,6 +1067,8 @@ export const MECHANICS = {
             if (d.useTech) for (let k = 0; k < d.c('techniqueWaveStartChest', 1); k++) openChest(sim, ui, true);
         },
         onPunchline(sim, ui, n) { addScore(sim, ui, n * D(sim, ui).c('hiddenScoreFromPunchline', 1)); },
+        // 환락만상 승격: [절묘한 솜씨는 함께 감상을](=승격 중 훌솜보) 획득량의 40% → 히든 스코어
+        onBangerGain(sim, ui, who, pts) { if (who === ui) { const r = ascVal(sim, '은랑 LV.999', 'trickToScore'); if (r) addScore(sim, ui, pts * r); } },
         elationSkillKey(sim, ui) { return M(sim, ui).invincible ? 'enhancedelationSkill' : 'elationSkill'; },
         onElationSkill(sim, ui, key) {
             if (key === 'enhancedelationSkill') M(sim, ui).chestChance = 100;
@@ -991,6 +1100,8 @@ export const MECHANICS = {
             const m = M(sim, ui);
             m.invincible = true;
             m.charges = d.c('ultimateStateEnhancedBasicCharges', 3);
+            m.e2acc = 0;
+            swE2(sim, ui, m.score);   // E2: 진입 시 보유한 히든 스코어도 포함
             addScore(sim, ui, d.c('passive3StateEntryHiddenScore', 0));
             sim.advance(ui, d.c('ultimateActionAdvance', 100));
         },
@@ -1024,6 +1135,18 @@ export const MECHANICS = {
             addMemCharge(sim, ui, d.c('ultimateMemCharge', 40));
             addCapped(sim, ui, 'epic', d.c('passive4UltimateEpic', 1), d.c('passive4EpicMax', 2));
         },
+        // E2: 미미가 아닌 기억 정령이 행동하면 에너지 8 (개척자 턴 시작 시 초기화되는 1회)
+        onSummonAction(sim, ui, owner, id) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (id === 'mem' || m.e2Used || !d.has('e2OtherMemospriteActionEnergy')) return;
+            m.e2Used = true;
+            sim.gainEnergy(ui, d.c('e2OtherMemospriteActionEnergy', 8));
+        },
+        onTurnStart(sim, ui) { M(sim, ui).e2Used = false; },
+        // E4: 에너지 최대치가 0인 아군이 직접 스킬을 쓰면 미미 충전 3%
+        onAllyAction(sim, ui, who) { tbmE4(sim, ui, who); },
+        onAllyUlt(sim, ui, who) { tbmE4(sim, ui, who); },
         // 아군이 에너지를 10 얻을 때마다 미미 충전 1%
         onEnergyGain(sim, ui, who, amount) {
             const d = D(sim, ui);
@@ -1070,7 +1193,15 @@ export const MECHANICS = {
                 summonServant(sim, ui);
                 sim.actNow(ui);   // 의상공이 없어서 소환했으면 자신이 즉시 행동
             }
-            if ((key === 'basic' || key === 'enhancedBasic') && sim.hasCountdown('servant')) M(sim, ui).seam = true;
+            if (key === 'basic' || key === 'enhancedBasic') {
+                const d = D(sim, ui);
+                const m = M(sim, ui);
+                // E1: [틈새를 메우는 실] 상태의 적을 공격하면 에너지 20
+                if (m.seam && d.has('e1SeamHitEnergy')) sim.gainEnergy(ui, d.c('e1SeamHitEnergy', 20));
+                // E4: 아글라이아가 공격한 후에도 의상공 속도 스택
+                if (m.seam && d.has('e4AglaeaAttackGrantsStack') && sim.hasCountdown('servant')) { m.stacks = Math.min(servantMaxStacks(d), m.stacks + 1); updateServantSpeed(sim, ui); }
+                if (sim.hasCountdown('servant')) m.seam = true;
+            }
         },
         afterUlt(sim, ui) {
             const m = M(sim, ui);
@@ -1087,6 +1218,7 @@ export const MECHANICS = {
             if (id === 'servant') {
                 sim.log(`의상공: ${d.actionName('memoSkill')}`);
                 gainActionEnergy(sim, ui, 'memoSkill');
+                if (m.seam && d.has('e1SeamHitEnergy')) sim.gainEnergy(ui, d.c('e1SeamHitEnergy', 20));   // E1: 의상공이 [틈새] 대상 공격
                 if (m.seam) { m.stacks = Math.min(servantMaxStacks(d), m.stacks + 1); updateServantSpeed(sim, ui); }
                 sim.onAttack(ui);
                 sim.hookAll('onSummonAction', ui, id);
@@ -1414,6 +1546,8 @@ function addSyzygy(sim, ui, n) {
 function drawTiles(sim, ui, n) {
     const d = D(sim, ui);
     const m = M(sim, ui);
+    // E2: 패 뽑기를 발동할 때마다 에너지 1
+    if (n > 0 && d.has('e2DrawEnergy')) sim.gainEnergy(ui, d.c('e2DrawEnergy', 1));
     const max = d.c('tilesMax', 4);
     for (let k = 0; k < n; k++) {
         const suit = Math.floor(sim.rand() * 3);
@@ -1555,6 +1689,8 @@ function bisoFollowup(sim, ui, fromTalent) {
     if (d.has('e4FollowupSpeedPercent')) sim.setSpeedMod(ui, 'biso-e4', { pct: d.c('e4FollowupSpeedPercent', 8), turns: d.c('e4SpeedDuration', 2) });
 }
 
+// extras.js 에서 파이논 행적 [불씨] 획득에 사용
+export function phainonAddEmber(sim, ui, n) { addEmber(sim, ui, n); }
 function addEmber(sim, ui, n) {
     const d = D(sim, ui);
     const m = M(sim, ui);
@@ -1588,6 +1724,8 @@ function summonNetherwing(sim, ui) {
     const d = D(sim, ui);
     sim.addCountdown(ui, 'netherwing', '죽음의 용', d.c('netherwingBaseSpeed', 165), { turns: d.c('netherwingDuration', 3), av: 0 });
     sim.log('죽음의 용 소환');
+    // E2: 죽음의 용 소환 후 카스토리스 행동 게이지 100%
+    if (d.has('e2SummonSelfAdvance')) sim.advance(ui, d.c('e2SummonSelfAdvance', 100));
 }
 
 function addMemory(sim, ui, n) { const m = M(sim, ui); m.memory = Math.min(D(sim, ui).c('ultOverflowMax', 27), m.memory + (n || 0)); }
@@ -1623,7 +1761,27 @@ function applyCyreneHeir(sim, ui, j) {
 
 function addForce(sim, ui, n) { const m = M(sim, ui); m.force = Math.min(D(sim, ui).c('forceMax', 18), m.force + (n || 0)); }
 
-function addScore(sim, ui, n) { const m = M(sim, ui); m.score = Math.min(D(sim, ui).c('hiddenScoreMax', 300), m.score + (n || 0)); }
+// 히든 스코어 최대치: 기본 300, 환락만상 승격 중 360 (아하 E2 999)
+function addScore(sim, ui, n) {
+    const m = M(sim, ui);
+    const before = m.score;
+    m.score = Math.min(Math.max(D(sim, ui).c('hiddenScoreMax', 300), ascVal(sim, '은랑 LV.999', 'scoreMax')), m.score + (n || 0));
+    swE2(sim, ui, m.score - before);
+}
+// E2: 무적 플레이어 상태에서 히든 스코어가 120 늘 때마다 (진입 시 보유량 포함) 보너스 턴 1 + 강화 일반 공격 횟수 1
+function swE2(sim, ui, gained) {
+    const d = D(sim, ui);
+    const m = M(sim, ui);
+    if (!m.invincible || !d.has('e2StateThresholdBonusTurn') || gained <= 0) return;
+    const step = d.c('e2StateHiddenScoreThreshold', 120);
+    m.e2acc = (m.e2acc || 0) + gained;
+    while (m.e2acc >= step) {
+        m.e2acc -= step;
+        sim.addBonusTurn(ui, 'sw999-e2');
+        m.charges += d.c('e2StateThresholdRestoreBasicCharges', 1);
+        sim.log('은랑 LV.999 E2: 보너스 턴 · 강화 일반 공격 +1');
+    }
+}
 // 최상급 보급상자: 보상은 시드 고정 랜덤 (없음 / SP 2 / 웃음 포인트 3)
 function openChest(sim, ui, guaranteed) {
     const d = D(sim, ui);
@@ -1656,6 +1814,13 @@ function addMemCharge(sim, ui, n) {
     m.charge = Math.min(100, m.charge + (n || 0));
     // 충전 100%: 미미 즉시 행동 (다음 행동은 기억 정령 스킬 2)
     if (before < 100 && m.charge >= 100) sim.advanceEntity('mem', 100);
+}
+
+function tbmE4(sim, ui, who) {
+    const d = D(sim, ui);
+    const od = sim.defs[who];
+    if (!d.has('e4ZeroEnergyAllySkillMemCharge') || !(od.maxEnergy <= 0 || od.uniqueResource)) return;
+    addMemCharge(sim, ui, d.c('e4ZeroEnergyAllySkillMemCharge', 3));
 }
 
 function servantMaxStacks(d) { return d.c('memoTalentSpeedMaxStacks', 6) + d.c('e4SpeedMaxStacksBonus', 0); }
@@ -1715,6 +1880,10 @@ function ikaBonusTurn(sim, ui) {
 function addHeat(sim, ui, n) {
     const d = D(sim, ui);
     const m = M(sim, ui);
+    if (n > 0 && m.beat > 0 && d.has('passive2BeatEnergy')) {
+        const id = `${sim.state.current}:${sim.state.current !== null && sim.state.current >= 0 ? U(sim, sim.state.current).counts.turns : -1}:${sim.state.t.toFixed(3)}`;
+        if (m.beatTurn !== id) { m.beatTurn = id; m.beat--; sim.gainEnergy(ui, d.c('passive2BeatEnergy', 3), { fixed: true }); }
+    }
     m.heat = Math.min(d.c('stageHeatMax', 50) + d.c('e2StageHeatMaxBonus', 0), m.heat + (n || 0));
     checkSession(sim, ui);
 }

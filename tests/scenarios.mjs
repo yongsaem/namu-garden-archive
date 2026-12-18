@@ -139,6 +139,128 @@ check('키레네 첫 필살기: 고유 자원(파이논·아케론·카스토리
     return r.every(Boolean) || `파이논 ${r[0]} / 아케론 ${r[1]} / 카스토리스 ${r[2]}`;
 });
 
+check('에바네시아: 훌솜보 → 같은 양의 에너지 (회당 100 제한), 비술 20pt', () => {
+    const on = makeSim([['에바네시아', 130], ['링스', 120]]);
+    const off = makeSim([['에바네시아', 130, { tech: false }], ['링스', 120]]);
+    const techGain = on.state.units[0].energy - off.state.units[0].energy;
+    let e0 = on.state.units[0].energy; on.state.punchline = 150; on.runAhaInstant();
+    const aha = on.state.units[0].energy - e0;   // 환락 스킬 5 + 환락 스킬 훌솜보 5 + 아하 150 → 100 제한
+    return (techGain === 20 && aha === 110) || `비술 ${techGain} / 아하 150 → ${aha}`;
+});
+
+check('에바네시아 행적: 앞 순번 동료 획득 50%(E2 75%), 동료 종료 50%(E2 100%)', () => {
+    const r = ['E0', 'E2'].map(e => {
+        const t = makeSim([['에바네시아', 130, { e }], ['개척자·환락', 140], ['링스', 120]]);
+        let b = t.state.units[0].bangerPts; t.gainBanger(1, 20);
+        const p1 = t.state.units[0].bangerPts - b;
+        t.state.units[2].banger = 1; t.state.units[2].bangerPts = 40; b = t.state.units[0].bangerPts; t.endTurn(2);
+        return [p1, t.state.units[0].bangerPts - b];
+    });
+    return (r[0][0] === 10 && r[0][1] === 20 && r[1][0] === 15 && r[1][1] === 40) || JSON.stringify(r);
+});
+
+check('개척자·환락 필살기: 대상 훌솜보 10 + 환락 스킬 즉시 1회', () => {
+    const u = makeSim([['에바네시아', 130], ['개척자·환락', 140, { target: 0 }], ['링스', 120]]);
+    u.state.units[1].energy = u.defs[1].maxEnergy;
+    const e0 = u.state.units[0].energy, c0 = u.state.units[0].counts.elation;
+    u.ult(1);
+    return (u.state.units[0].energy - e0 === 20 && u.state.units[0].counts.elation - c0 === 1) || `에너지 ${u.state.units[0].energy - e0}, 환락 스킬 ${u.state.units[0].counts.elation - c0}`;
+});
+
+const ahaUlt = (s, a) => { s.state.units[a].m.force = 8; s.ult(a); while (s.state.ultMode) { const x = s.ultModeActions().filter(v => v.ok); if (!x.length) break; s.ultModeAct(x[0].kind); } };
+
+check('환락만상: 아하가 있고 환락만상 중에만 1레벨, 아하 E2면 2레벨 (에바네시아 초과 에너지 0/60/240)', () => {
+    const r = [null, 'E0', 'E2'].map(e => {
+        const s = makeSim(e ? [['에바네시아', 130], ['에이언즈★아하', 120, { e }], ['링스', 110]] : [['에바네시아', 130], ['링스', 120]]);
+        const pre = s.ascensionLevel();
+        if (e) ahaUlt(s, 1);
+        s.state.units[0].energy = 470; s.gainEnergy(0, 500, { fixed: true });
+        return [pre, s.ascensionLevel(), s.state.units[0].energy - s.defs[0].maxEnergy];
+    });
+    return JSON.stringify(r) === JSON.stringify([[0, 0, 0], [0, 1, 60], [0, 2, 240]]) || JSON.stringify(r);
+});
+
+check('환락만상: 아하 타임 종료 시 소모한 쾌감 포인트 10% 환급', () => {
+    const s = makeSim([['에바네시아', 130], ['에이언즈★아하', 120], ['링스', 110]]);
+    ahaUlt(s, 1);
+    s.state.punchline = 50; s.runAhaInstant();
+    return s.state.punchline === s.elationUnits().length + 5 || `남은 웃음 포인트 ${s.state.punchline}`;
+});
+
+check('환락만상: 어벤츄린·웨이브 + 아하뿐 → 아군 속도 15% (E2 25%), 펄 보너스 턴 자원 10% (E2 20%) 유지', () => {
+    const r = ['E0', 'E2'].map(e => {
+        const v = makeSim([['어벤츄린·웨이브', 130], ['에이언즈★아하', 120, { e }], ['링스', 110], ['나타샤', 100]]);
+        const base = v.state.units[2].spd; ahaUlt(v, 1); v.hookAll('onAllyTurnStart', 2);
+        const p = makeSim([['펄', 120, { target: 1 }], ['효광', 150], ['에이언즈★아하', 130, { e }], ['개척자·환락', 140]]);
+        ahaUlt(p, 2); p.state.punchline = 0; p.state.units[0].energy = p.defs[0].maxEnergy; p.ult(0); p.act(1, 'basic');
+        return [Math.round(v.state.units[2].spd - base), p.state.punchline];
+    });
+    return (r[0][0] === 15 && r[1][0] === 25 && r[0][1] === 9 && r[1][1] === 15) || JSON.stringify(r);
+});
+
+check('스파키: 라이브 방송은 턴 유지, 슈퍼 선물 웃음 2·SP 2 / 일반 선물 웃음 1, 정산 일반 공격으로 턴 종료', () => {
+    const s = makeSim([['스파키', 160], ['효광', 150], ['링스', 120], ['나타샤', 100]]);
+    while (s.state.current !== 0) { const c = s.state.current; s.act(c, s.canAct(c, 'skill') ? 'skill' : 'basic'); }
+    const sp0 = s.state.sp, p0 = s.state.punchline;
+    s.act(0, 'skill', 'skill');
+    const a = [s.state.sp - sp0, s.state.punchline - p0, s.state.current === 0];
+    const sp1 = s.state.sp, p1 = s.state.punchline;
+    s.act(0, 'skill', 'enhancedSkillNormal');
+    const b = [s.state.sp - sp1, s.state.punchline - p1];
+    s.act(0, 'basic');
+    const ok = JSON.stringify(a) === '[1,2,true]' && JSON.stringify(b) === '[-1,1]' && s.state.current !== 0;
+    return ok || JSON.stringify({ a, b, cur: s.state.current });
+});
+
+check('스파키 환락만상: 절묘한 솜씨 10pt당 슈퍼 선물 쾌감 +1 (최대 8, 아하 E2 12)', () => {
+    const r = [['E0', 35], ['E0', 200], ['E2', 200]].map(([e, pts]) => {
+        const a = makeSim([['스파키', 160], ['에이언즈★아하', 120, { e }], ['링스', 110]]); ahaUlt(a, 1);
+        while (a.state.current !== 0) { const c = a.state.current; a.act(c, 'basic'); }
+        a.state.units[0].bangerPts = pts; a.state.sp = 5; const pp = a.state.punchline; a.act(0, 'skill', 'skill');
+        return a.state.punchline - pp;
+    });
+    return JSON.stringify(r) === '[5,10,14]' || JSON.stringify(r);
+});
+
+check('SP 최대치: 아처+스파클 9, 스파키+눈부신 파키의 세상(환락 3명) 8, 운명의 길 다르면 광추 효과 없음', () => {
+    const lc = LCS.find(x => x.name === '눈부신 파키의 세상');
+    const gear = { lightCone: lc, superimpose: 1, relics: [] };
+    const a = makeSim([['아처', 120], ['스파클', 110], ['링스', 100]]).state.spMax;
+    const b = makeSim([['스파키', 120, { gear }], ['효광', 110], ['개척자·환락', 105], ['링스', 100]]).state.spMax;
+    const c = makeSim([['링스', 120, { gear }], ['스파키', 100]]).state.spMax;
+    return (a === 9 && b === 8 && c === 5) || JSON.stringify([a, b, c]);
+});
+
+check('적 행동 지연·감속: 삼포 비술 25% 지연, 레이시오 비술 감속 15% → 다음 적 턴이 늦어짐', () => {
+    const base = makeSim([['링스', 100], ['브로냐', 90]], { toughness: 1200 }).state.enemies[0].next;
+    const sampo = makeSim([['삼포', 100], ['링스', 90]], { toughness: 1200 }).state.enemies[0].next;
+    const ratio = makeSim([['Dr.레이시오', 100], ['링스', 90]], { toughness: 1200 }).state.enemies[0].next;
+    const ok = Math.abs(sampo - base * 1.25) < 1e-6 && Math.abs(ratio - base / 0.85) < 1e-6;
+    return ok || JSON.stringify({ base, sampo, ratio });
+});
+
+check('빠졌던 성혼·행적: 망귀인 E2 아군 행동 게이지 24%, 천야 충전 9 → 에너지 25, 연옥을 불사른 새로운 몸은 웨이브당 1회', () => {
+    const a = makeSim([['망귀인', 100, { e: 'E2' }], ['링스', 90]]);
+    const av0 = a.state.units[1].av; a.hook(0, 'afterUlt', 'ultimate');
+    const adv = Math.abs((av0 - a.state.units[1].av) - (10000 / a.state.units[1].spd) * 0.24) < 1e-6;
+    const b = makeSim([['천야·블레이드', 130], ['링스', 100]]);
+    b.state.units[0].m.fury = true; const e0 = b.state.units[0].energy;
+    for (let k = 0; k < 9; k++) b.onAttack(1, { key: 'basic' });
+    const charge = b.state.units[0].energy - e0 >= 25 - 1e-6;
+    const lc = LCS.find(x => x.name === '연옥을 불사른 새로운 몸');
+    const c = makeSim([['아케론', 120, { gear: { lightCone: lc, superimpose: 1, relics: [] } }], ['링스', 100]]);
+    let n = 0; const og = c.gainEnergy.bind(c); c.gainEnergy = (u, x, o) => { if (u === 0 && x === 20 && o && o.fixed) n++; return og(u, x, o); };
+    auto(c, 60);
+    return (adv && charge && n <= 1) || JSON.stringify({ adv, charge, purgatory: n });
+});
+
+check('개척자·환락은 자신에게 필살기 가능 (갤럭시 시티 웃음 포인트)', () => {
+    const lc = LCS.find(x => x.name === '갤럭시 시티에 오신 것을 환영합니다');
+    const s = makeSim([['개척자·환락', 120, { gear: { lightCone: lc, superimpose: 1, relics: [] }, target: 0 }], ['효광', 100]]);
+    const p0 = s.state.punchline; s.hook(0, 'afterUlt', 'ultimate');
+    return (s.allyTargetOf(0) === 0 && s.state.punchline - p0 >= 20) || `target ${s.allyTargetOf(0)} +${s.state.punchline - p0}`;
+});
+
 check('300 AV를 넘지 않음', () => {
     const sim = makeSim([['스파클', 160], ['제레', 150], ['브로냐', 145], ['링스', 140]]);
     auto(sim, 300);

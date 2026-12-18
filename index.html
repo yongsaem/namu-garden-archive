@@ -547,6 +547,159 @@
             color: #ffd700;
             background-color: rgba(255, 255, 255, 0.04);
         }
+
+        /* 유물 패널: 부위 탭(편집) / 한눈에 보기(카드) */
+        #relic-view-toggle {
+            font-size: 12px; padding: 5px 10px; margin-right: 6px;
+            background: #2d3748; color: #e2e8f0; border: 1px solid #4a5568; border-radius: 6px; cursor: pointer;
+        }
+        #relic-view-toggle:hover { background: #3a4558; }
+        #relic-grid-panel .panel-head .head-btns { display: flex; align-items: center; flex: none; }
+        #relic-tabs { display: flex; gap: 4px; margin: 4px 0 8px; }
+        #relic-tabs .relic-tab {
+            flex: 1; text-align: center; font-size: 13px; padding: 7px 0; border-radius: 6px; cursor: pointer;
+            background: #2d3748; color: #cbd5e0; border: 1px solid #4a5568; user-select: none;
+        }
+        #relic-tabs .relic-tab:hover { background: #3a4558; }
+        #relic-tabs .relic-tab.on { background: #3b3320; color: #ffd700; border-color: #b7950b; font-weight: bold; }
+        #relic-tabs .relic-tab.done::after { content: " ●"; font-size: 9px; color: #68d391; vertical-align: middle; }
+        #relic-edit-area .relic-box.is-hidden { display: none; }
+        #relic-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+        #relic-mini .rm {
+            font-size: 12px; color: #e2e8f0; background: rgba(255,255,255,0.04); border: 1px solid #3a4250;
+            border-radius: 6px; padding: 6px 8px; display: flex; justify-content: space-between; gap: 6px; cursor: pointer;
+        }
+        #relic-mini .rm span { color: #8a94a3; flex: none; }
+        #relic-mini .rm .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        #relic-mini .rm.on { border-color: #b7950b; }
+        #relic-overview { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+        #relic-overview .rc {
+            background: rgba(255,255,255,0.04); border: 1px solid #3a4250; border-radius: 8px; padding: 10px; cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        #relic-overview .rc:hover { border-color: #ffd700; }
+        #relic-overview .rc-head { color: #63b3ed; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between; }
+        #relic-overview .rc-head em { color: #8a94a3; font-style: normal; font-weight: normal; font-size: 12px; }
+        #relic-overview .rc-main { color: #fff; font-size: 13px; margin: 4px 0 6px; }
+        #relic-overview .rc-main.none, #relic-overview .rc-sub.none { color: #718096; }
+        #relic-overview .rc-sub { color: #cbd5e0; font-size: 12px; line-height: 1.6; display: flex; justify-content: space-between; }
+        #relic-overview .rc-sub b { color: #90cdf4; font-weight: normal; }
+        #relic-overview .rc-sub i { color: #ffd700; font-style: normal; margin-left: 3px; }
+
+        /* ==========================================
+           ★ 위쪽 선택 줄 (캐릭터 · 광추 · 터널 유물 · 차원 장신구)
+           ========================================== */
+        #dropdown-area { display: none !important; }
+        #breadcrumb-area.pick-bar {
+            display: grid; grid-template-columns: 1.2fr 1.6fr 1.45fr 1.1fr; gap: 12px; align-items: end;
+            padding: 12px 16px; min-height: 0;
+        }
+        #breadcrumb-area.pick-bar::before { content: none; }
+        .pk-f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .pk-lb { font-size: 11px; color: #8a94a3; letter-spacing: .5px; }
+        .pk-lb small { color: #718096; }
+        .pk-row { display: flex; gap: 6px; align-items: center; min-width: 0; }
+        .pk-in {
+            flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px;
+            background: #2d3748; border: 1px solid #4a5568; border-radius: 8px; color: #fff; font-size: 14px;
+            white-space: nowrap; overflow: hidden; cursor: pointer; font-family: inherit; text-align: left;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .pk-in:hover:not(:disabled) { border-color: #718096; }
+        .pk-in.open { border-color: #ffd700; box-shadow: 0 0 0 2px rgba(255,215,0,.18); }
+        .pk-in:disabled { opacity: .45; cursor: not-allowed; }
+        .pk-in .pk-t { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .pk-in small { color: #a0aec0; font-size: 12px; flex: none; }
+        .pk-in .pk-ph { color: #8a94a3; }
+        .pk-in .pk-ic { width: 26px; height: 26px; border-radius: 50%; background: #1a202c center 18%/180% no-repeat; flex: none; border: 1px solid #b7950b; }
+        .pk-in::after { content: "⌄"; margin-left: auto; padding-left: 6px; color: #8a94a3; flex: none; }
+        .pk-in.need { border-color: #b7950b; }
+        .pk-in.sig-on { border-color: #d4af37; box-shadow: 0 0 10px rgba(255,200,60,.35); }
+        #pick-si {
+            height: 38px; padding: 0 8px; flex: none; width: 64px; color: #ffd700 !important; font-weight: bold; cursor: pointer;
+        }
+        #pick-si:disabled { opacity: .45; cursor: not-allowed; }
+        .pk-empty-hint { margin-top: 18vh; color: #8a94a3; font-size: 15px; text-align: center; line-height: 1.8; }
+        .pk-empty-hint b { color: #ffd700; font-weight: normal; }
+        .pk-seg { display: flex; flex: none; border: 1px solid #4a5568; border-radius: 8px; overflow: hidden; height: 38px; }
+        .pk-seg button { padding: 0 10px; border: none; font-size: 12px; color: #a0aec0; background: #1f2630; cursor: pointer; font-family: inherit; }
+        .pk-seg button.on { background: #3b3320; color: #ffd700; }
+        .pk-seg button:disabled { cursor: not-allowed; opacity: .45; }
+
+        /* 선택창 (팝업) */
+        #pick-pop {
+            position: fixed; z-index: 2000; background: #1a202c; border: 1px solid #4a5568; border-radius: 10px;
+            box-shadow: 0 12px 34px rgba(0,0,0,.65); padding: 12px; color: #e2e8f0; font-size: 13px; display: none;
+            max-height: calc(100vh - 120px); box-sizing: border-box; flex-direction: column;
+        }
+        #pick-pop.show { display: flex; }
+        #pick-pop .pp-q {
+            width: 100%; box-sizing: border-box; padding: 8px 10px; margin-bottom: 10px; font-size: 14px;
+            background: #2d3748; color: #fff; border: 1px solid #4a5568; border-radius: 6px; font-family: inherit;
+        }
+        #pick-pop .pp-q:focus { outline: none; border-color: #b7950b; }
+        #pick-pop .pp-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+        #pick-pop .pp-row > span:first-child { width: 62px; color: #8a94a3; font-size: 12px; flex: none; }
+        #pick-pop .pp-chip {
+            padding: 4px 11px; border-radius: 999px; border: 1px solid #4a5568; background: #2d3748; color: #cbd5e0;
+            font-size: 12px; cursor: pointer; user-select: none;
+        }
+        #pick-pop .pp-chip:hover { border-color: #718096; }
+        #pick-pop .pp-chip.on { border-color: #b7950b; background: #3b3320; color: #ffd700; }
+        #pick-pop .pp-count { font-size: 12px; color: #8a94a3; margin: 4px 0 8px; display: flex; justify-content: space-between; }
+        #pick-pop .pp-body { overflow-y: auto; min-height: 0; flex: 1; border-top: 1px solid #2d3748; padding-top: 8px; }
+        #pick-pop .pp-grid { display: flex; flex-wrap: wrap; gap: 8px 2px; }
+        #pick-pop .pp-ch { width: 84px; text-align: center; cursor: pointer; }
+        #pick-pop .pp-ch .pf {
+            width: 70px; height: 70px; margin: 0 auto 4px; border-radius: 10px; border: 2px solid #5a4a8a;
+            background: #2d3748 center 18%/170% no-repeat; transition: transform .12s, border-color .12s;
+        }
+        #pick-pop .pp-ch.r5 .pf { border-color: #8a6d1f; }
+        #pick-pop .pp-ch:hover .pf { transform: translateY(-2px); border-color: #ffd700; }
+        #pick-pop .pp-ch.on .pf { border-color: #ffd700; box-shadow: 0 0 0 2px rgba(255,215,0,.25); }
+        #pick-pop .pp-ch .nm { font-size: 11px; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #pick-pop .pp-ch.on .nm { color: #ffd700; }
+        #pick-pop .pp-grp { font-size: 11px; margin: 8px 2px 4px; }
+        #pick-pop .pp-it {
+            position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px;
+            border: 1px solid transparent; cursor: pointer;
+        }
+        #pick-pop .pp-it:hover { background: #2d3748; }
+        #pick-pop .pp-it.on { border-color: #b7950b; background: #3b3320; }
+        #pick-pop .pp-it .bar { width: 4px; height: 26px; border-radius: 2px; flex: none; background: #4a5568; }
+        #pick-pop .pp-it .tx { min-width: 0; flex: 1; }
+        #pick-pop .pp-it .tx div:first-child { color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #pick-pop .pp-it.on .tx div:first-child { color: #ffd700; }
+        #pick-pop .pp-it .tx div + div { font-size: 11px; color: #8a94a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #pick-pop .pp-it .st { font-size: 11px; color: #a0aec0; flex: none; text-align: right; }
+        #pick-pop .pp-it.clear .tx div:first-child { color: #a0aec0; }
+        #pick-pop .pp-prev { border-top: 1px solid #2d3748; margin-top: 8px; padding-top: 8px; font-size: 12px; line-height: 1.55; color: #cbd5e0; max-height: 96px; overflow: auto; }
+        #pick-pop .pp-prev b { color: #ffd700; }
+        #pick-pop .pp-empty { color: #718096; padding: 20px; text-align: center; }
+
+        /* 전용 광추: 금빛 테두리 + 반짝이 */
+        #pick-pop .pp-it.sig {
+            border-color: #ffd700;
+            background: linear-gradient(90deg, rgba(255,215,0,.16), rgba(255,140,0,.06) 60%, rgba(255,215,0,.12));
+            box-shadow: 0 0 14px rgba(255,200,60,.35), inset 0 0 12px rgba(255,215,0,.12);
+        }
+        #pick-pop .pp-it.sig .tx div:first-child { color: #ffe680; }
+        .sig-pt {
+            position: absolute; pointer-events: none; border-radius: 50%;
+            width: var(--s); height: var(--s); background: #fff6c8; box-shadow: 0 0 6px 2px rgba(255,210,80,.9);
+            animation: sigTwinkle var(--d) ease-in-out var(--dl) infinite, sigFloat calc(var(--d) * 1.7) ease-in-out var(--dl) infinite;
+        }
+        .sig-pt.star {
+            width: auto; height: auto; background: none; box-shadow: none; border-radius: 0; color: #ffe680;
+            font-size: calc(var(--s) * 3); line-height: 1; text-shadow: 0 0 6px rgba(255,200,60,.9);
+        }
+        @keyframes sigTwinkle { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.1); } }
+        @keyframes sigFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+        @media (prefers-reduced-motion: reduce) { .sig-pt { animation: none; opacity: .8; } }
+
+        @media (max-width: 1100px) {
+            #breadcrumb-area.pick-bar { grid-template-columns: 1fr 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -588,10 +741,15 @@
         <div id="relic-grid-panel" style="display: none;">
             <div class="panel-head">
                 <h3 class="panel-title">🛡️ 유물 옵션 세팅</h3>
-                <button id="reset-all-btn">전체 초기화</button>
+                <div class="head-btns">
+                    <button id="relic-view-toggle" type="button">👁 한눈에 보기</button>
+                    <button id="reset-all-btn">전체 초기화</button>
+                </div>
             </div>
-            
-            <div style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
+
+            <div id="relic-tabs"></div>
+            <div id="relic-overview" style="display: none;"></div>
+            <div id="relic-edit-area" style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
                 <!-- 1. 머리 -->
                 <div class="relic-box" data-fixed-main="체력" style="background: rgba(255,255,255,0.05); padding: 4px; border-radius: 4px; border: 1px solid #444;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
@@ -700,6 +858,7 @@
                     <div class="substats-container" id="sub-rope" style="display: flex; flex-direction: column; gap: 1px;"></div>
                 </div>
             </div>
+            <div id="relic-mini"></div>
         </div>
     </div>
 
@@ -1089,7 +1248,93 @@
         // ==========================================
         let currentCalculatedStats = {}; // 현재 탭의 최종 계산 스탯 저장용
 
+
+        // ==========================================
+        // ★ 유물 패널: 부위 탭 편집 + 한눈에 보기(카드)
+        // ==========================================
+        const RELIC_VIEW_KEY = 'hsrRelicViewMode';
+        let relicView = 'edit';
+        try { if (localStorage.getItem(RELIC_VIEW_KEY) === 'overview') relicView = 'overview'; } catch (e) {}
+        let relicPiece = 0;
+        const relicBoxes = () => Array.from(document.querySelectorAll('#relic-edit-area > .relic-box'));
+        const isPctStat = k => k.includes("%") || k.includes("확률") || k.includes("피해") || k.includes("효율") || k.includes("명중") || k.includes("저항") || k.includes("보너스") || k.includes("특수효과");
+        const fmtStat = (k, v) => {
+            const n = Math.round(v * 10) / 10;
+            return isPctStat(k) ? `${n}%` : `${n}`;
+        };
+        function readRelicBox(box) {
+            const name = box.querySelector('h4').innerText.trim();
+            let main = null;
+            const fixed = box.dataset.fixedMain;
+            if (fixed) main = { type: fixed, value: fixed === '체력' ? 705 : 352 };
+            else {
+                const sel = box.querySelector('.main-stat-select');
+                const key = { 'grid-main-body': 'body', 'grid-main-feet': 'feet', 'grid-main-sphere': 'sphere', 'grid-main-rope': 'rope' }[sel && sel.id];
+                if (sel && sel.value !== '선택안함') main = { type: sel.value, value: (userMainOptions[key] || {})[sel.value] || 0 };
+            }
+            const subs = [];
+            let used = 0;
+            box.querySelectorAll('.substat-wrapper').forEach(w => {
+                const type = w.querySelector('.sub-type-select').value;
+                const up = parseInt(w.querySelector('.sub-up-select').value) || 0;
+                used += up;
+                if (type === '선택안함') return;
+                let total = parseFloat(w.querySelector('.sub-val-select').value) || 0;
+                w.querySelectorAll('.sub-upgrade-val').forEach(u => { total += parseFloat(u.value) || 0; });
+                subs.push({ type, value: total, up });
+            });
+            const chk = box.querySelector('.four-line-chk');
+            const max = chk && chk.checked ? 5 : 4;
+            return { name, main, subs, used, max };
+        }
+        function renderRelicPanel() {
+            const tabsEl = document.getElementById('relic-tabs');
+            const overview = document.getElementById('relic-overview');
+            const editArea = document.getElementById('relic-edit-area');
+            const mini = document.getElementById('relic-mini');
+            const toggle = document.getElementById('relic-view-toggle');
+            if (!tabsEl || !overview || !editArea || !mini) return;
+            const boxes = relicBoxes();
+            const data = boxes.map(readRelicBox);
+            const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const mainText = d => d.main ? `${esc(d.main.type)} ${fmtStat(d.main.type, d.main.value)}` : '주옵 미설정';
+
+            tabsEl.innerHTML = data.map((d, i) => `<div class="relic-tab${i === relicPiece ? ' on' : ''}${d.main && d.subs.length === 4 ? ' done' : ''}" data-piece="${i}">${esc(d.name)}</div>`).join('');
+            boxes.forEach((b, i) => b.classList.toggle('is-hidden', i !== relicPiece));
+            mini.innerHTML = data.map((d, i) => `<div class="rm${i === relicPiece ? ' on' : ''}" data-piece="${i}" title="${esc(d.name)} · ${mainText(d)}"><em class="t" style="font-style:normal">${esc(d.name)} · ${mainText(d)}</em><span>부옵 ${d.subs.length}/4</span></div>`).join('');
+            overview.innerHTML = data.map((d, i) => {
+                const subs = d.subs.length
+                    ? d.subs.map(x => `<div class="rc-sub"><span>${esc(x.type)}</span><span><b>${fmtStat(x.type, x.value)}</b>${x.up ? `<i>+${x.up}</i>` : ''}</span></div>`).join('')
+                    : '<div class="rc-sub none">부옵 미설정</div>';
+                return `<div class="rc" data-piece="${i}" title="눌러서 ${esc(d.name)} 편집">
+                    <div class="rc-head">${esc(d.name)}<em>강화 ${d.used}/${d.max} ✎</em></div>
+                    <div class="rc-main${d.main ? '' : ' none'}">${mainText(d)}</div>${subs}</div>`;
+            }).join('');
+
+            const ov = relicView === 'overview';
+            tabsEl.style.display = ov ? 'none' : 'flex';
+            editArea.style.display = ov ? 'none' : 'flex';
+            mini.style.display = ov ? 'none' : 'grid';
+            overview.style.display = ov ? 'grid' : 'none';
+            if (toggle) toggle.innerText = ov ? '✎ 부위별 편집' : '👁 한눈에 보기';
+        }
+        function setRelicView(v) {
+            relicView = v;
+            try { localStorage.setItem(RELIC_VIEW_KEY, v); } catch (e) {}
+            renderRelicPanel();
+        }
+        document.getElementById('relic-view-toggle').addEventListener('click', () => setRelicView(relicView === 'overview' ? 'edit' : 'overview'));
+        document.getElementById('relic-grid-panel').addEventListener('click', e => {
+            const t = e.target.closest('[data-piece]');
+            if (!t) return;
+            relicPiece = parseInt(t.dataset.piece) || 0;
+            if (t.classList.contains('rc')) setRelicView('edit'); else renderRelicPanel();
+        });
+        document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#relic-edit-area')) renderRelicPanel(); });
+        renderRelicPanel();
+
         function calculateAndShowStats() {
+            if (typeof renderRelicPanel === 'function') renderRelicPanel();
             if (!selectedOptions.character) return; 
 
             const findInDB = (db, targetName) => {
@@ -1457,66 +1702,313 @@
             });
         }
 
-        function renderUI() {
-            breadcrumbArea.innerHTML = ""; 
-            const steps = [
-                { key: 'rarity', stepIndex: 0 }, { key: 'path', stepIndex: 1 }, 
-                { key: 'element', stepIndex: 2 }, { key: 'character', stepIndex: 3 }, 
-                { key: 'lcRarity', stepIndex: 4 }, { key: 'lightCone', stepIndex: 5 },
-                { key: 'superimpose', stepIndex: 6 }, 
-                { key: 'relicSet1', stepIndex: 7 }, 
-                { key: 'relicSet2', stepIndex: 8 }, 
-                { key: 'planarOrnament', stepIndex: 9 } 
-            ];
 
-            steps.forEach(step => {
-                if (step.key === 'relicSet2' && selectedOptions.relicSet1 && !selectedOptions.relicSet1.includes("2세트")) return;
+        // ==========================================
+        // ★ 위쪽 선택 줄 + 선택창 (캐릭터 · 광추 · 터널 유물 · 차원 장신구)
+        //   - 칸을 아무 순서로나 바꿀 수 있다. 캐릭터가 있으면 currentStep = 10 으로 두고, 계산은 각 값이 있는지로 판단
+        //   - 운명의 길이 다른 캐릭터로 바꾸면 광추를 비운다 (유물·장신구는 유지)
+        // ==========================================
+        // 전용 광추: nanoka 공식 추천 광추 중 해당 캐릭터 일러가 그려진 5성 광추 + 개척 임무 완결 보상 4성 광추 (기억: 핑크빛 내일을 향해 / 환락: 4.7 개척 임무 보상 세상 끝에서 만나자!)
+        const SIGNATURE_LC = {
+ "개척자·기억": "핑크빛 내일을 향해",
+ "개척자·환락": "세상 끝에서 만나자!","에이언즈★아하": "「아하」가 처음 울리는 순간", "펄": "내일에 바치는 색채", "어벤츄린·웨이브": "파도에 내던진 한여름", "로빈·서머레토": "그대는 나아가 노래하리니", "토오사카 린": "고요히 빛나는 불티", "길가메시": "보이는 것이 곧 나", "히메코·노바": "별이 밤하늘을 밝힐 때", "천야·블레이드": "연옥을 불사른 새로운 몸", "에바네시아": "다음 꽃피는 계절의 만남", "은랑 LV.999": "갤럭시 시티에 오신 것을 환영합니다", "애쉬베일": "거짓말의 종막", "스파키": "눈부신 파키의 세상", "효광": "그녀가 보기로 결심했을 때", "달리아": "그녀의 불꽃을 잊지 말라", "키레네": "이 순간처럼 영원한 사랑", "단항·등황": "끝없는 산과 강을 거치더라도", "에버나이트": "긴 밤의 별빛에게", "케리드라": "황금 피가 새긴 시대", "히실렌스": "바다는 왜 노래하는가", "세이버": "보답 없는 왕관", "아처": "이상이 불타는 지옥", "파이논": "이와 같이 타오르는 여명", "사이퍼": "바람에 흩날리는 거짓말", "히아킨": "무지개가 영원히 하늘에 머물길", "아낙사": "생명은 불태워야 하는 것", "카스토리스": "이별이 더 아름답도록", "마이데이": "피의 불꽃이여, 앞길을 태워라", "트리비": "시간이 한 송이 꽃이라면", "아글라이아": "시간을 황금으로 엮어", "더 헤르타": "추궁할 수 없는 곳을 향해", "망귀인": "먼 길 끝의 귀로", "선데이": "대지로 돌아온 비행", "라파": "인법첩•요란 파마", "영사": "오직 향만이 변함없이", "비소": "정복하고 사냥하리", "초구": "그 무수한 봄날", "운리": "해 질 무렵 시작되는 춤", "제이드": "값을 매길 수 없는 건 희망뿐", "반디": "꿈은 어디로 돌아가야 하는가", "부트힐": "두 번째 생명을 향해", "로빈": "찬란하게 빛나는 밤", "어벤츄린": "언제나 불공평한 운명", "아케론": "흘러가는 강가를 따라", "스파클": "속세에서의 유희", "블랙 스완": "시간의 기억에 대한 재구성", "완·매": "거울 속 지난날의 나", "아젠티": "눈에 담긴 순간", "곽향": "섬뜩한 밤", "토파즈&복순이": "고민, 그리고 행복", "경류": "이 몸이 검이니", "부현": "그녀는 두 눈을 감았네", "단항·음월": "태양보다 밝게 빛나는 것", "카프카": "필요한 건 기다림뿐", "블레이드": "닿을 수 없는 저편", "나찰": "관의 울림", "은랑": "계속 내리는 비", "경원": "동트기 전", "히메코": "은하철도의 밤", "웰트": "세계의 이름으로", "브로냐": "아직 전투는 끝나지 않았다", "제레": "야경 속에서", "게파드": "승리의 순간", "클라라": "대체할 수 없는 것", "연경": "깊게 든 단잠", "백로": "세월은 흐를 뿐", "Dr.레이시오": "순수 사유의 세례"};
+        const PATH_ORDER = ['파멸', '수렵', '지식', '화합', '공허', '보존', '풍요', '기억', '환락'];
+        const ELEMENT_ORDER = ['물리', '화염', '얼음', '번개', '바람', '양자', '허수'];
+        const RARITY_COLOR = { '5성': '#d69e2e', '4성': '#9f7aea', '3성': '#4299e1' };
+        const pickState = { kind: null, anchor: null, charF: { rarity: '전체', path: '전체', element: '전체' }, lcF: { rarity: '전체' }, q: '' };
+        let relicModeUI = '4';
+        const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const normName = t => String(t || '').replace(/[\s·•・]/g, '').toLowerCase();
+        const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+        const choOf = t => Array.from(String(t || '')).map(ch => { const c = ch.charCodeAt(0) - 0xAC00; return (c >= 0 && c < 11172) ? CHO[Math.floor(c / 588)] : ch; }).join('');
+        function nameMatch(name, q) {
+            const nq = normName(q);
+            if (!nq) return true;
+            if (normName(name).includes(nq)) return true;
+            if (/^[ㄱ-ㅎ]+$/.test(nq)) return choOf(normName(name)).includes(nq);   // 초성 검색 (ㅂㄷ → 반디)
+            return false;
+        }
+        const findChar = n => characterDB.find(c => c.name === n) || null;
+        const findLC = n => n ? (lightConeDB.find(l => normName(l.name) === normName(n)) || null) : null;
+        const findRelic = n => n ? (relicDB.find(r => normName(r.name) === normName(n)) || null) : null;
+        const isSignature = (charName, lcName) => Boolean(charName && lcName && SIGNATURE_LC[charName] && normName(SIGNATURE_LC[charName]) === normName(lcName));
+        const relicMode = () => selectedOptions.relicSet1 ? (String(selectedOptions.relicSet1).includes('2세트') ? '22' : '4') : relicModeUI;
 
-                if (selectedOptions[step.key] !== null && currentStep > step.stepIndex) {
-                    const tag = document.createElement("div");
-                    tag.className = "breadcrumb-item";
-                    tag.innerText = selectedOptions[step.key];
-                    tag.onclick = () => goToStep(step.stepIndex);
-                    breadcrumbArea.appendChild(tag);
-                }
-            });
+        function renderPickBar() {
+            const o = selectedOptions;
+            const ch = findChar(o.character);
+            const lc = findLC(o.lightCone);
+            const mode = relicMode();
+            const dis = ch ? '' : ' disabled';
+            const field = (kind, inner, extra = '') => `<button type="button" class="pk-in${pickState.kind === kind ? ' open' : ''}${extra}" data-pick="${kind}"${kind === 'char' ? '' : dis}>${inner}</button>`;
+            const charInner = ch
+                ? `<span class="pk-ic" style="background-image:url('${escH(ch.image)}')"></span><span class="pk-t">${escH(ch.name)}</span><small>${escH(ch.rarity)} · ${escH(ch.path)} · ${escH(ch.element)}</small>`
+                : `<span class="pk-ph">캐릭터를 선택하세요</span>`;
+            const lcInner = lc ? `<span class="pk-t">${escH(lc.name)}</span><small>${escH(lc.rarity)}</small>` : `<span class="pk-ph">${ch ? '광추 선택' : '캐릭터를 먼저 선택'}</span>`;
+            const siNum = parseInt(String(o.superimpose || '1').replace(/[^0-9]/g, ''), 10) || 1;
+            const siSel = `<select id="pick-si"${lc ? '' : ' disabled'}>${[1, 2, 3, 4, 5].map(n => `<option value="${n}중첩"${n === siNum ? ' selected' : ''}>S${n}</option>`).join('')}</select>`;
+            const relicField = slot => {
+                const v = slot === 1 ? o.relicSet1 : o.relicSet2;
+                return field('relic' + slot, v ? `<span class="pk-t">${escH(v)}</span>` : `<span class="pk-ph">${mode === '22' ? (slot === 1 ? '첫 번째 2세트' : '두 번째 2세트') : '4세트 선택'}</span>`);
+            };
+            breadcrumbArea.className = 'pick-bar';
+            breadcrumbArea.innerHTML = `
+                <div class="pk-f"><span class="pk-lb">캐릭터</span><div class="pk-row">${field('char', charInner, ch ? '' : ' need')}</div></div>
+                <div class="pk-f"><span class="pk-lb">광추 ${ch ? `<small>(${escH(ch.path)}만 표시)</small>` : ''}</span><div class="pk-row">${field('lc', lcInner, isSignature(o.character, o.lightCone) ? ' sig-on' : '')}${siSel}</div></div>
+                <div class="pk-f"><span class="pk-lb">터널 유물</span><div class="pk-row"><div class="pk-seg"><button type="button" data-relic-mode="4" class="${mode === '4' ? 'on' : ''}"${dis}>4세트</button><button type="button" data-relic-mode="22" class="${mode === '22' ? 'on' : ''}"${dis}>2+2</button></div>${relicField(1)}${mode === '22' ? relicField(2) : ''}</div></div>
+                <div class="pk-f"><span class="pk-lb">차원 장신구</span><div class="pk-row">${field('planar', o.planarOrnament ? `<span class="pk-t">${escH(o.planarOrnament)}</span>` : `<span class="pk-ph">장신구 선택</span>`)}</div></div>`;
+        }
 
-            if (currentStep <= 6) {
-                document.getElementById("dropdown-area").style.display = "inline-block";
-                currentSelect.style.display = "inline-block";
-                relicInput.style.display = "none";
-                currentSelect.innerHTML = "<option value=''>-- 선택하세요 --</option>";
-                
-                if (currentStep === 0) { stepTitle.innerText = "성급 선택"; addOptions(getAvailable(characterDB, () => true, 'rarity')); }
-                else if (currentStep === 1) { stepTitle.innerText = "운명의 길 선택"; addOptions(getAvailable(characterDB, c => c.rarity === selectedOptions.rarity, 'path')); }
-                else if (currentStep === 2) { stepTitle.innerText = "속성 선택"; addOptions(getAvailable(characterDB, c => c.rarity === selectedOptions.rarity && c.path === selectedOptions.path, 'element')); }
-                else if (currentStep === 3) { stepTitle.innerText = "캐릭터 선택"; addOptions(getAvailable(characterDB, c => c.rarity === selectedOptions.rarity && c.path === selectedOptions.path && c.element === selectedOptions.element, 'name')); }
-                else if (currentStep === 4) { stepTitle.innerText = "광추 성급 선택"; addOptions(getAvailable(lightConeDB, lc => lc.path === selectedOptions.path, 'rarity')); }
-                else if (currentStep === 5) { stepTitle.innerText = "광추 선택"; addOptions(getAvailable(lightConeDB, lc => lc.path === selectedOptions.path && lc.rarity === selectedOptions.lcRarity, 'name')); }
-                else if (currentStep === 6) { stepTitle.innerText = "광추 중첩 선택"; addOptions(["1중첩", "2중첩", "3중첩", "4중첩", "5중첩"]); }
-            
-            } else if (currentStep <= 9) {
-                document.getElementById("dropdown-area").style.display = "inline-block";
-                currentSelect.style.display = "none";
-                relicInput.style.display = "inline-block";
-                relicInput.value = ""; 
-                relicDatalist.innerHTML = ""; 
-
-                if (currentStep === 7) {
-                    stepTitle.innerText = "터널 유물 첫 번째 세트 선택";
-                    const tunnel4Sets = getAvailable(relicDB, r => r.type === 'tunnel', 'name');
-                    addDatalistOptions([...tunnel4Sets, ...twoSetList]);
-                } else if (currentStep === 8) {
-                    stepTitle.innerText = "터널 유물 두 번째 2세트 선택";
-                    addDatalistOptions(twoSetList);
-                } else if (currentStep === 9) {
-                    stepTitle.innerText = "차원 장신구(2세트) 선택";
-                    addDatalistOptions(getAvailable(relicDB, r => r.type === 'accessory', 'name'));
-                }
+        function syncCharPanels() {
+            const ch = findChar(selectedOptions.character);
+            const bg = document.getElementById("bg-layer");
+            const info = document.getElementById("character-info-area");
+            if (ch) {
+                bg.style.backgroundImage = `url('${ch.image}')`;
+                info.innerHTML = `<h1 class="char-name-title">${escH(ch.name)}</h1>`;
+                document.getElementById("stat-panel").style.display = "block";
+                document.getElementById("relic-grid-panel").style.display = "block";
             } else {
-                document.getElementById("dropdown-area").style.display = "none";
+                bg.style.backgroundImage = "none";
+                info.innerHTML = `<div class="pk-empty-hint">위쪽 <b>캐릭터</b> 칸을 눌러 시작하세요<br>이름이 기억 안 나면 운명의 길·속성으로 좁혀서 찾을 수 있어요</div>`;
+                document.getElementById("stat-panel").style.display = "none";
+                document.getElementById("relic-grid-panel").style.display = "none";
+                document.getElementById("stat-list").innerHTML = "";
             }
+        }
 
+        function commitPick() {
+            currentStep = selectedOptions.character ? 10 : 0;
+            syncCharPanels();
+            if (selectedOptions.character) calculateAndShowStats();
+            saveToLocalStorage();
+            renderUI();
+            if (typeof layoutCharPanels === 'function') layoutCharPanels();
+        }
+        function pickCharacter(name) {
+            const ch = findChar(name);
+            if (!ch) return;
+            const first = !selectedOptions.character;
+            const prevPath = selectedOptions.path;
+            selectedOptions.character = ch.name;
+            selectedOptions.rarity = ch.rarity;
+            selectedOptions.path = ch.path;
+            selectedOptions.element = ch.element;
+            if (prevPath && prevPath !== ch.path) {       // 운명의 길이 바뀌면 광추를 비운다
+                selectedOptions.lightCone = null; selectedOptions.lcRarity = null; selectedOptions.superimpose = null;
+            }
+            if (first) document.querySelectorAll('.relic-box').forEach(box => refreshSelectStates(box));
+            commitPick();
+        }
+        function pickLightCone(name) {
+            const lc = findLC(name);
+            selectedOptions.lightCone = lc ? lc.name : null;
+            selectedOptions.lcRarity = lc ? lc.rarity : null;
+            selectedOptions.superimpose = lc ? (selectedOptions.superimpose || '1중첩') : null;
+            commitPick();
+        }
+        function pickRelic(slot, name) {
+            if (slot === 'planar') selectedOptions.planarOrnament = name || null;
+            else if (slot === 1) { selectedOptions.relicSet1 = name || null; if (relicMode() !== '22') selectedOptions.relicSet2 = null; }
+            else selectedOptions.relicSet2 = name || null;
+            commitPick();
+        }
+        function setRelicMode(m) {
+            if (m === relicMode()) return;
+            relicModeUI = m;
+            selectedOptions.relicSet1 = null;
+            selectedOptions.relicSet2 = null;
+            commitPick();
+        }
+
+        // ----- 선택창 -----
+        const pickPop = document.createElement('div');
+        pickPop.id = 'pick-pop';
+        document.body.appendChild(pickPop);
+
+        function closePick() {
+            pickState.kind = null; pickState.anchor = null;
+            pickPop.classList.remove('show');
+            pickPop.innerHTML = '';
+            document.querySelectorAll('#breadcrumb-area .pk-in.open').forEach(b => b.classList.remove('open'));
+        }
+        function placePick() {
+            const a = document.querySelector(`#breadcrumb-area [data-pick="${pickState.kind}"]`);
+            if (!a) return closePick();
+            const r = a.getBoundingClientRect();
+            const w = { char: 640, lc: 600 }[pickState.kind] || 460;
+            const width = Math.min(w, window.innerWidth - 20);
+            pickPop.style.width = width + 'px';
+            pickPop.style.left = Math.max(10, Math.min(r.left, window.innerWidth - width - 10)) + 'px';
+            pickPop.style.top = (r.bottom + 4) + 'px';
+            pickPop.style.maxHeight = Math.max(260, window.innerHeight - r.bottom - 54) + 'px';   // 하단 탭바 위까지
+        }
+        function openPick(kind) {
+            if (pickState.kind === kind) return closePick();
+            pickState.kind = kind;
+            pickState.q = '';
+            pickState.charF = { rarity: '전체', path: '전체', element: '전체' };   // 열 때마다 필터 초기화
+            pickState.lcF = { rarity: '전체' };
+            renderUI();
+            pickPop.innerHTML = renderPickShell(kind);
+            pickPop.classList.add('show');
+            placePick();
+            renderPickBody();
+            const q = pickPop.querySelector('.pp-q');
+            if (q) q.focus();
+        }
+        function chips(group, values, cur) {
+            return ['전체', ...values].map(v => `<span class="pp-chip${v === cur ? ' on' : ''}" data-f="${group}" data-v="${escH(v)}">${escH(v)}</span>`).join('');
+        }
+        function renderPickShell(kind) {
+            if (kind === 'char') {
+                const f = pickState.charF;
+                const rar = [...new Set(characterDB.map(c => c.rarity))].sort().reverse();
+                const paths = PATH_ORDER.filter(p => characterDB.some(c => c.path === p)).concat([...new Set(characterDB.map(c => c.path))].filter(p => !PATH_ORDER.includes(p)));
+                const els = ELEMENT_ORDER.filter(e => characterDB.some(c => c.element === e)).concat([...new Set(characterDB.map(c => c.element))].filter(e => !ELEMENT_ORDER.includes(e)));
+                return `<input class="pp-q" type="text" placeholder="🔍 이름으로 검색 (초성도 돼요 · 기억 안 나면 아래에서 좁혀 보세요)">
+                    <div class="pp-row"><span>성급</span>${chips('rarity', rar, f.rarity)}</div>
+                    <div class="pp-row"><span>운명의 길</span>${chips('path', paths, f.path)}</div>
+                    <div class="pp-row"><span>속성</span>${chips('element', els, f.element)}</div>
+                    <div class="pp-count"></div><div class="pp-body"></div>`;
+            }
+            if (kind === 'lc') {
+                const rar = [...new Set(lightConeDB.filter(l => l.path === selectedOptions.path).map(l => l.rarity))].sort().reverse();
+                return `<input class="pp-q" type="text" placeholder="🔍 광추 이름 검색">
+                    <div class="pp-row"><span>성급</span>${chips('lcRarity', rar, pickState.lcF.rarity)}</div>
+                    <div class="pp-count"></div><div class="pp-body"></div><div class="pp-prev"></div>`;
+            }
+            const ph = kind === 'planar' ? '차원 장신구 검색' : (relicMode() === '22' ? '2세트 효과 검색' : '터널 유물 검색');
+            return `<input class="pp-q" type="text" placeholder="🔍 ${ph}"><div class="pp-count"></div><div class="pp-body"></div><div class="pp-prev"></div>`;
+        }
+        function sigParticles() {
+            const pts = [[2, 8, 4], [9, 82, 3], [20, 30, 2], [33, 92, 3], [46, 12, 4], [58, 72, 3], [69, 24, 2], [78, 88, 3], [88, 40, 4], [96, 70, 3], [14, -8, 3], [52, -10, 2], [84, -6, 3], [40, 104, 3]];
+            return pts.map(([x, y, sz], i) => {
+                const star = i % 4 === 2;
+                const d = (2.2 + (i * 37 % 17) / 10).toFixed(2), dl = (-(i * 53 % 29) / 10).toFixed(2);
+                return `<span class="sig-pt${star ? ' star' : ''}" style="left:${x}%;top:${y}%;--s:${sz}px;--d:${d}s;--dl:${dl}s">${star ? '✦' : ''}</span>`;
+            }).join('');
+        }
+        function lcPreview(lc) {
+            if (!lc) return '';
+            const sk = lc.skill || {};
+            return `<b>${escH(lc.name)}</b>${sk.name ? ` · ${escH(sk.name)}` : ''}<br>${escH(sk.desc || '효과 정보 없음')}`;
+        }
+        function relicPreview(name) {
+            const r = findRelic(name);
+            if (!r) return '';
+            return `<b>${escH(r.name)}</b><br>2세트: ${escH(r.effect2pc || '-')}${r.effect4pc ? `<br>4세트: ${escH(r.effect4pc)}` : ''}`;
+        }
+        function renderPickBody() {
+            const kind = pickState.kind;
+            const body = pickPop.querySelector('.pp-body');
+            const count = pickPop.querySelector('.pp-count');
+            const prev = pickPop.querySelector('.pp-prev');
+            if (!body) return;
+            const q = pickState.q;
+            if (kind === 'char') {
+                const f = pickState.charF;
+                const list = characterDB.filter(c => (f.rarity === '전체' || c.rarity === f.rarity) && (f.path === '전체' || c.path === f.path) && (f.element === '전체' || c.element === f.element) && nameMatch(c.name, q))
+                    .sort((a, b) => (b.rarity > a.rarity) - (b.rarity < a.rarity) || PATH_ORDER.indexOf(a.path) - PATH_ORDER.indexOf(b.path));
+                const desc = [f.rarity, f.path, f.element].filter(v => v !== '전체').join(' · ') || '전체';
+                count.innerHTML = `<span>${escH(desc)}${q ? ` · "${escH(q)}"` : ''}</span><span>${list.length}명</span>`;
+                body.innerHTML = list.length ? `<div class="pp-grid">${list.map(c => `<div class="pp-ch${c.rarity === '5성' ? ' r5' : ''}${c.name === selectedOptions.character ? ' on' : ''}" data-pick-char="${escH(c.name)}" title="${escH(`${c.name} · ${c.rarity} · ${c.path} · ${c.element}`)}"><div class="pf" style="background-image:url('${escH(c.image)}')"></div><div class="nm">${escH(c.name)}</div></div>`).join('')}</div>` : '<div class="pp-empty">조건에 맞는 캐릭터가 없어요</div>';
+                return;
+            }
+            if (kind === 'lc') {
+                const order = { '5성': 0, '4성': 1, '3성': 2 };
+                const list = lightConeDB.filter(l => l.path === selectedOptions.path && (pickState.lcF.rarity === '전체' || l.rarity === pickState.lcF.rarity) && nameMatch(l.name, q))
+                    .sort((a, b) => (order[a.rarity] ?? 9) - (order[b.rarity] ?? 9));   // 전용 광추도 따로 빼지 않고 원래 순서 그대로 (반짝이만)
+                count.innerHTML = `<span>${escH(selectedOptions.path)} 광추${q ? ` · "${escH(q)}"` : ''}</span><span>${list.length}개</span>`;
+                let cur = '';
+                const rows = list.map(l => {
+                    const sig = isSignature(selectedOptions.character, l.name);
+                    let head = '';
+                    if (l.rarity !== cur) { cur = l.rarity; head = `<div class="pp-grp" style="color:${RARITY_COLOR[l.rarity] || '#a0aec0'}">${escH(l.rarity)}</div>`; }
+                    const b = l.baseStats || {};
+                    return head + `<div class="pp-it${sig ? ' sig' : ''}${normName(l.name) === normName(selectedOptions.lightCone) ? ' on' : ''}" data-pick-lc="${escH(l.name)}">
+                        <span class="bar" style="background:${RARITY_COLOR[l.rarity] || '#4a5568'}"></span>
+                        <div class="tx"><div>${escH(l.name)}</div><div>${escH((l.skill && l.skill.name) || '')}</div></div>
+                        <div class="st">HP ${b.hp ?? '-'} · 공 ${b.atk ?? '-'} · 방 ${b.def ?? '-'}</div>${sig ? sigParticles() : ''}</div>`;
+                }).join('');
+                const clear = selectedOptions.lightCone ? `<div class="pp-it clear" data-pick-lc=""><span class="bar"></span><div class="tx"><div>광추 빼기</div></div></div>` : '';
+                body.innerHTML = clear + (rows || '<div class="pp-empty">조건에 맞는 광추가 없어요</div>');
+                const shown = findLC(selectedOptions.lightCone) || list[0];
+                prev.innerHTML = lcPreview(shown);
+                return;
+            }
+            // 유물 · 장신구
+            const slot = kind === 'planar' ? 'planar' : (kind === 'relic2' ? 2 : 1);
+            const curVal = slot === 'planar' ? selectedOptions.planarOrnament : (slot === 1 ? selectedOptions.relicSet1 : selectedOptions.relicSet2);
+            const names = slot === 'planar'
+                ? relicDB.filter(r => r.type === 'accessory').map(r => r.name)
+                : (relicMode() === '22' ? twoSetList.slice() : relicDB.filter(r => r.type === 'tunnel').map(r => r.name));
+            const list = names.filter(n => nameMatch(n, q));
+            count.innerHTML = `<span>${slot === 'planar' ? '차원 장신구' : (relicMode() === '22' ? '2세트 효과' : '터널 유물 4세트')}</span><span>${list.length}개</span>`;
+            const clear = curVal ? `<div class="pp-it clear" data-pick-relic=""><span class="bar"></span><div class="tx"><div>선택 해제</div></div></div>` : '';
+            body.innerHTML = clear + (list.map(n => {
+                const r = findRelic(n);
+                return `<div class="pp-it${normName(n) === normName(curVal) ? ' on' : ''}" data-pick-relic="${escH(n)}"><span class="bar" style="background:${slot === 'planar' ? '#4299e1' : '#d69e2e'}"></span><div class="tx"><div>${escH(n)}</div>${r && r.effect2pc ? `<div>${escH(r.effect2pc)}</div>` : ''}</div></div>`;
+            }).join('') || '<div class="pp-empty">조건에 맞는 항목이 없어요</div>');
+            if (prev) prev.innerHTML = relicPreview(curVal) || (list[0] ? relicPreview(list[0]) : '');
+        }
+
+        breadcrumbArea.addEventListener('click', e => {
+            const f = e.target.closest('[data-pick]');
+            if (f && !f.disabled) { openPick(f.dataset.pick); return; }
+            const m = e.target.closest('[data-relic-mode]');
+            if (m && !m.disabled) { closePick(); setRelicMode(m.dataset.relicMode); }
+        });
+        breadcrumbArea.addEventListener('change', e => {
+            if (e.target.id === 'pick-si') { selectedOptions.superimpose = e.target.value; commitPick(); }
+        });
+        pickPop.addEventListener('input', e => {
+            if (e.target.classList.contains('pp-q')) { pickState.q = e.target.value; renderPickBody(); }
+        });
+        pickPop.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && e.target.classList.contains('pp-q')) {
+                const first = pickPop.querySelector('[data-pick-char], .pp-it:not(.clear)');
+                if (first) first.click();
+            }
+        });
+        pickPop.addEventListener('click', e => {
+            const chip = e.target.closest('.pp-chip');
+            if (chip) {
+                const g = chip.dataset.f, v = chip.dataset.v;
+                if (g === 'lcRarity') pickState.lcF.rarity = v; else pickState.charF[g] = v;
+                chip.parentElement.querySelectorAll('.pp-chip').forEach(c => c.classList.toggle('on', c === chip));
+                renderPickBody();
+                return;
+            }
+            const c = e.target.closest('[data-pick-char]');
+            if (c) { const n = c.dataset.pickChar; closePick(); pickCharacter(n); return; }
+            const l = e.target.closest('[data-pick-lc]');
+            if (l) { const n = l.dataset.pickLc; closePick(); pickLightCone(n || null); return; }
+            const r = e.target.closest('[data-pick-relic]');
+            if (r) {
+                const kind = pickState.kind, n = r.dataset.pickRelic;
+                closePick();
+                pickRelic(kind === 'planar' ? 'planar' : (kind === 'relic2' ? 2 : 1), n || null);
+            }
+        });
+        pickPop.addEventListener('mouseover', e => {
+            const prev = pickPop.querySelector('.pp-prev');
+            if (!prev) return;
+            const l = e.target.closest('[data-pick-lc]');
+            if (l && l.dataset.pickLc) { prev.innerHTML = lcPreview(findLC(l.dataset.pickLc)); return; }
+            const r = e.target.closest('[data-pick-relic]');
+            if (r && r.dataset.pickRelic) prev.innerHTML = relicPreview(r.dataset.pickRelic) || `<b>${escH(r.dataset.pickRelic)}</b>`;
+        });
+        document.addEventListener('mousedown', e => {
+            if (!pickState.kind) return;
+            if (pickPop.contains(e.target) || e.target.closest('#breadcrumb-area [data-pick]')) return;
+            closePick();
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && pickState.kind) closePick(); });
+        window.addEventListener('resize', () => { if (pickState.kind) placePick(); });
+
+        function renderUI() {
+            renderPickBar();
             updateTabBarUI();
         }
 
@@ -1849,7 +2341,7 @@
                 const targetHtml = ((d.mech && d.mech.needsTarget) || d.singleAllySkill) ? `
                     <label style="font-size: 12px; display: flex; align-items: center; gap: 6px;">대상 아군:
                         <select class="sim-target-select" data-slot="${idx}" style="flex: 1; padding: 2px 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
-                            ${sim.defs.map((o, j) => j === ui ? '' : `<option value="${o.slot}" ${(d.target === o.slot || (d.target === null && j === sim.defs.findIndex((_, k) => k !== ui))) ? 'selected' : ''}>[${o.slot + 1}번] ${o.name}</option>`).join('')}
+                            ${sim.defs.map((o, j) => (j === ui && !sim.canTargetSelf(ui)) ? '' : `<option value="${o.slot}" ${(d.target === o.slot || (d.target === null && j === sim.defs.findIndex((_, k) => k !== ui))) ? 'selected' : ''}>[${o.slot + 1}번] ${o.name}${j === ui ? ' (자신)' : ''}</option>`).join('')}
                         </select>
                     </label>` : '';
 
@@ -2053,8 +2545,18 @@
             simView.style.display = "none";
 
             const tabState = tabsData[tabIdx] || createEmptyTabState();
-            currentStep = tabState.step || 0;
             selectedOptions = { ...createEmptyOptions(), ...(tabState.options || {}) };
+            // 예전 단계식 저장도 그대로 읽는다: 캐릭터가 있으면 성급·운명의 길·속성을 DB에서 채우고 단계는 끝(10)으로
+            {
+                const ch = characterDB.find(c => c.name === selectedOptions.character);
+                if (ch) Object.assign(selectedOptions, { rarity: ch.rarity, path: ch.path, element: ch.element });
+                else selectedOptions.character = null;
+                if (selectedOptions.lightCone && !selectedOptions.superimpose) selectedOptions.superimpose = '1중첩';
+                if (selectedOptions.lightCone) { const lc = lightConeDB.find(l => l.name === selectedOptions.lightCone); if (lc) selectedOptions.lcRarity = lc.rarity; }
+                currentStep = selectedOptions.character ? 10 : 0;
+                relicModeUI = selectedOptions.relicSet1 && String(selectedOptions.relicSet1).includes('2세트') ? '22' : '4';
+            }
+            if (typeof closePick === 'function') closePick();
 
             resetAllRelicUI();
 
@@ -2119,27 +2621,7 @@
                 });
             }
 
-            if (selectedOptions.character && currentStep >= 4) {
-                const charData = characterDB.find(c => c.name === selectedOptions.character);
-                if (charData) {
-                    document.getElementById("bg-layer").style.backgroundImage = `url('${charData.image}')`;
-                    document.getElementById("character-info-area").innerHTML = `<h1 class="char-name-title">${charData.name}</h1>`;
-                    document.getElementById("stat-panel").style.display = "block";
-                }
-            } else {
-                document.getElementById("bg-layer").style.backgroundImage = "none";
-                document.getElementById("character-info-area").innerHTML = "";
-                document.getElementById("stat-panel").style.display = "none";
-                document.getElementById("stat-list").innerHTML = "";
-            }
-
-            if (currentStep >= 10) {
-                document.getElementById("dropdown-area").style.display = "none";
-                document.getElementById("relic-grid-panel").style.display = "block";
-            } else {
-                document.getElementById("dropdown-area").style.display = "inline-block";
-                document.getElementById("relic-grid-panel").style.display = "none";
-            }
+            syncCharPanels();
 
             renderUI();
             if (selectedOptions.character && currentStep >= 4) {

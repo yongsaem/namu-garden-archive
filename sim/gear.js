@@ -41,12 +41,18 @@ const turnId = (sim, ui) => U(sim, ui).counts.turns;
 // 한 턴에 1회 (아무 아군 턴 기준: 행동 중인 아군과 그 턴 번호)
 const anyTurnId = sim => `${sim.state.current}:${sim.state.current !== null ? sim.state.units[sim.state.current].counts.turns : -1}:${sim.state.t.toFixed(3)}`;
 
+// 전투 스킬이 지정된 단일 아군 대상인지 (DB 키 또는 스킬 설명)
+const singleAllySkillOf = d => /singleAlly/.test(String(d.raw('skillTarget') || '')) || /지정된 단일 아군|단일 아군 캐릭터/.test(d.descOf('skill'));
+
 // ---------- 광추 ----------
 function lightConeHandlers(lc, idx) {
     const v = readCombat(lc.combat, idx);
     const has = k => k in v;
     const id = `lc:${lc.name}`;
     const h = { label: lc.name };
+
+    // 전투 스킬 포인트 최대치 (눈부신 파키의 세상: 파티 환락 캐릭터 1명당 1, 최대 3) — 전투 시작 전 상태 만들 때 읽음
+    if (has('maxSpPerElationAlly')) h.spMaxBonus = (sim) => Math.min(v.maxSpBonusCap || 3, sim.defs.filter(x => x.isElation).length * v.maxSpPerElationAlly);
 
     // 전투 시작
     h.battleStart = (sim, ui) => {
@@ -67,7 +73,14 @@ function lightConeHandlers(lc, idx) {
     };
 
     h.onTurnStart = (sim, ui) => {
-        if (has('turnStartEnergy')) sim.gainEnergy(ui, v.turnStartEnergy, { fixed: !!v.turnStartEnergyFixed });
+        if (has('turnStartEnergy')) {
+            const s = st(sim, ui, id);
+            // turnStartEnergyPerWave: 웨이브마다 N회만 (시뮬은 1웨이브)
+            if (!has('turnStartEnergyPerWave') || (s.waveTurnEnergy || 0) < v.turnStartEnergyPerWave) {
+                s.waveTurnEnergy = (s.waveTurnEnergy || 0) + 1;
+                sim.gainEnergy(ui, v.turnStartEnergy, { fixed: !!v.turnStartEnergyFixed });
+            }
+        }
         // 등가교환: 에너지 50% 미만인 다른 아군 1명 (가장 낮은 아군으로 계산)
         if (has('turnStartAllyEnergy')) {
             const cand = others(sim, ui).filter(j => sim.defs[j].maxEnergy > 0 && !sim.defs[j].uniqueResource && U(sim, j).energy < sim.defs[j].maxEnergy * 0.5);
@@ -95,6 +108,13 @@ function lightConeHandlers(lc, idx) {
         }
         // 그녀의 불꽃을 잊지 말라: 약점 부여 시 SP 1 (필살기마다 1회)
         if (has('implantWeaknessSP') && /약점을 (부여|추가)|약점이 추가/.test(d.descOf(key)) && !s.implantUsed) { s.implantUsed = true; sim.changeSP(ui, v.implantWeaknessSP); }
+        // 갤럭시 시티: 일반 공격 3회마다 [자신에게 단일 필살기 웃음 포인트] 횟수 초기화
+        if (has('selfSingleUltPunchline') && /^(basic|enhancedBasic\d*)$/.test(key)) { s.galaxyBasics = (s.galaxyBasics || 0) + 1; if (s.galaxyBasics >= (v.resetAfterBasicCount || 3)) { s.galaxyBasics = 0; s.galaxyUsed = 0; } }
+        // 「아하」가 처음 울리는 순간: 다른 단일 아군에게 전투 스킬 → 웃음 포인트 (발동 후 자기 턴 1번 동안 재발동 불가)
+        if (has('skillPunchline') && String(v.skillTarget) === 'otherSingleAlly' && key === 'skill' && singleAllySkillOf(d)) {
+            const t = turnId(sim, ui);
+            if (s.ahaLcTurn === undefined || t - s.ahaLcTurn > 1) { s.ahaLcTurn = t; sim.addPunchline(v.skillPunchline, ui); }
+        }
     };
 
     h.afterUlt = (sim, ui, key) => {
@@ -116,10 +136,17 @@ function lightConeHandlers(lc, idx) {
         if (has('stackEnergyRegen') && String(v.stackTrigger) === 'allyAttack' && v.buffConsumesStacks) { s.stacks = 0; sim.clearErrMod(ui, id); }
         if (isAttackKey(sim, ui, key || 'ultimate')) gearAttack(sim, ui, key || 'ultimate', v, has, id);
         countAllyUlt(sim, ui, v, has, s);
+        // 갤럭시 시티: 자신에게 거는 단일 필살기 → 웃음 포인트 (일반 공격 3회 전까지 1회)
+        const ultT = String(d.raw('ultimateTarget') || '');
+        if (has('selfSingleUltPunchline') && (/^self/i.test(ultT) || sim.allyTargetOf(ui) === ui) && (s.galaxyUsed || 0) < (v.selfSingleUltMaxTimes || 1)) {
+            s.galaxyUsed = (s.galaxyUsed || 0) + 1;
+            sim.addPunchline(v.selfSingleUltPunchline, ui);
+        }
     };
 
     // 아군 공격 (찬란하게 빛나는 밤: 아군 공격마다 [노래] 1중첩 → 에너지 회복효율)
     h.onAnyAttack = (sim, ui, who) => {
+        if (has('debuffAttackerSpdPct') && st(sim, ui, id).honmi) sim.setSpeedMod(who, `${id}:honmi`, { pct: v.debuffAttackerSpdPct, turns: v.debuffAttackerSpdDuration || 3 });
         if (!(has('stackEnergyRegen') && String(v.stackTrigger) === 'allyAttack')) return;
         const s = st(sim, ui, id);
         s.stacks = Math.min(v.stackMax || 5, (s.stacks || 0) + 1);
@@ -208,6 +235,34 @@ function lightConeHandlers(lc, idx) {
             s.n++;
             sim.gainEnergy(ui, v.condAttackEnergy);
         };
+    }
+    // 바다는 왜 노래하는가: [혼미]가 걸린 뒤 (보스가 행동하지 않아 유지)
+    if (has('debuffAttackerSpdPct')) {
+        const prevDebuff = h.debuffOnAbility;
+        h.debuffOnAbility = (sim, ui, key, a) => { const r = prevDebuff(sim, ui, key, a); if (r) st(sim, ui, id).honmi = true; return r; };
+    }
+    // 별이 밤하늘을 밝힐 때: 전투 지원 스킬 발동 시 에너지 6 (장착자 = 전투 지원 스킬을 가진 히메코·노바)
+    if (has('supportSkillEnergy')) {
+        h.onAssist = (sim, ui) => { sim.gainEnergy(ui, v.supportSkillEnergy); };
+        h.onFreeAssist = (sim, ui) => { sim.gainEnergy(ui, v.supportSkillEnergy); };
+    }
+    // 꿈은 어디로 돌아가야 하는가: 장착자의 격파 피해 → [궤멸] (적 속도 20%, 2턴)
+    if (has('debuffSpdDown') && String(v.debuffTrigger) === 'breakDmg') {
+        h.onWeaknessBreak = (sim, ui, breaker, e) => { if (breaker === ui) sim.slowEnemy(e, id, v.debuffSpdDown, v.debuffDuration || 2); };
+    }
+    // 누월재운의 뜻: 전투 시작·장착자 턴 시작마다 랜덤 효과 1개 (직전과 다른 것) — 행동 순서에는 에너지 회복효율만 영향
+    if (has('randomTeamEnergyRegen')) {
+        const pool = String(v.randomBuffPool || 'atk|critDmg|energyRegen').split('|');
+        const roll = (sim, ui) => {
+            const s = st(sim, ui, id);
+            const cand = pool.filter(x => x !== s.cloud);
+            s.cloud = cand[Math.floor(sim.rand() * cand.length)];
+            everyone(sim).forEach(j => { if (s.cloud === 'energyRegen') sim.setErrMod(j, id, { pct: v.randomTeamEnergyRegen }); else sim.clearErrMod(j, id); });
+            sim.log(`${lc.name}: ${s.cloud === 'energyRegen' ? '모든 아군 에너지 회복효율' : s.cloud === 'atk' ? '모든 아군 공격력' : '모든 아군 치명타 피해'}`);
+        };
+        const prevBS = h.battleStart, prevTS = h.onTurnStart;
+        h.battleStart = (sim, ui) => { prevBS(sim, ui); roll(sim, ui); };
+        h.onTurnStart = (sim, ui) => { prevTS(sim, ui); roll(sim, ui); };
     }
     return h;
 }

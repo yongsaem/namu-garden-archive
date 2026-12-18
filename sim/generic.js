@@ -6,6 +6,8 @@
 // 처치/피격/적 턴(지속 피해 발동)/격파/확률에 따른 효과는 이 시뮬레이터에서 일어나지 않으므로 넣지 않는다
 // ==========================================
 
+import { ascVal } from './ascension.js';
+
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];
 const M = (sim, ui) => sim.state.units[ui].m;
@@ -94,7 +96,7 @@ function afterAny(sim, ui, key) {
         }
         // 개척자·환락: 환락이 아닌 대상은 행동 게이지 50%
         const na = bodySum(d, 'ultimateTargetNoElationAdvance');
-        if (na) { const t = sim.targetOf(ui); if (t >= 0 && !sim.defs[t].isElation) sim.advance(t, na); }
+        if (na) { const t = sim.allyTargetOf(ui); if (t >= 0 && !sim.defs[t].isElation) sim.advance(t, na); }
     }
     // {행동}NextActionAdvance : 그 행동 후 다음 행동 게이지 증가 (브로냐 특성, 제레 행적)
     const adv = bodySum(d, `${key}NextActionAdvance`) + bodySum(d, `after${key[0].toUpperCase()}${key.slice(1)}NextActionAdvance`);
@@ -103,6 +105,45 @@ function afterAny(sim, ui, key) {
 
 // 기억 정령 스킬로 행동하는 소환체 id (복순이·신군·부원처럼 추가 공격으로 처리되는 소환물은 제외)
 const MEMO_IDS = { mem: 'memoSkill', servant: 'memoSkill', longnight: 'memoSkill', ika: 'memoSkill', session: 'memoSkill' };
+
+// 어벤츄린·웨이브 [열의]: 문턱(10, E1 10·20·30, E2 10~50)을 넘을 때마다 환락 스킬 즉시 1회 (웃음 포인트 20 고정)
+function waveHeat(sim, ui, n) {
+    if (!n) return;
+    const d = D(sim, ui);
+    const m = M(sim, ui);
+    const max = d.c('e2HeatMax', 0) || d.c('heatMax', 30);
+    const th = String(d.raw('e2HeatThresholds') || d.raw('e1HeatThresholds') || d.raw('heatThresholds') || '10').split('|').map(Number);
+    const before = m.heat;
+    m.heat = Math.min(max, m.heat + n);
+    th.filter(t => before < t && m.heat >= t).forEach(t => {
+        sim.log(`어벤츄린·웨이브: 열의 ${t} → 환락 스킬 (웃음 포인트 ${d.c('heatThresholdFixedPunchline', 20)} 고정)`);
+        sim.castElationSkill(ui, d.c('heatThresholdFixedPunchline', 20));
+        if (d.has('heatThresholdEnhanceNextAhaSkill')) m.enhNext = true;
+    });
+}
+function waveTeamSpeed(sim, ui) {
+    const m = M(sim, ui);
+    const pct = m.soloAha ? ascVal(sim, '어벤츄린·웨이브', 'teamSpd') : 0;
+    if (m.ascSpd === pct) return;
+    m.ascSpd = pct;
+    sim.defs.forEach((_, j) => { if (pct) sim.setSpeedMod(j, 'wave-ascension', { pct }); else sim.clearSpeedMod(j, 'wave-ascension'); });
+}
+
+// 스파키 [상호작용 함정] 선물: 슈퍼 = 웃음 포인트 2 + SP 2 (+환락만상: 절묘한 솜씨 10pt당 쾌감 1, 최대 8/12), 일반 = 웃음 포인트 1
+function sparxieGift(sim, ui, superGift) {
+    const d = D(sim, ui);
+    const m = M(sim, ui);
+    m.traps++;
+    if (superGift) {
+        const per = ascVal(sim, '스파키', 'giftPer');
+        const extra = per ? Math.min(ascVal(sim, '스파키', 'giftMax'), Math.floor(U(sim, ui).bangerPts / per) * ascVal(sim, '스파키', 'giftExtra')) : 0;
+        sim.addPunchline(d.c('enhancedSkillSuperGiftPunchline', 2) + extra, ui);
+        sim.changeSP(ui, d.c('enhancedSkillSuperGiftSP', 2));
+        if (extra) sim.log(`스파키 환락만상: 슈퍼 선물 쾌감 포인트 +${extra}`);
+    } else {
+        sim.addPunchline(d.c('enhancedSkillNormalGiftPunchline', 1), ui);
+    }
+}
 
 export const UNIVERSAL = {
     // 비술로 전투 시작 시 약점 부여: 반디(화염), 아낙사(전투를 시작한 캐릭터의 속성)
@@ -117,7 +158,12 @@ export const UNIVERSAL = {
             // 필드에서 쓴 비술이라 전투 중 '공격 발동'으로 보지 않음 (달리아 행적 에너지 X, 속도 O)
             if (el) sim.implantWeakness(ui, [el], dur, { attack: false });
         });
+        // 비술: 전투 시작 시 [훌륭한 솜씨에는 보상을] (에바네시아 20pt 등)
+        const tb = d.c('techniqueBanger', 0);
+        if (tb && d.useTech) sim.gainBanger(ui, tb, { src: 'technique' });
     },
+    // [훌륭한 솜씨에는 보상을] 지속 시간 연장 (에바네시아 E6 +1턴)
+    bangerExtraDuration(sim, ui) { return bodySum(D(sim, ui), 'bangerExtraDuration') || undefined; },
     onSummonAction(sim, ui, owner, id) { if (ui === owner && MEMO_IDS[id]) sim.memoSkillUsed(owner, MEMO_IDS[id]); },
     // 초과 에너지 최대치: 세이버 행적 120 (E6 200), 천야·블레이드 행적 80
     energyOverflow(sim, ui) {
@@ -198,6 +244,9 @@ export const UNIVERSAL = {
         const d = D(sim, ui);
         const sp = d.combatKeys.filter(k => k.gate === 'trace' && k.body === 'elationSP').reduce((a, k) => a + d.c(k.key, 0), 0);
         if (sp) sim.changeSP(ui, sp);
+        // 환락 스킬로 얻는 [훌륭한 솜씨에는 보상을] (에바네시아 5pt)
+        const eb = d.c('elationSkillBanger', 0);
+        if (eb) sim.gainBanger(ui, eb, { src: 'elationSkill' });
     },
 };
 
@@ -367,7 +416,32 @@ export const GENERIC = {
                 sim.log('에바네시아: [여우 선생님] 추가 공격');
                 sim.onAttack(ui, { followup: true, src: 'fox' });
                 sim.gainEnergy(ui, d.c('talentFoxEnergyRestore', 10));
+                // E1: [여우 선생님] 공격 후 환락 스킬 1회, 이 환락 스킬로 [훌륭한 솜씨에는 보상을] 10pt 추가
+                if (d.has('e1FoxExtraElationSkill')) {
+                    sim.log('에바네시아 E1: 환락 스킬');
+                    sim.gainBanger(ui, d.c('e1FoxExtraElationSkillBanger', 10), { src: 'e1' });
+                    sim.castElationSkill(ui);
+                }
             }
+        },
+        // 특성: [훌륭한 솜씨에는 보상을]을 얻으면 같은 양의 에너지 (회당 최대 100pt, 에너지 회복효율 적용, 되먹임 없음)
+        //  행적 [환희의 조망자]: 출연 번호가 더 앞인 환락 동료가 얻으면 50%를 자신의 것으로 (E2 +50%)
+        onBangerGain(sim, ui, who, pts) {
+            const d = D(sim, ui);
+            if (who === ui) {
+                if (d.has('talentBangerToEnergy')) sim.gainEnergy(ui, Math.min(d.c('talentBangerFromEnergyCap', 100), pts));
+                return;
+            }
+            if (!d.has('passive1BangerTrigger') || !sim.elationUnits().includes(who) || !(sim.defs[who].elationOrder < d.elationOrder)) return;
+            const x = pts * d.c('passive1BangerTransfer', 50) / 100;
+            sim.gainBanger(ui, x * (1 + d.c('e2Passive1ExtraBanger', 0) / 100), { src: 'passive1' });
+        },
+        //  행적 [지지 않는 꽃]: 파티원의 [훌륭한 솜씨에는 보상을]이 끝나면 50%를 자신의 것으로 (E2 +100%)
+        onBangerExpire(sim, ui, who, pts) {
+            const d = D(sim, ui);
+            if (who === ui || !d.has('passive3BangerTrigger')) return;
+            const x = pts * d.c('passive3BangerTransfer', 50) / 100;
+            sim.gainBanger(ui, x * (1 + d.c('e2Passive3ExtraBanger', 0) / 100), { src: 'passive3' });
         },
         afterUlt(sim, ui) {
             const d = D(sim, ui);
@@ -376,12 +450,9 @@ export const GENERIC = {
             const every = d.c('e6UltimateEnergyRestoreInterval', 4);
             if (d.has('e6UltimateEnergyRestore') && (m.ults - 1) % every === 0) sim.gainEnergy(ui, d.c('e6UltimateEnergyRestore', 120), { fixed: true });
         },
-        energyOverflow(sim, ui) {
-            const a = sim.defs.findIndex(x => x.has('e2EvannesiaOverflowEnergyMax'));
-            if (a < 0 || !(M(sim, a).myriad > 0)) return undefined;
-            return sim.defs[a].c('e2EvannesiaOverflowEnergyMax', 240);
-        },
-        status(sim, ui) { return `여우 선생님까지 ${Math.max(0, Math.ceil(D(sim, ui).c('talentFoxEnergyThreshold', 240) - M(sim, ui).acc))}`; },
+        // 환락만상 승격: 초과 에너지 60 저장 (아하 E2면 240)
+        energyOverflow(sim, ui) { return ascVal(sim, '에바네시아', 'overflow') || undefined; },
+        status(sim, ui) { return `여우 선생님까지 ${Math.max(0, Math.ceil(D(sim, ui).c('talentFoxEnergyThreshold', 240) - M(sim, ui).acc))} · 훌솜보 ${Math.round(U(sim, ui).bangerPts)}`; },
     },
 
     // ---------- 히메코: 적이 격파될 때 충전 1 (E4 전투 스킬로 격파 시 +1), 최대 3 → 아군 공격 후 추가 공격 (에너지 10), 전투 시작 충전 1
@@ -833,19 +904,154 @@ export const GENERIC = {
     },
 
     // ---------- 개척자·환락: 공격 후 에너지 10 (고정) ----------
+    //  전투 스킬: [훌륭한 솜씨에는 보상을] 20pt (+행적: 아군 환락 스킬 후 다음 전투 스킬 2pt), E1: 전투 스킬 후 다음 필살기 대상 +2pt (최대 3스택)
+    //  필살기: 대상이 환락 스킬 보유 시 [훌륭한 솜씨에는 보상을] 10pt + 웃음 포인트 20pt 고정 집계 환락 스킬 즉시 1회 (소모 안 함)
     "개척자·환락": {
-        afterAction(sim, ui, key) { if (isAttack(sim, ui, key)) sim.gainEnergy(ui, D(sim, ui).c('talentAfterAttackEnergy', 0), { fixed: true }); },
-        afterUlt(sim, ui, key) { if (isAttack(sim, ui, key || 'ultimate')) sim.gainEnergy(ui, D(sim, ui).c('talentAfterAttackEnergy', 0), { fixed: true }); },
+        init(sim, ui) { Object.assign(M(sim, ui), { nextSkillBanger: 0, ultStacks: 0 }); },
+        afterAction(sim, ui, key) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (isAttack(sim, ui, key)) sim.gainEnergy(ui, d.c('talentAfterAttackEnergy', 0), { fixed: true });
+            if (key === 'skill') {
+                sim.gainBanger(ui, d.c('skillBanger', 0) + m.nextSkillBanger, { src: 'skill' });
+                m.nextSkillBanger = 0;
+                if (d.has('e1AfterSkillUltimateBangerStack')) m.ultStacks = Math.min(d.c('e1UltimateBangerStackMax', 3), m.ultStacks + d.c('e1AfterSkillUltimateBangerStack', 1));
+            }
+        },
+        onAllyElationSkill(sim, ui) { const d = D(sim, ui); if (d.has('passive3AfterAllyElationSkillNextSkillBanger')) M(sim, ui).nextSkillBanger = d.c('passive3AfterAllyElationSkillNextSkillBanger', 2); },
+        afterUlt(sim, ui, key) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (isAttack(sim, ui, key || 'ultimate')) sim.gainEnergy(ui, d.c('talentAfterAttackEnergy', 0), { fixed: true });
+            const t = sim.allyTargetOf(ui);
+            if (t < 0 || !d.has('ultimateTargetExtraElationSkill') || !sim.elationUnits().includes(t)) return;
+            const pts = d.c('ultimateTargetElationSkillBanger', 10) + m.ultStacks * d.c('e1UltimateTargetBangerPerStack', 0);
+            m.ultStacks = 0;
+            sim.gainBanger(t, pts, { src: 'tb-ult' });
+            // 환락만상 승격: 대상이 에이언즈★아하면 아하의 환락 스킬 전에 개척자 자신의 환락 스킬 1회
+            if (sim.defs[t].name === '에이언즈★아하' && ascVal(sim, '개척자·환락', 'extraElation') && t !== ui) {
+                sim.log('개척자·환락 환락만상: 개척자 환락 스킬');
+                sim.castElationSkill(ui, d.c('ultimateTargetElationSkillFixedPunchline', 20));
+            }
+            sim.log(`개척자·환락 필살기: ${sim.defs[t].name} 환락 스킬 (웃음 포인트 ${d.c('ultimateTargetElationSkillFixedPunchline', 20)} 고정)`);
+            sim.castElationSkill(t, d.c('ultimateTargetElationSkillFixedPunchline', 20));
+        },
+        status(sim, ui) { const m = M(sim, ui); return m.ultStacks ? `필살기 훌솜보 +${m.ultStacks * 2}` : ''; },
     },
 
     // ---------- 스파키: E2 아하 타임 종료 시 보너스 턴 ----------
+    // ---------- 스파키 ----------
+    //  전투 스킬 [소리 질러! 파키는 방송 중] (SP 1): 라이브 방송 시작 + [상호작용 함정] 1회 포함, 턴이 끝나지 않음
+    //    방송 중 전투 스킬 = [상호작용 함정] (SP 1, 이번 스킬 동안 최대 20회), 일반 공격 = [만개한 꽃, 승자독식!] (방송 정산, 턴 종료)
+    //    [상호작용 함정] 선물은 랜덤 (확률 비공개라 버튼에서 직접 고름): [슈퍼 선물] 웃음 포인트 2 + SP 2 / [일반 선물] 웃음 포인트 1
+    //  [킬링 포인트]: 자신의 SP 소모를 대신함. 환락 스킬 2개, 행적 필살기 1/1/4개 (파티 환락 1/2/3명 이상), E2 아하 타임 종료 2개
+    //  필살기: 웃음 포인트 2 (+행적 2/4/8, E4 +5) / E1: 아하 타임 종료 웃음 포인트 5 / E2: 아하 타임 종료 보너스 턴
+    //  환락만상 승격: 보유한 [절묘한 솜씨는 함께 감상을] 10pt당 [슈퍼 선물] 쾌감 포인트 +1 (최대 8, 아하 E2 12)
     "스파키": {
-        onAhaInstantEnd(sim, ui) { if (D(sim, ui).has('e2AhaTimeEndBonusTurn') && !U(sim, ui).departed) sim.addBonusTurn(ui, 'sparxie-e2'); },
+        init(sim, ui) { Object.assign(M(sim, ui), { live: false, traps: 0, kp: 0 }); },
+        resolve(sim, ui, slot) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (!m.live) return slot === 'skill' ? { key: 'skill', choices: ['skill', 'skillNormal'] } : { key: slot };
+            if (slot === 'basic') return { key: 'enhancedBasic' };
+            if (m.traps >= d.c('skillEnhancedSkillMax', 20)) return { key: 'enhancedSkill', ...{ locked: true, reason: `[상호작용 함정] 최대 ${d.c('skillEnhancedSkillMax', 20)}회` } };
+            return { key: 'enhancedSkill', choices: ['enhancedSkill', 'enhancedSkillNormal'] };
+        },
+        actionLabel(sim, ui, key) {
+            const d = D(sim, ui);
+            if (key === 'skill' && !M(sim, ui).live) return `${d.actionName('skill')} · 슈퍼 선물`;
+            if (key === 'skillNormal') return `${d.actionName('skill')} · 일반 선물`;
+            if (key === 'enhancedSkill') return `${d.actionName('enhancedSkill')} · 슈퍼 선물`;
+            if (key === 'enhancedSkillNormal') return `${d.actionName('enhancedSkill')} · 일반 선물`;
+            return undefined;
+        },
+        spOverride(sim, ui, key) { return (key === 'skillNormal' || key === 'enhancedSkillNormal') ? -1 : undefined; },
+        altSP(sim, ui) { return M(sim, ui).kp; },
+        payAltSP(sim, ui, need) { const m = M(sim, ui); const n = Math.min(m.kp, need); m.kp -= n; return n; },
+        afterAction(sim, ui, key) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (key === 'skill' || key === 'skillNormal') { m.live = true; m.traps = 0; }
+            if (key === 'skill' || key === 'enhancedSkill') sparxieGift(sim, ui, true);
+            if (key === 'skillNormal' || key === 'enhancedSkillNormal') sparxieGift(sim, ui, false);
+            if (key === 'enhancedBasic') { m.live = false; m.traps = 0; }
+        },
+        endsTurn(sim, ui, key) { return /^(skill|skillNormal|enhancedSkill|enhancedSkillNormal)$/.test(key) ? false : undefined; },
+        // 라이브 방송·[상호작용 함정]은 전투 스킬 사용으로 간주하지 않음
+        notSkillUse(sim, ui, key) { return /^(skill|skillNormal|enhancedSkill|enhancedSkillNormal)$/.test(key) || undefined; },
+        onElationSkill(sim, ui) { M(sim, ui).kp += D(sim, ui).c('elationSkillKillingPoints', 2); },
+        afterUlt(sim, ui) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            const n = sim.defs.filter(x => x.isElation).length;
+            const idx = n >= 3 ? 2 : n === 2 ? 1 : n === 1 ? 0 : -1;
+            const list = k => String(d.raw(k) || '').split('|').map(Number);
+            if (idx >= 0 && d.has('passive2UltimateExtraPunchline')) {
+                sim.addPunchline(list('passive2UltimateExtraPunchline')[idx] || 0, ui);
+                m.kp += list('passive2UltimateKillingPoints')[idx] || 0;
+            }
+            sim.addPunchline(d.c('e4UltimateExtraPunchline', 0), ui);
+        },
+        onAhaInstantEnd(sim, ui, counted, consume) {
+            const d = D(sim, ui);
+            if (!consume) return;
+            sim.addPunchline(d.c('e1AhaTimeEndPunchline', 0), ui);
+            if (d.has('e2AhaTimeEndBonusTurn') && !U(sim, ui).departed) { sim.addBonusTurn(ui, 'sparxie-e2'); M(sim, ui).kp += d.c('e2AhaTimeEndKillingPoints', 2); }
+        },
+        status(sim, ui) { const m = M(sim, ui); return `${m.live ? `방송 중 · 함정 ${m.traps}회 · ` : ''}킬링 포인트 ${m.kp}`; },
     },
 
-    // ---------- 어벤츄린·웨이브: 필살기 후 속도 30% (4턴) ----------
+    // ---------- 어벤츄린·웨이브 ----------
+    //  필살기 후 속도 30% (4턴)
+    //  [열의]: 전투 스킬 4, 필살기 8, 비술 2, 동료 공격 1, 행적3 동료 행동 2(최대 6회, 자신 전투 스킬 시 초기화), E2 환락 스킬 후 4
+    //    10 도달(E1 10·20·30, E2 10~50) 시 웃음 포인트 20 고정 집계 환락 스킬 즉시 1회 → 다음 아하 타임 환락 스킬 강화(열의 전부 소모)
+    //  행적2 1인 효과: 파티의 환락 캐릭터가 자신뿐이면 동료 공격 후 훌솜보 2, 웃음 포인트 1, 아하 속도 +25 (아하 타임 종료까지, 중첩 안 함)
+    //  환락만상 승격: 환락 동료가 에이언즈★아하뿐이면 1인 효과도 적용 + 모든 아군 속도 15% (E2 25%), 동료 공격 시 열의·쾌감 +1 (E2 +2)
     "어벤츄린·웨이브": {
-        afterUlt(sim, ui) { const d = D(sim, ui); sim.setSpeedMod(ui, 'aventurine-ult', { pct: d.c('ultimateSpeedPercent', 30), turns: d.c('ultimateSpeedDuration', 4) }); },
+        init(sim, ui) { Object.assign(M(sim, ui), { heat: 0, p3: 0, enhNext: false, soloBase: false, soloAha: false }); },
+        battleStart(sim, ui) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            const others = sim.defs.map((x, i) => i).filter(i => i !== ui && sim.defs[i].isElation);
+            m.soloBase = d.has('passive2SoloAllyAttackBanger') && others.length === 0;
+            m.soloAha = others.length === 1 && sim.defs[others[0]].name === '에이언즈★아하';
+            if (d.useTech) waveHeat(sim, ui, d.c('techniqueHeat', 0));
+        },
+        afterAction(sim, ui, key) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (key === 'skill') { m.p3 = 0; waveHeat(sim, ui, d.c('skillHeat', 0)); }
+        },
+        afterUlt(sim, ui) {
+            const d = D(sim, ui);
+            sim.setSpeedMod(ui, 'aventurine-ult', { pct: d.c('ultimateSpeedPercent', 30), turns: d.c('ultimateSpeedDuration', 4) });
+            waveHeat(sim, ui, d.c('ultimateHeat', 0));
+        },
+        onAnyAttack(sim, ui, who) {
+            if (who === ui) return;
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            const ascOn = m.soloAha && sim.ascensionLevel() > 0;
+            let heat = d.c('talentAllyAttackHeat', 0) + (ascOn ? ascVal(sim, '어벤츄린·웨이브', 'heat') : 0);
+            if (d.has('passive3AllyActionHeat') && m.p3 < d.c('passive3TriggerLimit', 6)) { m.p3++; heat += d.c('passive3AllyActionHeat', 2); }
+            if (m.soloBase || ascOn) {
+                sim.gainBanger(ui, d.c('passive2SoloAllyAttackBanger', 2), { src: 'wave-solo' });
+                sim.addPunchline(d.c('passive2SoloAllyAttackPunchline', 1) + (ascOn ? ascVal(sim, '어벤츄린·웨이브', 'pleasure') : 0), ui);
+                if ((sim.state.ahaFlatSpd || 0) < d.c('passive2SoloAllyAttackAhaSpeed', 25)) { sim.state.ahaFlatSpd = d.c('passive2SoloAllyAttackAhaSpeed', 25); sim.updateAhaSpeed(); }
+            }
+            waveHeat(sim, ui, heat);
+        },
+        // 환락만상 승격 중 모든 아군 속도 (조건이 풀리면 해제)
+        onAllyTurnStart(sim, ui) { waveTeamSpeed(sim, ui); },
+        elationSkillKey(sim, ui) { return (M(sim, ui).enhNext && sim.state.inAha) ? 'enhancedelationSkill' : undefined; },
+        onElationSkill(sim, ui, key) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (key === 'enhancedelationSkill') { m.heat = 0; m.enhNext = false; }
+            if (m.soloBase || (m.soloAha && sim.ascensionLevel() > 0)) sim.hookAll('onFollowup', ui, 'wave');   // 1인 효과: 환락 스킬 = 추가 공격
+            waveHeat(sim, ui, d.c('e2AfterElationSkillHeat', 0));
+        },
+        status(sim, ui) { const m = M(sim, ui); return `열의 ${m.heat}${m.enhNext ? ' · 다음 아하 타임 강화' : ''}${m.soloBase ? ' · 1인 효과' : (m.soloAha && sim.ascensionLevel() > 0 ? ' · 환락만상 1인 효과' : '')}`; },
     },
 
     // ---------- 효광: 필살기 → 아하 보너스 턴 (웃음 포인트 20 고정, E1 40, 소모 안 함), E2 결계 중 모든 아군 속도 12% ----------
@@ -858,6 +1064,9 @@ export const GENERIC = {
             const d = D(sim, ui);
             if (!d.has('ultimateAhaBonusTurn')) return;
             const fixed = d.has('e1AhaFixedPunchline') ? d.c('e1AhaFixedPunchline', 40) : d.c('ultimateAhaFixedPunchline', 20);
+            // 환락만상 승격: 필살기 후 에너지 12(고정) + 쾌감 포인트 10 (아하 E2면 에너지 30)
+            const en = ascVal(sim, '효광', 'energy');
+            if (en) { sim.gainEnergy(ui, en, { fixed: true }); sim.addPunchline(ascVal(sim, '효광', 'pleasure'), ui); sim.log(`효광 환락만상: 에너지 ${en}, 쾌감 포인트 ${ascVal(sim, '효광', 'pleasure')}`); }
             sim.bonusAhaInstant(fixed, false);
         },
         status(sim, ui) { const m = M(sim, ui); return m.zone > 0 ? `결계 ${m.zone}턴` : '결계 없음'; },

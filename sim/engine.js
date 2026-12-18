@@ -10,6 +10,7 @@ import { BASE_AGGRO } from './aggro.js';
 import { TOUGHNESS } from './toughness.js';
 import { buildGear } from './gear.js';
 import { MECHANICS } from './mechanics.js';
+import { EXTRAS } from './extras.js';
 
 export const AV_LIMIT = 300;
 export const START_SP = 3;
@@ -180,7 +181,8 @@ export function buildUnit(slot, charData, tab, gearData = null) {
         unhandled,
         mech,
         combatKeys,
-        gear: gearData ? buildGear(gearData) : [],
+        // 광추 효과는 캐릭터와 운명의 길이 같을 때만 (게임 규칙). 유물은 그대로
+        gear: gearData ? buildGear(gearData.lightCone && gearData.lightCone.path && gearData.lightCone.path !== charData.path ? { ...gearData, lightCone: null } : gearData) : [],
         gearNames: gearData ? [gearData.lightCone && gearData.lightCone.name, ...(gearData.relics || []).map(r => r.data && r.data.name)].filter(Boolean) : [],
         elation: stats.elation || 0,
         breakEffect: stats.be || 0,
@@ -236,6 +238,9 @@ export class ActionSim {
         // 모든 캐릭터 공통 규칙 (행적 추가 에너지, 턴 시작 에너지 등)
         const g = UNIVERSAL[name];
         if (typeof g === 'function') { const r2 = g(this, ui, ...args); if (r === undefined) r = r2; }
+        // 성혼·행적 보강 (extras.js)
+        const x = EXTRAS[d.name] && EXTRAS[d.name][name];
+        if (typeof x === 'function') { const r4 = x(this, ui, ...args); if (r === undefined) r = r4; }
         // 광추·유물 효과
         for (const h of d.gear || []) if (typeof h[name] === 'function') { const r3 = h[name](this, ui, ...args); if (r === undefined) r = r3; }
         return r;
@@ -246,7 +251,9 @@ export class ActionSim {
     unitIndexBySlot(slot) { return this.defs.findIndex(d => d.slot === slot); }
 
     reset() {
-        const spMaxBonus = this.defs.flatMap(d => d.effects.filter(e => e.op === 'spMax')).reduce((s, e) => s + e.n, 0);
+        let spMaxBonus = this.defs.flatMap(d => d.effects.filter(e => e.op === 'spMax')).reduce((s, e) => s + e.n, 0);
+        // 광추·유물이 올리는 최대치 (눈부신 파키의 세상)
+        this.defs.forEach((d, i) => (d.gear || []).forEach(h => { if (typeof h.spMaxBonus === 'function') spMaxBonus += h.spMaxBonus(this, i) || 0; }));
         this.state = {
             t: 0,                         // 지난 행동 값
             sp: START_SP,
@@ -279,6 +286,7 @@ export class ActionSim {
                 hp: d.maxHp,
                 departed: false,          // 퇴장 상태 (파이논 변신 중 다른 아군)
                 banger: 0,                // [훌륭한 솜씨에는 보상을] 남은 턴
+                bangerPts: 0,             // [훌륭한 솜씨에는 보상을] 보유 포인트 (에바네시아 에너지 변환·행적 전환용)
                 m: {},                    // 캐릭터 전용 상태
                 lastAction: null,
                 counts: { basic: 0, skill: 0, enhanced: 0, ultimate: 0, turns: 0, assist: 0, freeAssist: 0, elation: 0 },
@@ -432,6 +440,13 @@ export class ActionSim {
         if (t < 0 || t === ui) t = this.defs.findIndex((_, i) => i !== ui);
         return t;
     }
+    // 자신도 고를 수 있는 단일 아군 필살기 (ultimateTarget: anyAlly — 개척자·환락)
+    canTargetSelf(ui) { return String(this.defs[ui].raw('ultimateTarget') || '') === 'anyAlly'; }
+    allyTargetOf(ui) {
+        const d = this.defs[ui];
+        if (this.canTargetSelf(ui) && d.target !== null && this.unitIndexBySlot(d.target) === ui) return ui;
+        return this.targetOf(ui);
+    }
     advanceEntity(id, pct) {
         const e = this.getEntity(id);
         if (e) e.av = Math.max(0, e.av - (10000 / e.spd) * pct / 100);
@@ -470,7 +485,7 @@ export class ActionSim {
         // 망귀인이 있으면 [서조의 불빛]: 강인성 최대치의 40%만큼 추가 강인성 (약점과 관계없이 감소, 소진 시 다시 약점 격파)
         const fugue = this.defs.find(d => d.has('talentEnemyExtraToughness'));
         this.exoMax = fugue ? this.toughMax * fugue.c('talentEnemyExtraToughness', 40) / 100 : 0;
-        s.enemies = this.toughMax > 0 ? Array.from({ length: this.enemyCount }, () => ({ tough: this.toughMax, exo: this.exoMax, broken: false, frozen: false, next: this.toughBase(), mark: false })) : [];
+        s.enemies = this.toughMax > 0 ? Array.from({ length: this.enemyCount }, () => ({ tough: this.toughMax, exo: this.exoMax, broken: false, frozen: false, next: this.toughBase(), mark: false, slows: {} })) : [];
         this.hookAll('battleStart');
         this.initiatorToughness();
         // 비술로 전투 시작 시 디버프를 거는 캐릭터 (카프카·서벌·후크·갤러거 …)
@@ -583,7 +598,11 @@ export class ActionSim {
         const u = s.units[ui];
         u.inTurn = false;
         u.counts.turns++;
-        if (u.banger > 0) u.banger--;
+        if (u.banger > 0) {
+            u.banger--;
+            // [훌륭한 솜씨에는 보상을] 종료 → 남아 있던 포인트를 알림 (에바네시아 행적 [지지 않는 꽃])
+            if (u.banger === 0) { const pts = u.bangerPts; u.bangerPts = 0; if (pts > 0) this.hookAll('onBangerExpire', ui, pts); }
+        }
         // 턴 단위 속도 버프 감소
         Object.entries(u.mods).forEach(([id, m]) => {
             if (m.turns !== null && m.turns !== undefined) {
@@ -631,8 +650,10 @@ export class ActionSim {
         const d = this.defs[ui];
         const r = this.hook(ui, 'resolve', slot) || { key: slot };
         const info = { key: r.key || slot, locked: !!r.locked, reason: r.reason || '', choices: null, forced: !!r.forced };
-        if (r.choices) info.choices = r.choices.map(k => ({ key: k, label: d.actionName(k), sp: this.spCost(ui, k), ok: this.canPay(ui, k) }));
-        info.label = d.actionName(info.key);
+        // 버튼 이름: 캐릭터 규칙이 따로 붙이면 그 이름 (스파키 선물 선택 등)
+        const label = k => this.hook(ui, 'actionLabel', k) || d.actionName(k);
+        if (r.choices) info.choices = r.choices.map(k => ({ key: k, label: label(k), sp: this.spCost(ui, k), ok: this.canPay(ui, k) }));
+        info.label = label(info.key);
         info.sp = this.spCost(ui, info.key);
         return info;
     }
@@ -728,10 +749,11 @@ export class ActionSim {
         else u.counts.skill++;
         if (key !== 'basic' && key !== 'skill') u.counts.enhanced++;
         u.lastAction = key;
-        this.log(`${u.name} ${d.actionName(key)}`);
+        this.log(`${u.name} ${this.hook(ui, 'actionLabel', key) || d.actionName(key)}`);
 
         this.addPunchline(d.c(`${key}Punchline`, 0), ui);
-        if (this.hasZonePunchline && /^(basic|skill)$/.test(key)) this.addPunchline(this.hasZonePunchline, ui);
+        // 효광 결계: 아군 일반 공격/전투 스킬 시 웃음 포인트 ('전투 스킬 사용으로 간주하지 않는' 행동은 제외: 스파키 라이브 방송)
+        if (this.hasZonePunchline && /^(basic|skill)$/.test(key) && !this.hook(ui, 'notSkillUse', key)) this.addPunchline(this.hasZonePunchline, ui);
         this.applyHPCosts(ui, key);
         this.applySkillAdvance(ui, key);
         this.hook(ui, 'afterAction', key);
@@ -861,8 +883,81 @@ export class ActionSim {
     // 보이지 않는 적 턴 시각을 지금 이후로 맞춤 (적은 행동하지 않으므로 격파 회복 시점 계산용)
     syncEnemyClock(e) {
         const en = this.state.enemies[e];
-        const b = this.toughBase();
-        while (en.next <= this.state.t + 1e-9) en.next += b;
+        while (en.next <= this.state.t + 1e-9) { this.tickEnemySlows(e); en.next += this.enemyPeriod(e); }
+    }
+    // ---- 적 감속·행동 지연·빙결 (적은 행동하지 않지만 격파 회복 시점이 밀림) ----
+    // 감속은 보이지 않는 적 턴(또는 회복 턴)마다 지속 턴 1 감소
+    enemySpeedFactor(e) {
+        const en = this.state.enemies[e];
+        if (!en) return 1;
+        const down = Object.values(en.slows || {}).reduce((a, x) => a + x.pct, 0);
+        return Math.max(0.1, 1 - down / 100);
+    }
+    enemyPeriod(e) { return this.toughBase() / this.enemySpeedFactor(e); }
+    // 지금까지 지나간 보이지 않는 적 턴을 반영 (격파 중이면 다음 적 턴 = 회복 턴이라 지나간 턴 없음)
+    settleEnemy(e) { if (!this.getEntity(`recover-${e}`)) this.syncEnemyClock(e); }
+    tickEnemySlows(e) {
+        const en = this.state.enemies[e];
+        if (!en) return;
+        en.turnNo = (en.turnNo || 0) + 1;   // 보이지 않는 적 턴 번호 (웰트 [무중력] 턴당 횟수 등)
+        if (!en.slows) return;
+        Object.keys(en.slows).forEach(id => { if (--en.slows[id].turns <= 0) delete en.slows[id]; });
+    }
+    // 남은 시간을 속도 변화 비율만큼 늘리거나 줄임
+    rescaleEnemy(e, before) {
+        const s = this.state;
+        const en = s.enemies[e];
+        const after = this.enemySpeedFactor(e);
+        if (Math.abs(after - before) < 1e-12) return;
+        const ent = this.getEntity(`recover-${e}`);
+        if (ent) { ent.av = ent.av * before / after; en.next = s.t + ent.av; return; }
+        this.syncEnemyClock(e);
+        en.next = s.t + (en.next - s.t) * before / after;
+    }
+    // 적 감속 (같은 id는 덮어쓰기). e = 'all' 이면 모든 적
+    slowEnemy(e, id, pct, turns = 1) {
+        if (!this.state.enemies.length) return;
+        if (e === 'all') { this.state.enemies.forEach((_, k) => this.slowEnemy(k, id, pct, turns)); return; }
+        const en = this.state.enemies[e];
+        if (!en || !pct) return;
+        if (!en.slows) en.slows = {};
+        this.settleEnemy(e);
+        const before = this.enemySpeedFactor(e);
+        en.slows[id] = { pct, turns: Math.max(turns, en.slows[id]?.turns || 0) };
+        this.rescaleEnemy(e, before);
+    }
+    // 적 행동 지연 (행동 게이지 pct% 감소)
+    delayEnemy(e, pct) {
+        const s = this.state;
+        if (!s.enemies.length || !pct) return;
+        if (e === 'all') { s.enemies.forEach((_, k) => this.delayEnemy(k, pct)); return; }
+        const en = s.enemies[e];
+        if (!en) return;
+        this.settleEnemy(e);
+        const add = this.enemyPeriod(e) * pct / 100;
+        const boss = e === 0 && this.bossSpd > 0 ? this.getEntity('boss') : null;
+        if (boss) { boss.av += (10000 / boss.spd) * pct / 100; return; }
+        const ent = this.getEntity(`recover-${e}`);
+        if (ent) { ent.av += add; en.next = s.t + ent.av; return; }
+        this.syncEnemyClock(e);
+        en.next += add;
+    }
+    // 빙결: 다음 적 턴은 행동(회복) 없이 끝나고, 풀린 뒤 행동 게이지 50%에서 시작 → 다음 턴까지 +0.5턴
+    //  slowAfter: 빙결이 풀린 뒤 1턴 감속 (게파드 E2) → 그 반 턴이 감속만큼 길어짐
+    freezeEnemy(e, by, { slowAfter = 0 } = {}) {
+        const s = this.state;
+        if (!s.enemies.length) return;
+        if (e === 'all') { s.enemies.forEach((_, k) => this.freezeEnemy(k, by, { slowAfter })); return; }
+        const en = s.enemies[e];
+        if (!en) return;
+        if (en.frozenUntil !== undefined && s.t < en.frozenUntil - 1e-9) return;   // 이미 빙결 중
+        const ent = this.getEntity(`recover-${e}`);
+        let turnAt;
+        if (ent) turnAt = s.t + ent.av;
+        else { this.syncEnemyClock(e); turnAt = en.next; }
+        en.frozenUntil = turnAt;
+        this.delayEnemy(e, 50 / (1 - Math.min(90, slowAfter) / 100));
+        this.log(`적${e + 1} 빙결`);
     }
     // 약점 격파 효율: 100% + 아군 효과 (최대 300%)
     breakEfficiency(ui, key) {
@@ -975,7 +1070,7 @@ export class ActionSim {
             if (el === '얼음') en.frozen = true;
             return;
         }
-        const b = this.toughBase();
+        const b = this.enemyPeriod(e);
         const ent = this.getEntity(`recover-${e}`);
         let remain;
         if (ent) remain = ent.av + b * delay / 100;   // 이미 격파된 상태에서 다시 격파 ([서조의 불빛])
@@ -1015,7 +1110,8 @@ export class ActionSim {
         en.exo = this.exoMax;
         en.frozen = false;
         en.mark = false;
-        en.next = s.t + b;
+        this.tickEnemySlows(e);   // 회복 턴도 적 턴
+        en.next = s.t + this.enemyPeriod(e);
         s.entities = s.entities.filter(x => x !== ent);
         this.log(`적${e + 1} 강인성 회복`);
         this.hookAll('onToughnessRecover', e);
@@ -1122,6 +1218,14 @@ export class ActionSim {
         this.addPunchline(this.elationUnits().length, null);
         this.hookAll('afterElationStart');
     }
+    // 「환락」 운명의 길 승격 (환락만상): 0 = 없음, 1 = 아하가 있고 [환락만상] 중, 2 = 아하 E2 (sim/ascension.js)
+    ascensionLevel() {
+        const a = this.defs.findIndex(d => d.name === '에이언즈★아하');
+        if (a < 0 || this.state.units[a].departed) return 0;
+        const m = this.state.units[a].m;
+        if (!(m && m.myriad > 0)) return 0;
+        return this.defs[a].has('e2SilverWolfHiddenScoreMax') ? 2 : 1;
+    }
     ahaBaseSpeed() {
         const aha = this.defs.find(d => d.name === '에이언즈★아하');
         return aha ? aha.baseSpd : 80;
@@ -1129,7 +1233,8 @@ export class ActionSim {
     ahaSpeed() {
         const spds = this.elationUnits().map(i => this.state.units[i].spd).sort((a, b) => b - a);
         const div = [5, 10, 20, 40];
-        return this.ahaBaseSpeed() + spds.slice(0, 4).reduce((a, v, k) => a + v / div[k], 0);
+        // + 어벤츄린·웨이브 1인 효과: 아하 속도 +25 (아하 타임 종료까지)
+        return this.ahaBaseSpeed() + (this.state.ahaFlatSpd || 0) + spds.slice(0, 4).reduce((a, v, k) => a + v / div[k], 0);
     }
     updateAhaSpeed() {
         const e = this.state.entities.find(x => x.kind === 'aha');
@@ -1161,21 +1266,36 @@ export class ActionSim {
         this.log(`${label} (웃음 포인트 ${counted})`);
         // 환락 스킬을 쓸 수 있는 아군이 없으면 아하가 대신 「웃음 포인트 대폭발」 (행동 순서에는 영향 없음)
         if (!order.length) this.log('아하: 웃음 포인트 대폭발 (환락 스킬을 쓸 수 있는 아군 없음)');
-        order.forEach(i => {
-            const d = this.defs[i];
-            const u = s.units[i];
-            const key = this.hook(i, 'elationSkillKey') || 'elationSkill';
-            const en = d.energyTable[key];
-            if (en) this.gainEnergy(i, en.pctOfMax ? d.maxEnergy * en.n / 100 : en.n, { fixed: en.pctOfMax });
-            u.counts.elation++;
-            this.hook(i, 'onElationSkill', key, counted);
-            this.resolveDebuffs(i, key, { elation: true });   // 환락 스킬도 '스킬' → 디버프 판정 (효광 [재앙의 속삭임] 등)
-            this.defs.forEach((_, j) => { if (j !== i) this.hook(j, 'onAllyElationSkill', i); });
-        });
-        if (consume) s.punchline = 0;
-        order.forEach(i => { s.units[i].banger = 2; });
+        s.inAha = true;
+        order.forEach(i => this.castElationSkill(i, counted));
+        s.inAha = false;
+        if (consume) { s.punchline = 0; if (s.ahaFlatSpd) s.ahaFlatSpd = 0; }
+        // 아하 타임 종료: 참여한 캐릭터가 이번에 집계된 웃음 포인트만큼 [훌륭한 솜씨에는 보상을] 획득 (2턴)
+        order.forEach(i => this.gainBanger(i, counted, { src: 'aha' }));
         this.hookAll('onAhaInstantEnd', counted, consume);
         if (consume) this.addPunchline(this.elationUnits().length, null);
+    }
+    // 환락 스킬 1회 (아하 타임 안에서, 또는 개척자·환락 필살기·에바네시아 E1처럼 단독으로)
+    castElationSkill(i, counted = this.state.punchline) {
+        const d = this.defs[i];
+        const u = this.state.units[i];
+        const key = this.hook(i, 'elationSkillKey') || 'elationSkill';
+        const en = d.energyTable[key];
+        if (en) this.gainEnergy(i, en.pctOfMax ? d.maxEnergy * en.n / 100 : en.n, { fixed: en.pctOfMax });
+        u.counts.elation++;
+        this.hook(i, 'onElationSkill', key, counted);
+        this.resolveDebuffs(i, key, { elation: true });   // 환락 스킬도 '스킬' → 디버프 판정 (효광 [재앙의 속삭임] 등)
+        this.defs.forEach((_, j) => { if (j !== i) this.hook(j, 'onAllyElationSkill', i); });
+    }
+    // [훌륭한 솜씨에는 보상을] 포인트 획득: 지속 2턴(+연장), 획득 알림 → 에바네시아 에너지 변환·[환희의 조망자] 전환
+    gainBanger(ui, pts, { src = '', turns = 2 } = {}) {
+        const u = this.state.units[ui];
+        if (!u) return;
+        const dur = turns + Math.max(0, this.hook(ui, 'bangerExtraDuration') || 0);
+        u.banger = Math.max(u.banger, dur);
+        if (!(pts > 0)) return;
+        u.bangerPts += pts;
+        this.hookAll('onBangerGain', ui, pts, src);
     }
     // 보너스 아하 타임 (효광 필살기, 에이언즈★아하 비술 등): 시간이 흐르지 않고 즉시
     bonusAhaInstant(fixed, consume) { this.runAhaInstant({ fixed, consume, label: '보너스 아하 타임' }); }
