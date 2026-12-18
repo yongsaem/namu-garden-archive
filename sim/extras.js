@@ -5,7 +5,7 @@
 // - 수치는 DB combat 키에서 읽고, 없으면 게임 설명의 값
 // ==========================================
 
-import { phainonAddEmber } from './mechanics.js?v=20261218e';
+import { phainonAddEmber } from './mechanics.js?v=20261219a';
 
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];
@@ -253,7 +253,7 @@ export const EXTRAS = {
         },
     },
 
-    // 은랑: 공격 후 피격된 적에게 랜덤 [결함] (공격력·방어력·속도 감소 중 1개, 3턴 + 행적 1턴) — 행동 순서에는 속도 [결함]만 영향
+    // 은랑: 공격 후 피격된 적에게 랜덤 [결함] (공격력·방어력·속도 감소 중 아직 없는 1개, 3턴 + 행적 1턴) — 행동 순서에는 속도 [결함]만 영향
     "은랑": {
         onAnyAttack(sim, ui, who, opts = {}) {
             const d = D(sim, ui);
@@ -261,9 +261,17 @@ export const EXTRAS = {
             const key = opts.key || 'basic';
             const targets = d.targetType(key) === 'aoe' ? sim.state.enemies.map((_, e) => e) : [0];
             const turns = d.c('talentBugDuration', 3) + d.c('passive1BugExtraDuration', 0);
+            // [결함] 3종은 함께 걸릴 수 있고, 이미 걸린 종류는 풀릴 때까지 다시 고르지 않음 → 없는 종류 중 무작위
+            const x = X(sim, ui);
+            if (!x.bugs) x.bugs = {};
             targets.forEach(e => {
                 if (!effectHit(sim, ui, d.c('talentBugChance', 100))) return;
-                if (Math.floor(sim.rand() * 3) === 2) sim.slowEnemy(e, 'sw-bug-spd', d.c('talentBugSpeedDown', 6), turns);
+                const has = k => x.bugs[`${e}:${k}`] !== undefined && x.bugs[`${e}:${k}`] > (sim.state.enemies[e]?.turnNo || 0);
+                const pool = ['atk', 'def', 'spd'].filter(k => !has(k));
+                if (!pool.length) return;
+                const pick = pool[Math.floor(sim.rand() * pool.length)];
+                x.bugs[`${e}:${pick}`] = (sim.state.enemies[e]?.turnNo || 0) + turns;   // 적 턴 기준 만료
+                if (pick === 'spd') sim.slowEnemy(e, 'sw-bug-spd', d.c('talentBugSpeedDown', 6), turns);
             });
         },
     },
@@ -361,6 +369,7 @@ function yanqingFollow(sim, ui, key) {
     if (!isAttack(sim, ui, key) || !((sim.state.units[ui].m.sync || 0) > 0) || !d.has('talentFollowupChance')) return;
     if (sim.rand() * 100 >= d.c('talentFollowupChance', 60)) return;
     sim.log('연경 특성: 추가 공격');
+    sim.gainEnergy(ui, 10);   // 특성 추가 공격 에너지 10 (Prydwen 특성 항목 Energy gain 10)
     sim.applyToughness(ui, 'followup', { stanceKey: 'talent' });
     sim.onAttack(ui, { followup: true, src: 'yanqing' });
     if (effectHit(sim, ui, d.c('talentFreezeChance', 65))) sim.freezeEnemy(0, ui);

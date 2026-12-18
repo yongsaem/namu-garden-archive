@@ -12,7 +12,7 @@
 //  altSP() / payAltSP(need) : 전투 스킬 포인트 대체 자원, status() → 카드에 표시할 글
 // ==========================================
 
-import { ascVal } from './ascension.js?v=20261218e';
+import { ascVal } from './ascension.js?v=20261219a';
 
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];
@@ -456,6 +456,8 @@ export const MECHANICS = {
             if (m.charge < max) return;
             m.charge -= max;
             sim.gainEnergy(ui, d.c('chargeEnergy', 25));
+            // 추가 전투 스킬도 전투 스킬이라 스킬 기본 에너지(30)를 따로 얻음 (Prydwen: 25는 그 위에 추가)
+            gainActionEnergy(sim, ui, 'skill');
             sim.log('천야·블레이드 특성: [충전] 소모 → 에너지 25 · 추가 전투 스킬');
             m.inExtra = true;
             sim.applyToughness(ui, 'followup', { stanceKey: 'skill' });
@@ -925,11 +927,24 @@ export const MECHANICS = {
     // 데미우르고스 보너스 턴은 카드에서 직접 고른다: 꽃과 화살의 무곡 / 이 시를 (대상 아군, 황금의 후예면 전용 효과)
     "키레네": {
         needsTarget: true,
-        init(sim, ui) { Object.assign(M(sim, ui), { memory: 0, future: {}, ultUsed: false, pastTide: false, heirs: {}, pendingEnergy: {} }); },
+        init(sim, ui) { Object.assign(M(sim, ui), { memory: 0, future: {}, memoFuture: {}, ultUsed: false, pastTide: false, heirs: {}, pendingEnergy: {} }); },
         battleStart(sim, ui) {
             const d = D(sim, ui);
-            addMemory(sim, ui, d.c('passive2BattleStartMemory', 0) + d.c('e2BattleStartMemory', 0));
+            // 행적: 키레네를 뺀 황금의 후예 또는 「기억」 캐릭터 1/2/3명 → 추억 2/3/6 (값 2|3|6 은 성혼 단계가 아니라 인원별)
+            const heirs = String(d.raw('memoSkill2ChrysosHeirs') || '').split('|');
+            const n = sim.defs.filter((od, j) => j !== ui && (od.path === '기억' || heirs.includes(od.name))).length;
+            const tbl = String(d.raw('passive2BattleStartMemory') || '').split('|').map(Number).filter(x => !isNaN(x));
+            const p2 = n > 0 && tbl.length ? tbl[Math.min(n, tbl.length) - 1] : 0;
+            addMemory(sim, ui, p2 + d.c('e2BattleStartMemory', 0));
             grantFuture(sim, ui);
+        },
+        // 행적: 동료의 기억 정령은 소환될 때 [미래]를 얻고, 기억 정령의 [미래]는 소모되지 않음
+        onSummonCreated(sim, ui, owner, id) { if (owner !== ui && D(sim, ui).has('passive1MemospriteFutureOnSummon')) M(sim, ui).memoFuture[id] = true; },
+        onSummonAction(sim, ui, owner, id) {
+            const m = M(sim, ui);
+            if (owner === ui || !m.memoFuture[id]) return;
+            if (D(sim, ui).raw('passive1MemospriteFutureConsumed') !== false && String(D(sim, ui).raw('passive1MemospriteFutureConsumed')) !== 'false') m.memoFuture[id] = false;
+            addMemory(sim, ui, D(sim, ui).c('talentFutureMemory', 1));
         },
         resolve(sim, ui, slot) {
             if (!M(sim, ui).pastTide) return { key: slot };
@@ -1733,7 +1748,13 @@ function summonNetherwing(sim, ui) {
 }
 
 function addMemory(sim, ui, n) { const m = M(sim, ui); m.memory = Math.min(D(sim, ui).c('ultOverflowMax', 27), m.memory + (n || 0)); }
-function grantFuture(sim, ui) { const m = M(sim, ui); sim.defs.forEach((_, j) => { if (j !== ui) m.future[j] = true; }); }
+function grantFuture(sim, ui) {
+    const m = M(sim, ui);
+    sim.defs.forEach((_, j) => { if (j !== ui) m.future[j] = true; });
+    // 필드에 있는 동료의 기억 정령도 [미래]
+    if (!m.memoFuture) m.memoFuture = {};
+    (sim.state.entities || []).forEach(e => { if (e.owner !== ui && e.owner >= 0 && (e.kind === 'summon' || e.id === 'netherwing')) m.memoFuture[e.id] = true; });
+}
 
 // 키레네 [이 시를, 모든 생명에 바치리] 황금의 후예 전용 효과 중 행동 순서·자원에 영향 주는 것
 const CYRENE_HEIRS = {

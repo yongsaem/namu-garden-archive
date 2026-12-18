@@ -4,13 +4,13 @@
 // - 보스는 행동하지 않는 기준, 300 AV까지 진행
 // - 캐릭터별 강화 상태/자원은 sim/mechanics.js 에서 처리
 // ==========================================
-import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js?v=20261218e';
-import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js?v=20261218e';
-import { BASE_AGGRO } from './aggro.js?v=20261218e';
-import { TOUGHNESS } from './toughness.js?v=20261218e';
-import { buildGear } from './gear.js?v=20261218e';
-import { MECHANICS } from './mechanics.js?v=20261218e';
-import { EXTRAS } from './extras.js?v=20261218e';
+import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js?v=20261219a';
+import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js?v=20261219a';
+import { BASE_AGGRO } from './aggro.js?v=20261219a';
+import { TOUGHNESS } from './toughness.js?v=20261219a';
+import { buildGear } from './gear.js?v=20261219a';
+import { MECHANICS } from './mechanics.js?v=20261219a';
+import { EXTRAS } from './extras.js?v=20261219a';
 
 export const AV_LIMIT = 300;
 export const START_SP = 3;
