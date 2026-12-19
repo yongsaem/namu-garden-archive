@@ -1,4 +1,5 @@
 // 원본 데이터(nanoka 등)로 확인한 규칙이 그대로 동작하는지 검사
+import { autoRun, pickUlt } from '../sim/auto.js';
 import { makeSim, auto, logCount, RELICS, LCS } from './helpers.mjs';
 import { BASE_AGGRO } from '../sim/aggro.js';
 
@@ -268,6 +269,14 @@ check('에버나이트: 비술 기억 물질 +1, 행적은 긴 밤 스킬에도 
     const m = s.state.units[0].m; const b = m.memoria; m.rearm = false;
     s.hook(0, 'onSummonAction', 0, 'longnight');
     return (on - off === 1 && m.memoria - b === 3) || JSON.stringify({ on, off, e2gain: m.memoria - b });
+});
+
+check('자동 전투: 끝까지 멈추지 않고, 필살기는 우선순위(브로냐 6 > 반디 4) 순', () => {
+    const s = makeSim([['반디', 130], ['브로냐', 120], ['링스', 100]], { toughness: 1200 });
+    s.state.units[0].energy = s.defs[0].maxEnergy; s.state.units[1].energy = s.defs[1].maxEnergy;
+    const first = pickUlt(s);
+    const r = autoRun(s, { autoUlt: true });
+    return (first === 1 && !r.stuck && s.state.ended) || JSON.stringify({ first, stuck: r.stuck, ended: s.state.ended });
 });
 
 check('300 AV를 넘지 않음', () => {

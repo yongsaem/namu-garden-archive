@@ -918,6 +918,16 @@
                 <button id="sim-undo-btn" class="sim-action-btn" style="margin-left: 8px;">↩️ 되돌리기</button>
                 <button id="sim-reset-btn" class="sim-action-btn" style="background-color: #c53030; border-color: #9b2c2c;">🔄 시뮬레이션 초기화</button>
             </div>
+
+            <div class="sim-control-group" title="게임의 자동 전투처럼 진행: 필살기는 차면 바로(치유 필살기는 아군 HP 50% 이하일 때), 전투 스킬은 SP가 있으면 사용">
+                <strong style="color: #a0aec0;">🤖 자동 전투:</strong>
+                <button id="sim-auto-step" class="sim-action-btn">▶ 1번 진행</button>
+                <button id="sim-auto-run" class="sim-action-btn">⏩ 끝까지</button>
+                <label style="display: inline-flex; align-items: center; gap: 5px; color: #e2e8f0; cursor: pointer; margin-left: 4px;">
+                    <input type="checkbox" id="sim-auto-ult" checked style="width: 15px; height: 15px; cursor: pointer;"> 자동 필살기
+                </label>
+                <span id="sim-auto-msg" style="font-size: 12px; color: #f6ad55; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;"></span>
+            </div>
         </div>
 
         <!-- 3. 메인 영역 (좌측 인게임 턴 큐 + 우측 4인 컨트롤 카드) -->
@@ -997,7 +1007,8 @@
         import { CharacterDB } from './DB/캐릭터/index.js';
         import { LightConeDB } from './DB/광추/index.js';
         import { RelicDB } from './DB/유물/index.js';
-        import { buildUnit, ActionSim, AV_LIMIT } from './sim/engine.js?v=20261219a';   // ?v= 바꾸면 브라우저가 새 파일을 받음 (sim 파일 고칠 때마다 같이 올리기)
+        import { buildUnit, ActionSim, AV_LIMIT } from './sim/engine.js?v=20261219a';
+        import { autoStep, autoRun } from './sim/auto.js?v=20261219a';   // ?v= 바꾸면 브라우저가 새 파일을 받음 (sim 파일 고칠 때마다 같이 올리기)
 
         const characterDB = Object.values(CharacterDB);
         const lightConeDB = Object.values(LightConeDB);
@@ -2508,6 +2519,10 @@
 
         function renderSimulatorTabUI() {
             buildSimFromTabs();
+            const au = document.getElementById('sim-auto-ult');
+            if (au) au.checked = simSettings.autoUlt !== false;
+            const am = document.getElementById('sim-auto-msg');
+            if (am) am.textContent = '';
             renderSimView();
         }
 
@@ -2744,6 +2759,14 @@
                 if (!sim) return;
                 if (e.target.closest('#sim-reset-btn')) { sim.reset(); renderSimView(); return; }
                 if (e.target.closest('#sim-undo-btn')) { sim.undo(); renderSimView(); return; }
+                if (e.target.closest('#sim-auto-step') || e.target.closest('#sim-auto-run')) {
+                    const autoUlt = document.getElementById('sim-auto-ult').checked;
+                    const r = e.target.closest('#sim-auto-run') ? autoRun(sim, { autoUlt }) : autoStep(sim, { autoUlt });
+                    const msg = document.getElementById('sim-auto-msg');
+                    msg.textContent = r.stuck ? `멈춤: ${r.stuck}` : (sim.state.ended ? '300 AV 끝' : (r.did.length ? r.did.join(' → ') : ''));
+                    renderSimView();
+                    return;
+                }
                 const btn = e.target.closest('[data-sim-act]');
                 if (!btn || btn.disabled) return;
                 const slot = parseInt(btn.dataset.slot);
@@ -2778,6 +2801,8 @@
                     renderSimulatorTabUI();   // 설정이 바뀌면 처음부터 다시
                 } else if (t.id === 'sim-log-all') {
                     renderSimLog();
+                } else if (t.id === 'sim-auto-ult') {
+                    simSettings.autoUlt = t.checked;
                 } else if (t.name === 'enemy-count') {
                     simSettings.enemyCount = parseInt(t.value) || 1;
                     renderSimulatorTabUI();
