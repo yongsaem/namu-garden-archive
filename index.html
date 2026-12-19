@@ -168,6 +168,19 @@
             line-height: 1.6;
         }
         #toggle-detail-stats { cursor: pointer; width: 15px; height: 15px; }
+        /* 역산: 최종 스탯을 입력하면 부옵을 채움 */
+        #rev-toggle { font-size: 12px; padding: 3px 9px; border-radius: 6px; border: 1px solid #4a5568; background: #2d3748; color: #e2e8f0; cursor: pointer; white-space: nowrap; }
+        #rev-toggle.on { background: #b7791f; border-color: #d69e2e; color: #fff; }
+        .rev-input { width: 84px; padding: 2px 6px; font-size: 14px; text-align: right; border-radius: 4px; border: 1px solid #4a5568; background: #1a202c; color: #fbd38d; font-weight: bold; }
+        .rev-input::placeholder { color: #63b3ed; font-weight: bold; opacity: 0.85; }
+        .rev-actions { display: flex; gap: 8px; margin-top: 10px; }
+        .rev-actions button { flex: 1; padding: 6px 0; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: bold; }
+        #rev-apply { background: #d69e2e; color: #1a202c; }
+        #rev-cancel { background: #4a5568; color: #e2e8f0; }
+        .rev-help { font-size: 12px; color: #a0aec0; line-height: 1.5; margin: 4px 0 6px; }
+        #rev-note:empty { display: none; }
+        #rev-note { font-size: 12px; line-height: 1.55; padding: 8px 10px; margin: 6px 0 4px; border-radius: 6px; background: rgba(214, 158, 46, 0.12); border: 1px solid rgba(214, 158, 46, 0.45); color: #f6e05e; }
+        #rev-note .bad { color: #fc8181; }
         #stat-panel .panel-head label { white-space: nowrap; flex: none; margin-top: 2px !important; }
 
         /* 오른쪽: 유물 옵션 (화면 높이에 맞춰 안에서 스크롤) */
@@ -731,10 +744,14 @@
         <div id="stat-panel" style="display: none;">
             <div class="panel-head">
                 <h3 class="panel-title">📊 최종 스탯 <br><span class="panel-sub">마우스를 올리면 기본·추가 수치</span></h3>
-                <label style="font-size: 13px; color: #ddd; cursor: pointer; display: flex; align-items: center; gap: 5px; margin-top: 5px;">
-                    <input type="checkbox" id="toggle-detail-stats" style="cursor: pointer; width: 16px; height: 16px;"> 상세 보기
-                </label>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none;">
+                    <label style="font-size: 13px; color: #ddd; cursor: pointer; display: flex; align-items: center; gap: 5px; margin-top: 5px;">
+                        <input type="checkbox" id="toggle-detail-stats" style="cursor: pointer; width: 16px; height: 16px;"> 상세 보기
+                    </label>
+                    <button id="rev-toggle" type="button" title="원하는 최종 스탯을 넣으면 유물 부옵을 계산해서 채워요">🔁 역산용</button>
+                </div>
             </div>
+            <div id="rev-note"></div>
             <div id="stat-list"></div>
         </div>
 
@@ -1334,9 +1351,10 @@
         document.addEventListener('change', e => { if (e.target.closest && e.target.closest('#relic-edit-area')) renderRelicPanel(); });
         renderRelicPanel();
 
-        function calculateAndShowStats() {
-            if (typeof renderRelicPanel === 'function') renderRelicPanel();
-            if (!selectedOptions.character) return; 
+        // opts.dryRun: 화면은 건드리지 않고 계산 결과만 돌려줌 / opts.subs: 부옵을 화면 대신 이 목록으로 계산 [{type, value}]
+        function calculateAndShowStats(opts = {}) {
+            if (!opts.dryRun && typeof renderRelicPanel === 'function') renderRelicPanel();
+            if (!selectedOptions.character) return null; 
 
             const findInDB = (db, targetName) => {
                 if (!targetName || !db) return null;
@@ -1467,7 +1485,8 @@
                 ];
                 currentMains.forEach(opt => addStat(opt.type, opt.value));
 
-                document.querySelectorAll('.substat-wrapper').forEach(wrapper => {
+                if (opts.subs) opts.subs.forEach(x => addStat(x.type, x.value));
+                else document.querySelectorAll('#relic-edit-area .substat-wrapper').forEach(wrapper => {
                     const type = wrapper.querySelector('.sub-type-select').value;
                     if (type !== "선택안함") {
                         let totalVal = parseFloat(wrapper.querySelector('.sub-val-select').value) || 0;
@@ -1530,6 +1549,8 @@
             totalStats["방어력"] = baseDEF * (1 + (relicPercent["방어력%"] / 100)) + relicFlat["방어력"];
             totalStats["속도"] = baseSPD * (1 + (relicPercent["속도%"] / 100)) + relicFlat["속도"]; 
 
+            if (opts.dryRun) return { totals: { ...totalStats }, base: { "체력": baseHP, "공격력": baseATK, "방어력": baseDEF }, relicReady: currentStep >= 10 };
+
             // 5번 탭 연동용으로 현재 탭의 최종 스탯 저장 (all = 계산된 스탯 전체, 나머지는 자주 쓰는 값)
             const allStats = {};
             Object.entries(totalStats).forEach(([k, v]) => { if (typeof v === 'number' && Number.isFinite(v)) allStats[k] = Math.round(v * 10) / 10; });
@@ -1583,6 +1604,18 @@
                     
                     const displayKey = key.includes("피해 보너스") ? key.replace("보너스", "증가") : key.replace("%", "");
 
+ 
+                    if (revMode && REV_STATS.includes(key)) {
+                        const ph = isPercent ? roundedVal : Math.floor(roundedVal);
+                        const v = revTargets[key] !== undefined ? revTargets[key] : '';
+                        statListEl.innerHTML += `
+                            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 5px 0; align-items: center;">
+                                <span style="color: #ccc;">${displayKey}</span>
+                                <span><input class="rev-input" type="number" step="${isPercent ? '0.1' : '1'}" data-rev="${key}" placeholder="${ph}" value="${v}"> <span style="color:#718096; font-size:12px;">${isPercent ? '%' : '&nbsp;&nbsp;'}</span></span>
+                            </div>
+                        `;
+                        return;
+                    }
                     if (isDetailMode) {
                         const detailInline = (addV > 0) 
                             ? `<div style="font-size: 12px; line-height: 1.2; margin-top: 2px;"><span style="color:#ffd700;">${tipBase}</span> <span style="color:#ffffff;">+ ${tipAdd}</span></div>` 
@@ -1612,7 +1645,257 @@
                     }
                 }
             });
+            if (revMode) {
+                statListEl.insertAdjacentHTML('afterbegin', `<div class="rev-help">채우고 싶은 스탯만 입력하세요. 비워 둔 칸은 지금 수치(칸 안의 흐린 숫자) 그대로 유지돼요. 부옵 줄은 전부 새로 계산해서 채워요.</div>`);
+                statListEl.insertAdjacentHTML('beforeend', `<div class="rev-actions"><button id="rev-apply" type="button">부옵 채우기</button><button id="rev-cancel" type="button">취소</button></div>`);
+            }
         }
+
+        // ==========================================
+        // ★ 역산: 원하는 최종 스탯 → 유물 부옵
+        //  - 비워 둔 스탯은 지금 수치 유지
+        //  - 부옵 4줄 + 강화 5회(4옵 시작)로 채우고, 주옵과 같은 부옵은 넣지 않음
+        //  - 한 줄 값은 하/중/상 중에서 목표에 가장 가깝게 (목표 이상 우선)
+        // ==========================================
+        const REV_STATS = ["체력", "공격력", "방어력", "속도", "치명타 확률", "치명타 피해", "격파 특수효과", "효과 명중", "효과 저항"];
+        let revMode = false;
+        let revTargets = {};
+        const revIsPct = k => k !== "체력" && k !== "공격력" && k !== "방어력" && k !== "속도";
+        const revShown = (k, v) => revIsPct(k) ? Math.round(v * 10) / 10 : Math.floor(v + 1e-9);
+
+        // 값 X를 만드는 줄 값 목록 (하/중/상) — 목표 이상 중 가장 작은 합, 없으면 가장 가까운 합
+        function revRolls(type, X) {
+            const t = userSubstatValues[type];
+            if (!t || X <= 1e-9) return [];
+            const eps = revIsPct(type) || type === '속도' ? 0.05 : 0.5;
+            let best = null;
+            const nMin = Math.max(1, Math.ceil((X - eps) / t[2] - 1e-9));
+            for (let n = nMin; n <= nMin + 3; n++) {
+                for (let hi = 0; hi <= n; hi++) for (let mid = 0; mid + hi <= n; mid++) {
+                    const lo = n - hi - mid;
+                    const sum = lo * t[0] + mid * t[1] + hi * t[2];
+                    const ok = sum >= X - eps;
+                    const score = ok ? (sum - X) : 1e6 + (X - sum);
+                    if (!best || score < best.score - 1e-9 || (Math.abs(score - best.score) < 1e-9 && n < best.n)) best = { score, n, lo, mid, hi, sum };
+                }
+                if (best && best.score < 1e6 && n >= nMin + 1) break;
+            }
+            if (!best) return [];
+            return [...Array(best.hi).fill(t[2]), ...Array(best.mid).fill(t[1]), ...Array(best.lo).fill(t[0])];
+        }
+
+        // 각 부옵 종류별 필요량 → 줄 값 목록
+        function revPlanRolls(need) {
+            const plan = {};
+            Object.entries(need).forEach(([type, X]) => { const r = revRolls(type, X); if (r.length) plan[type] = r; });
+            return plan;
+        }
+
+        // 줄 값 목록을 6부위에 배치. 실패한 줄 수는 short 로
+        // 여러 순서·방식으로 배치해 보고 가장 나은 것: 유지할 스탯 부족이 적고 → 전체 부족이 적은 것
+        function revDistributeBest(plan, keepFirst) {
+            const entries = Object.entries(plan);
+            const desc = (a, b) => b[1].length - a[1].length;
+            const orders = [
+                entries.slice().sort(desc),
+                entries.slice().sort((a, b) => (keepFirst.includes(b[0]) - keepFirst.includes(a[0])) || desc(a, b)),
+                entries.slice().sort((a, b) => a[1].length - b[1].length),
+            ];
+            let best = null;
+            orders.forEach(o => [revDistribute, revDistributeSpread].forEach(fn => {
+                const r = fn(Object.fromEntries(o));
+                const keepShort = Object.entries(r.short).filter(([t]) => keepFirst.includes(t)).reduce((x, [, n]) => x + n, 0);
+                const allShort = Object.values(r.short).reduce((x, n) => x + n, 0);
+                const score = keepShort * 1000 + allShort;
+                if (!best || score < best.score) best = { ...r, score };
+            }));
+            return best;
+        }
+
+        // 펼쳐 놓기: 먼저 줄(첫 수치)을 여러 부위에 깔고, 남은 횟수를 강화로 나눔
+        function revDistributeSpread(plan) {
+            const pieces = relicBoxes().map(box => {
+                const fixed = box.dataset.fixedMain;
+                const sel = box.querySelector('.main-stat-select');
+                return { box, main: fixed || (sel ? sel.value : ''), lines: [], up: 5 };
+            });
+            const short = {};
+            const order = Object.keys(plan);
+            const left = {};
+            order.forEach(type => {
+                const vals = plan[type].slice();
+                const cand = pieces.filter(p => p.lines.length < 4 && p.main !== type);
+                cand.sort((a, b) => a.lines.length - b.lines.length);
+                const n = Math.min(vals.length, cand.length);
+                for (let i = 0; i < n; i++) cand[i].lines.push({ type, vals: [vals.shift()] });
+                left[type] = vals;
+            });
+            order.forEach(type => {
+                const vals = left[type];
+                pieces.filter(p => p.lines.some(l => l.type === type)).sort((a, b) => b.up - a.up).forEach(p => {
+                    const l = p.lines.find(x => x.type === type);
+                    while (vals.length && p.up > 0 && l.vals.length < 6) { l.vals.push(vals.shift()); p.up--; }
+                });
+                if (vals.length) short[type] = vals.length;
+            });
+            return { pieces, short };
+        }
+
+        function revDistribute(plan) {
+            const boxes = relicBoxes();
+            const pieces = boxes.map(box => {
+                const fixed = box.dataset.fixedMain;
+                const sel = box.querySelector('.main-stat-select');
+                return { box, main: fixed || (sel ? sel.value : ''), lines: [], up: 5 };
+            });
+            const short = {};
+            Object.entries(plan).forEach(([type, vals]) => {
+                let rest = vals.slice();
+                while (rest.length) {
+                    const cand = pieces.filter(p => p.lines.length < 4 && p.main !== type && !p.lines.some(l => l.type === type));
+                    if (!cand.length) { short[type] = (short[type] || 0) + rest.length; break; }
+                    cand.sort((a, b) => b.up - a.up || a.lines.length - b.lines.length);
+                    const p = cand[0];
+                    const take = Math.min(rest.length, 1 + p.up);
+                    p.lines.push({ type, vals: rest.slice(0, take) });
+                    p.up -= take - 1;
+                    rest = rest.slice(take);
+                }
+            });
+            return { pieces, short };
+        }
+
+        function revSubsFromPieces(pieces) {
+            const out = [];
+            pieces.forEach(p => p.lines.forEach(l => out.push({ type: l.type, value: l.vals.reduce((a, b) => a + b, 0) })));
+            return out;
+        }
+
+        // 계획을 화면의 부옵 칸에 써 넣기
+        function revWrite(pieces) {
+            pieces.forEach(p => {
+                const box = p.box;
+                const chk = box.querySelector('.four-line-chk');
+                if (chk) chk.checked = true;
+                const wrappers = Array.from(box.querySelectorAll('.substat-wrapper'));
+                // 먼저 강화 횟수를 0으로 (안 그러면 refreshSelectStates 가 나중에 change 를 다시 보내서 값이 바뀜)
+                wrappers.forEach(w => {
+                    w.querySelector('.sub-type-select').value = '선택안함';
+                    const u = w.querySelector('.sub-up-select'); u.innerHTML = '<option value="0">+0</option>'; u.value = '0';
+                    w.querySelector('.substat-upgrades-container').innerHTML = '';
+                });
+                refreshSelectStates(box);
+                wrappers.forEach((w, i) => {
+                    const l = p.lines[i];
+                    const typeSel = w.querySelector('.sub-type-select');
+                    const valSel = w.querySelector('.sub-val-select');
+                    const upSel = w.querySelector('.sub-up-select');
+                    const upBox = w.querySelector('.substat-upgrades-container');
+                    if (!l) {
+                        typeSel.value = '선택안함';
+                        valSel.innerHTML = '<option value="0">-</option>';
+                        upSel.innerHTML = '<option value="0">+0</option>'; upSel.value = '0';
+                        upBox.innerHTML = '';
+                        return;
+                    }
+                    if (![...typeSel.options].some(o => o.value === l.type)) typeSel.add(new Option(l.type, l.type));
+                    typeSel.value = l.type;
+                    const tiers = userSubstatValues[l.type];
+                    const opt = tiers.map(v => `<option value="${v}">${v}</option>`).join('');
+                    valSel.innerHTML = opt; valSel.value = String(l.vals[0]);
+                    const ups = l.vals.length - 1;
+                    upSel.innerHTML = Array.from({ length: 6 }, (_, k) => `<option value="${k}">+${k}</option>`).join('');
+                    upSel.value = String(ups);
+                    upBox.innerHTML = l.vals.slice(1).map(() => `<select class="sub-upgrade-val" style="width: 45px; flex: none; padding: 0 2px; font-size: 11px; background-color: #ffd700; border-radius: 2px; border: 1px solid #ccaa00; color: #000; height: 20px; box-sizing: border-box;">${opt}</select>`).join('');
+                    upBox.querySelectorAll('.sub-upgrade-val').forEach((sel, k) => { sel.value = String(l.vals[k + 1]); });
+                });
+                refreshSelectStates(box);
+                const counter = box.querySelector('.upgrade-counter');
+                if (counter) { const used = p.lines.reduce((a, l) => a + l.vals.length - 1, 0); counter.innerText = `${5 - used}회 남음`; counter.style.color = '#aaa'; }
+            });
+        }
+
+        function revSolve() {
+            const now = calculateAndShowStats({ dryRun: true });
+            if (!now) return { error: '캐릭터를 먼저 골라주세요.' };
+            if (!now.relicReady) return { error: '유물 세트·차원 장신구·주옵까지 고른 뒤에 쓸 수 있어요.' };
+            const zero = calculateAndShowStats({ dryRun: true, subs: [] });
+            const T = {};
+            REV_STATS.forEach(k => {
+                const raw = revTargets[k];
+                T[k] = (raw !== undefined && raw !== '' && !isNaN(parseFloat(raw))) ? parseFloat(raw) : revShown(k, now.totals[k] || 0);
+            });
+            // 필요량 (부옵 종류 기준). 체력·공격력·방어력은 % 부옵으로, 남는 작은 차이는 고정 부옵으로
+            const needFor = (adj) => {
+                const need = {};
+                ['속도', '치명타 확률', '치명타 피해', '격파 특수효과', '효과 명중', '효과 저항'].forEach(k => { need[k] = T[k] - (zero.totals[k] || 0) + (adj[k] || 0); });
+                ['체력', '공격력', '방어력'].forEach(k => {
+                    const gap = T[k] - (zero.totals[k] || 0) + (adj[k] || 0);
+                    if (gap <= 0) return;
+                    const base = zero.base[k] || 1;
+                    const pctStep = userSubstatValues[k + '%'][0] * base / 100;
+                    if (gap < pctStep * 0.75) { need[k] = gap; return; }   // % 한 줄보다 작으면 고정 부옵으로
+                    need[k + '%'] = gap / base * 100;
+                });
+                return need;
+            };
+            let adj = {}, result = null;
+            for (let it = 0; it < 4; it++) {
+                const plan = revPlanRolls(needFor(adj));
+                // 비워 둔 스탯(유지)에 해당하는 부옵 종류
+                const keep = REV_STATS.filter(k => revTargets[k] === undefined || revTargets[k] === '').flatMap(k => ['체력', '공격력', '방어력'].includes(k) ? [k, k + '%'] : [k]);
+                const dist = revDistributeBest(plan, keep);
+                const got = calculateAndShowStats({ dryRun: true, subs: revSubsFromPieces(dist.pieces) });
+                result = { T, dist, got: got.totals };
+                // 다른 스탯에 따라 붙는 버프(광추·유물) 때문에 어긋나면 그만큼 보정해서 다시
+                let off = false;
+                REV_STATS.forEach(k => {
+                    const diff = T[k] - revShown(k, got.totals[k] || 0);
+                    const tol = revIsPct(k) ? 0.05 : 0.5;
+                    if (diff > tol) { adj[k] = (adj[k] || 0) + diff; off = true; }
+                });
+                if (!off || Object.keys(dist.short).length) break;
+            }
+            return result;
+        }
+
+        function revApply() {
+            const r = revSolve();
+            const note = document.getElementById('rev-note');
+            if (r.error) { note.innerHTML = `<span class="bad">${r.error}</span>`; return; }
+            revWrite(r.dist.pieces);
+            revMode = false;
+            document.getElementById('rev-toggle').classList.remove('on');
+            calculateAndShowStats();
+            saveToLocalStorage();
+            const now = calculateAndShowStats({ dryRun: true }).totals;
+            const lines = [];
+            REV_STATS.forEach(k => {
+                if (revTargets[k] === undefined || revTargets[k] === '') return;
+                const want = r.T[k], got = revShown(k, now[k] || 0);
+                const unit = revIsPct(k) ? '%' : '';
+                const miss = got + (revIsPct(k) ? 0.05 : 0.5) < want;
+                lines.push(`${miss ? '<span class="bad">' : ''}${k} 목표 ${want}${unit} → ${got}${unit}${miss ? ` (부족 ${Math.round((want - got) * 10) / 10}${unit})</span>` : ''}`);
+            });
+            const shortTxt = Object.entries(r.dist.short).map(([t, n]) => `${t} ${n}회분`).join(', ');
+            const used = r.dist.pieces.reduce((a, p) => a + p.lines.reduce((b, l) => b + l.vals.length, 0), 0);
+            note.innerHTML = `🔁 역산 완료 · 부옵 수치 ${used}회 사용 (최대 54회 = 부위당 4줄 + 강화 5회)<br>${lines.join('<br>') || '입력한 목표가 없어 지금 수치를 그대로 다시 채웠어요.'}${shortTxt ? `<br><span class="bad">자리가 모자라 못 넣은 양: ${shortTxt} (부위당 같은 부옵 1줄, 주옵과 같은 부옵 불가)</span>` : ''}`;
+        }
+
+        document.getElementById('rev-toggle').addEventListener('click', () => {
+            revMode = !revMode;
+            document.getElementById('rev-toggle').classList.toggle('on', revMode);
+            if (revMode) { revTargets = {}; document.getElementById('rev-note').innerHTML = ''; }
+            calculateAndShowStats();
+        });
+        document.getElementById('stat-list').addEventListener('input', e => {
+            const k = e.target && e.target.dataset && e.target.dataset.rev;
+            if (k) revTargets[k] = e.target.value;
+        });
+        document.getElementById('stat-list').addEventListener('click', e => {
+            if (e.target.id === 'rev-apply') revApply();
+            if (e.target.id === 'rev-cancel') { revMode = false; revTargets = {}; document.getElementById('rev-toggle').classList.remove('on'); calculateAndShowStats(); }
+        });
 
         // ==========================================
         // ★ 1~4번 탭: 스탯·유물 패널을 선택창(없으면 선택 경로) 바로 아래에 배치
