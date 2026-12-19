@@ -4,13 +4,13 @@
 // - 보스는 행동하지 않는 기준, 300 AV까지 진행
 // - 캐릭터별 강화 상태/자원은 sim/mechanics.js 에서 처리
 // ==========================================
-import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js?v=20261220b';
-import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js?v=20261220b';
-import { BASE_AGGRO } from './aggro.js?v=20261220b';
-import { TOUGHNESS } from './toughness.js?v=20261220b';
-import { buildGear } from './gear.js?v=20261220b';
-import { MECHANICS } from './mechanics.js?v=20261220b';
-import { EXTRAS } from './extras.js?v=20261220b';
+import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js?v=20261220i';
+import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js?v=20261220i';
+import { BASE_AGGRO } from './aggro.js?v=20261220i';
+import { TOUGHNESS } from './toughness.js?v=20261220i';
+import { buildGear } from './gear.js?v=20261220i';
+import { MECHANICS } from './mechanics.js?v=20261220i';
+import { EXTRAS } from './extras.js?v=20261220i';
 
 export const AV_LIMIT = 300;
 // 진행 라운드: 0라운드만 = 300 AV / 2라운드까지 = 0라 300 + 1라 100 + 2라 100 = 500 AV
@@ -109,7 +109,8 @@ export function buildUnit(slot, charData, tab, gearData = null) {
 
     // 고유 메커니즘(mechanics.js) → 없으면 가벼운 개별 규칙(generic.js)
     const mech = MECHANICS[charData.name] || GENERIC[charData.name] || null;
-    const manualActions = MECHANICS[charData.name] ? [] : actions.filter(a => TURN_ACTION_RE.test(a));
+    // 강화 행동을 규칙이 자동으로 바꿔 주는 캐릭터(고유 메커니즘, 또는 resolve가 있는 개별 규칙: 스파키)는 수동 버튼 없음
+    const manualActions = (MECHANICS[charData.name] || (mech && mech.resolve)) ? [] : actions.filter(a => TURN_ACTION_RE.test(a));
 
     // 바운스 전투 스킬: 에너지 표의 값은 '피해 1회당' → 5회(+성혼 추가 횟수)를 곱한다
     const reader0 = makeCombatReader(charData.combat, eidolon);
@@ -476,13 +477,14 @@ export class ActionSim {
                 if (e.op === 'startAdvance') {
                     u.av = Math.max(0, u.av - (10000 / u.spd) * (e.n / 100));
                 } else if (e.op === 'startEnergy') {
-                    this.gainEnergy(ui, e.n);
+                    // 비술 에너지(정운·스파클·경류·아젠티·로빈 등)는 에너지 회복효율 영향 없음 (붕스 위키 Energy 문서 목록, 정운 비술 문서 Gameplay Notes)
+                    this.gainEnergy(ui, e.n, { fixed: e.gate === 'technique' });
                 } else if (e.op === 'startEnergyFloor') {
                     this.setEnergyFloor(ui, e.n);
                 } else if (e.op === 'startSP') {
                     this.changeSP(ui, e.n);
                 } else if (e.op === 'startTeamEnergy') {
-                    s.units.forEach((_, j) => this.gainEnergy(j, e.n));
+                    s.units.forEach((_, j) => this.gainEnergy(j, e.n, { fixed: e.gate === 'technique' }));   // 파이논 비술 25: 에충 영향 없음
                 }
             });
         });
@@ -751,7 +753,8 @@ export class ActionSim {
         this.changeSP(ui, cost);
 
         const en = d.energyTable[key];
-        if (en) this.gainEnergy(ui, en.pctOfMax ? d.maxEnergy * en.n / 100 : en.n, { fixed: en.pctOfMax });
+        // 행동 에너지: 최대치 비례이거나 DB에 '<행동>EnergyFixed'(예: Mar.7th·수렵 강화 일반 공격)가 있으면 고정 (에충 영향 없음)
+        if (en) this.gainEnergy(ui, en.pctOfMax ? d.maxEnergy * en.n / 100 : en.n, { fixed: en.pctOfMax || d.has(`${key}EnergyFixed`) });
 
         // 강화 버전도 일반 공격/전투 스킬 횟수에 포함하고, 강화 횟수는 따로 센다
         if (/^(basic|enhancedBasic\d*)$/.test(key)) u.counts.basic++;

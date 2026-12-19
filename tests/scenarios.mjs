@@ -290,6 +290,58 @@ check('2라운드 설정: 0라 300 + 1라 100 + 2라 100 = 500 AV, 라운드별 
     return (ok && s0.avLimit === 300) || JSON.stringify({ lim: s.avLimit, t: s.state.t, rounds: u.counts.rounds, turns: u.counts.turns, stuck: r.stuck });
 });
 
+check('에너지 회복효율: 일반 에너지에는 곱하고, 고정 에너지(정운 필살기·거울 속 지난날의 나 등)에는 안 곱함', () => {
+    const s = makeSim([['반디', 130], ['링스', 100]], { toughness: 1200 });
+    s.defs[0].err = 124.4;
+    const u = s.state.units[0];
+    let e = u.energy; s.gainEnergy(0, 20); const a = u.energy - e;
+    e = u.energy; s.gainEnergy(0, 20, { fixed: true }); const b = u.energy - e;
+    return (Math.abs(a - 24.88) < 1e-6 && b === 20) || JSON.stringify({ a, b });
+});
+
+check('고정 에너지: 더 헤르타 행적(명중 1기당 3)·펄 행적(90)은 에충을 안 곱함', () => {
+    let s = makeSim([['더 헤르타', 130], ['링스', 100]], { toughness: 1200, enemyCount: 5 });
+    s.defs[0].err = 150;
+    while (s.state.current !== 0) s.act(s.state.current, 'basic');
+    let e = s.state.units[0].energy; s.act(0, 'skill');
+    const herta = s.state.units[0].energy - e;   // 30×1.5 + 3×3(확산 3기) = 54
+    s = makeSim([['펄', 130], ['개척자·환락', 120]], { toughness: 1200 });
+    s.defs[0].err = 150;
+    s.state.units[1].energy = s.defs[1].maxEnergy; e = s.state.units[0].energy;
+    s.ult(1);
+    const pearl = s.state.units[0].energy - e;
+    return (Math.abs(herta - 54) < 1e-6 && pearl === 90) || JSON.stringify({ herta, pearl });
+});
+
+check('비술 에너지는 에충 영향 없음 (정운 비술 50 등)', () => {
+    const s = makeSim([['정운', 130], ['링스', 100]], { toughness: 1200 });
+    const tech = s.defs[0].effects.find(e => e.op === 'startEnergy');
+    // 백로 E1: 비술 [생명의 가호] 2턴이 끝나면 HP 가득인 아군 에너지 8 (고정)
+    const b = makeSim([['백로', 120, { e: 'E1' }], ['링스', 100]], { toughness: 1200 });
+    for (let k = 0; k < 8; k++) b.act(b.state.current, 'basic');
+    const bailu = b.state.log.filter(x => /백로 E1/.test(x.text)).length;
+    return (tech && tech.gate === 'technique' && bailu >= 2) || JSON.stringify({ tech, bailu });
+});
+
+check('키레네 계승자 효과: 아글라이아 = 에너지 70(고정) + 의상공 속도 스택 최대, 히실렌스 = 에너지 60(고정)', () => {
+    const s = makeSim([['키레네', 130], ['아글라이아', 120], ['히실렌스', 110], ['링스', 100]], { toughness: 1200 });
+    const mech = s.defs[0].mech;
+    mech.ultModeAct(s, 0, 'memoSkill2:1'); mech.ultModeAct(s, 0, 'memoSkill2:2');
+    const pe = s.state.units[0].m.pendingEnergy;
+    const ok = pe[1] && pe[1].n === 70 && pe[1].fixed && pe[2] && pe[2].n === 60 && pe[2].fixed && s.state.units[1].m.stacks > 1;
+    return ok || JSON.stringify({ pe, stacks: s.state.units[1].m.stacks });
+});
+
+check('키레네 [「천공」에 바치는 시]: 히아킨 에너지 E0 24 / E3 26.4 (고정)', () => {
+    const got = ['E0', 'E3'].map(e => {
+        const s = makeSim([['키레네', 130, { e }], ['히아킨', 120]], { toughness: 1200 });
+        const before = s.state.units[1].energy;
+        s.defs[0].mech.ultModeAct(s, 0, 'memoSkill2:1');
+        return +(s.state.units[1].energy - before).toFixed(1);
+    });
+    return (got[0] === 24 && got[1] === 26.4) || JSON.stringify(got);
+});
+
 check('300 AV를 넘지 않음', () => {
     const sim = makeSim([['스파클', 160], ['제레', 150], ['브로냐', 145], ['링스', 140]]);
     auto(sim, 300);

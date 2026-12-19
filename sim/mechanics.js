@@ -12,7 +12,7 @@
 //  altSP() / payAltSP(need) : 전투 스킬 포인트 대체 자원, status() → 카드에 표시할 글
 // ==========================================
 
-import { ascVal } from './ascension.js?v=20261220b';
+import { ascVal } from './ascension.js?v=20261220i';
 
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];
@@ -25,6 +25,25 @@ function targetUnit(sim, ui) {
     let t = d.target !== null ? sim.unitIndexBySlot(d.target) : -1;
     if (t < 0 || t === ui) t = sim.defs.findIndex((_, i) => i !== ui);
     return t;
+}
+
+// 후크 연소: 적의 보이지 않는 턴 번호로 남은 턴 계산
+function hookBurnLeft(sim, ui) {
+    const m = M(sim, ui);
+    if (!m.burnUntil) return 0;
+    sim.settleEnemy(0);
+    const en = sim.state.enemies[0];
+    return Math.max(0, m.burnUntil - ((en && en.turnNo) || 0));
+}
+function hookBurn(sim, ui, turns) {
+    sim.settleEnemy(0);
+    const en = sim.state.enemies[0];
+    M(sim, ui).burnUntil = ((en && en.turnNo) || 0) + turns;
+}
+function hookTalentEnergy(sim, ui, key) {
+    const d = D(sim, ui);
+    if (d.targetType(key) === 'none' || hookBurnLeft(sim, ui) <= 0) return;
+    sim.gainEnergy(ui, d.c('talentExtraEnergy', 5), { fixed: true });
 }
 
 export const MECHANICS = {
@@ -242,17 +261,26 @@ export const MECHANICS = {
     },
 
     // ---------- 후크: 필살기 → 다음 전투 스킬 강화, 행동 게이지 20% ----------
+    //  특성: 연소 상태의 적을 공격하면 에너지 5 추가 (고정, 에충 영향 없음 — 위키 Energy 문서)
+    //    연소: 비술 3턴 / 전투 스킬·강화 전투 스킬 2턴(E2 +1), 적 턴마다 1 감소 (적은 행동하지 않으므로 보이지 않는 적 턴 기준)
     "후크": {
         handles: ["passive3UltimateExtraEnergy"],   // 공통 규칙(generic.js)에서 다시 처리하지 않도록
         resolve(sim, ui, slot) { return (slot === 'skill' && M(sim, ui).enh > 0) ? { key: 'enhancedSkill' } : { key: slot }; },
+        battleStart(sim, ui) { const d = D(sim, ui); if (d.useTech) hookBurn(sim, ui, d.c('techniqueBurnDuration', 3)); },
+        beforeAction(sim, ui, key) { hookTalentEnergy(sim, ui, key); },
         afterUlt(sim, ui) {
             const d = D(sim, ui);
+            hookTalentEnergy(sim, ui, 'ultimate');   // 필살기도 공격 (에너지 소모 후 회복)
             M(sim, ui).enh = 1;
             sim.gainEnergy(ui, d.c('passive3UltimateExtraEnergy', 5));
             sim.advance(ui, d.c('passive3UltimateSelfAdvance', 20));
         },
-        afterAction(sim, ui, key) { if (key === 'enhancedSkill') M(sim, ui).enh = 0; },
-        status(sim, ui) { return M(sim, ui).enh > 0 ? '다음 전투 스킬 강화' : ''; },
+        afterAction(sim, ui, key) {
+            const d = D(sim, ui);
+            if (key === 'enhancedSkill') M(sim, ui).enh = 0;
+            if (key === 'skill' || key === 'enhancedSkill') hookBurn(sim, ui, d.c('burnDuration', 2) + d.c('e2SkillBurnExtend', 0));
+        },
+        status(sim, ui) { const m = M(sim, ui); return [m.enh > 0 ? '다음 전투 스킬 강화' : '', hookBurnLeft(sim, ui) > 0 ? `연소 ${hookBurnLeft(sim, ui)}턴` : ''].filter(Boolean).join(' · '); },
     },
 
     // ---------- 개척자·보존: [불타는 의지] 4스택 → 일반 공격 강화, 필살기 후 1회 무료 ----------
@@ -968,7 +996,7 @@ export const MECHANICS = {
             // 아글라이아·히실렌스 전용 효과: 다음 공격 후 에너지 회복 (1회)
             const m = M(sim, ui);
             const e = m.pendingEnergy[who];
-            if (e) { delete m.pendingEnergy[who]; sim.gainEnergy(who, e); }
+            if (e) { delete m.pendingEnergy[who]; if (typeof e === 'object') sim.gainEnergy(who, e.n, { fixed: !!e.fixed }); else sim.gainEnergy(who, e); }
         },
         ultReady(sim, ui) {
             const d = D(sim, ui);
@@ -1244,7 +1272,7 @@ export const MECHANICS = {
                 m.stacks = Math.min(m.stacks, d.c('passive2KeepSpeedStacks', 1));
                 m.seam = false;
                 sim.clearSpeedMod(ui, 'supreme');
-                sim.gainEnergy(ui, d.c('memoTalent3DisappearEnergy', 20));
+                sim.gainEnergy(ui, d.c('memoTalent3DisappearEnergy', 20), { fixed: true });   // 에충 영향 없음 (위키 Energy 문서)
                 sim.log('의상공 퇴장');
             }
         },
@@ -1770,9 +1798,15 @@ function applyCyreneHeir(sim, ui, j) {
     m.heirs[name] = true;
     const tm = sim.state.units[j].m;
     switch (name) {
-        case '아글라이아': m.pendingEnergy[j] = 70; tm.stacks = servantMaxStacks(sim.defs[j]); updateServantSpeed(sim, j); break;
-        case '히실렌스': m.pendingEnergy[j] = 60; break;
-        case '히아킨': sim.gainEnergy(j, 24); break;
+        case '아글라이아': m.pendingEnergy[j] = { n: D(sim, ui).c('memoSkill4EnergyRestore', 70), fixed: true }; tm.stacks = servantMaxStacks(sim.defs[j]); updateServantSpeed(sim, j); break;   // [「낭만」에 바치는 시] 에너지 70: 에충 영향 없음 (위키 Energy 문서)
+        case '히실렌스': m.pendingEnergy[j] = { n: D(sim, ui).c('memoSkill12EnergyRestore', 60), fixed: true }; break;   // [「바다」에 바치는 시] 에너지 60: 에충 영향 없음 (위키 Energy 문서)
+        case '히아킨': {
+            // [「천공」에 바치는 시] 에너지: 기억 정령 스킬 Lv.6 = 24, 키레네 E3(기억 정령 스킬 Lv.7) = 26.4 / 에충 영향 없음 (위키 Energy 문서)
+            const cd = D(sim, ui);
+            const n = cd.has('e3MemoSkill9TargetEnergyRestore') ? cd.c('e3MemoSkill9TargetEnergyRestore', 26.4) : cd.c('memoSkill9TargetEnergyRestore', 24);
+            sim.gainEnergy(j, n, { fixed: true });
+            break;
+        }
         case '아낙사': sim.changeSP(j, 1); sim.actNow(j); break;
         case '파이논': if (sim.defs[j].mech) addEmber(sim, j, 6); break;
         case '카스토리스': tm.capMult = 2; break;

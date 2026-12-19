@@ -5,7 +5,7 @@
 // - 수치는 DB combat 키에서 읽고, 없으면 게임 설명의 값
 // ==========================================
 
-import { phainonAddEmber } from './mechanics.js?v=20261220b';
+import { phainonAddEmber } from './mechanics.js?v=20261220i';
 
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];
@@ -14,6 +14,20 @@ const X = (sim, ui) => { const m = sim.state.units[ui].m; return m.__x || (m.__x
 const alive = sim => sim.defs.map((_, j) => j).filter(j => !U(sim, j).departed);
 const hasEnergyBar = (sim, j) => sim.defs[j].maxEnergy > 0 && !sim.defs[j].uniqueResource;
 const isAttack = (sim, ui, key) => sim.defs[ui].targetType(key) !== 'none';
+// 이번 공격에서 명중한 적 수 (단일 1 / 확산 최대 3 / 전체 = 적 수)
+const hitCount = (sim, ui, key) => { const t = sim.defs[ui].targetType(key); const n = sim.enemyCount; return t === 'aoe' ? n : t === 'blast' ? Math.min(3, n) : t === 'single' || t === 'bounce' ? 1 : 0; };
+function theHertaHitEnergy(sim, ui, key) {
+    const d = D(sim, ui);
+    if (!d.has('passive1AfterAttackEnergyPerTarget') || !isAttack(sim, ui, key)) return;
+    const n = Math.min(d.c('passive1EnergyTargetCap', 5), hitCount(sim, ui, key));
+    if (n > 0) sim.gainEnergy(ui, n * d.c('passive1AfterAttackEnergyPerTarget', 3), { fixed: true });
+}
+function pearlArmP3(sim, ui) {
+    const d = D(sim, ui);
+    if (!d.has('passive3EnergyRestore')) return;
+    const t = sim.targetOf(ui);
+    X(sim, ui).p3Target = (t >= 0 && t !== ui && sim.defs[t].isElation) ? t : -1;
+}
 
 // 아군 행동이 '동료에게' 치유·실드·에너지 회복을 주는지 (스킬 설명으로 판단)
 //  target: 받는 아군. 단일 대상이면 그 행동의 대상이 target일 때만
@@ -82,12 +96,15 @@ export const EXTRAS = {
     },
 
     // 더 헤르타 E4: 파티의 「지식」 캐릭터 속도 12%
+    // 더 헤르타 행적1: 공격 후 명중한 목표 1기당 에너지 3 (고정, 에충 영향 없음), 최대 5기
     "더 헤르타": {
         battleStart(sim, ui) {
             const d = D(sim, ui);
             if (!d.has('e4EruditionSpeedPercent')) return;
             sim.defs.forEach((x, j) => { if (x.path === '지식') sim.setSpeedMod(j, 'the-herta-e4', { pct: d.c('e4EruditionSpeedPercent', 12) }); });
         },
+        afterAction(sim, ui, key) { theHertaHitEnergy(sim, ui, key); },
+        afterUlt(sim, ui, key) { theHertaHitEnergy(sim, ui, key || 'ultimate'); },
     },
 
     // 길가메시 E1: 전투 스킬 시 에너지 40 (고정) / E4: 에너지 회복효율 20%
@@ -284,7 +301,47 @@ export const EXTRAS = {
     },
 
     // 펄 행적: 아군 턴 시작마다 [훌륭한 솜씨에는 보상을] 5 (펄의 턴 사이 최대 50, 펄 턴 시작 시 초기화)
+    // 백로 [생명의 가호]: 비술(전투 시작 모든 아군 2턴)·필살기(없는 아군에게 2턴, 있으면 +1턴), 지닌 아군의 턴마다 1 감소
+    //  E1: [생명의 가호]가 끝날 때 대상 HP가 가득이면 에너지 8 (에충 영향 없음 — 위키 백로 문서 Gameplay Notes)
+    "백로": {
+        battleStart(sim, ui) {
+            const d = D(sim, ui);
+            const x = X(sim, ui);
+            x.inv = {};
+            if (d.useTech && d.has('techniqueInvigorationAll')) sim.defs.forEach((_, j) => { x.inv[j] = d.c('techniqueInvigorationDuration', 2); });
+        },
+        afterUlt(sim, ui) {
+            const d = D(sim, ui);
+            const x = X(sim, ui);
+            x.inv = x.inv || {};
+            sim.defs.forEach((_, j) => { x.inv[j] = x.inv[j] > 0 ? x.inv[j] + d.c('ultimateInvigorationExtendExisting', 1) : d.c('invigorationDuration', 2); });
+        },
+        onAnyTurnEnd(sim, ui, who) {
+            const x = X(sim, ui);
+            if (who === undefined || who < 0 || !x.inv || !(x.inv[who] > 0)) return;
+            if (--x.inv[who] > 0) return;
+            const d = D(sim, ui);
+            if (!d.has('e1InvigorationExpireEnergy')) return;
+            const u = sim.state.units[who], md = sim.defs[who];
+            const full = u.hp === undefined || u.hp === null || !md.maxHp || u.hp >= md.maxHp - 1e-6;
+            if (!full) return;
+            sim.gainEnergy(who, d.c('e1InvigorationExpireEnergy', 8), { fixed: true });
+            sim.log(`백로 E1: ${md.name} [생명의 가호] 종료 → 에너지 ${d.c('e1InvigorationExpireEnergy', 8)} (고정)`);
+        },
+    },
+
+    // 펄 행적3: 전투 진입·필살기 후 [미학의 저본]이 환락이면 → 그 아군의 다음 필살기 때 펄 에너지 90 (고정)
     "펄": {
+        battleStart(sim, ui) { pearlArmP3(sim, ui); },
+        afterUlt(sim, ui) { pearlArmP3(sim, ui); },
+        onAllyUlt(sim, ui, who) {
+            const x = X(sim, ui);
+            if (x.p3Target === undefined || x.p3Target < 0 || who !== x.p3Target) return;
+            x.p3Target = -1;
+            const n = D(sim, ui).c('passive3EnergyRestore', 90);
+            sim.gainEnergy(ui, n, { fixed: true });
+            sim.log(`펄 행적: ${sim.defs[who].name} 필살기 → 펄 에너지 ${n} (고정)`);
+        },
         onAllyTurnStart(sim, ui, who) {
             const d = D(sim, ui);
             if (!d.has('passive2AllyTurnBanger')) return;

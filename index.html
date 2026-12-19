@@ -1034,8 +1034,8 @@
         import { CharacterDB } from './DB/캐릭터/index.js';
         import { LightConeDB } from './DB/광추/index.js';
         import { RelicDB } from './DB/유물/index.js';
-        import { buildUnit, ActionSim } from './sim/engine.js?v=20261220b';
-        import { autoStep, autoRun } from './sim/auto.js?v=20261220b';   // ?v= 바꾸면 브라우저가 새 파일을 받음 (sim 파일 고칠 때마다 같이 올리기)
+        import { buildUnit, ActionSim } from './sim/engine.js?v=20261220i';
+        import { autoStep, autoRun } from './sim/auto.js?v=20261220i';   // ?v= 바꾸면 브라우저가 새 파일을 받음 (sim 파일 고칠 때마다 같이 올리기)
 
         const characterDB = Object.values(CharacterDB);
         const lightConeDB = Object.values(LightConeDB);
@@ -2661,12 +2661,14 @@
                     const enhanced = info.key !== slot;
                     const style = enhanced ? 'border-color: #d69e2e; color: #fbd38d;' : '';
                     if (info.choices) {
+                        // 자기 턴이 아니면(또는 막혀 있으면) 선택칸도 같이 꺼 둠 — 켜져 보이는 문제
+                        const choiceOn = isNow && !info.locked && info.choices.some(c => c.ok);
                         return `
                         <div style="display: flex; gap: 6px; min-width: 0;">
-                            <select class="sim-choice-select" data-slot="${idx}" data-sim-slot="${slot}" style="flex: 1; min-width: 0; padding: 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                            <select class="sim-choice-select" data-slot="${idx}" data-sim-slot="${slot}" ${choiceOn ? '' : 'disabled'} style="flex: 1; min-width: 0; padding: 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;${choiceOn ? '' : ' opacity: 0.4; cursor: not-allowed;'}${enhanced ? ' border-color: #d69e2e; color: #fbd38d;' : ''}">
                                 ${info.choices.map(c => `<option value="${c.key}" ${c.ok ? '' : 'disabled'} ${simChoice[`${idx}-${slot}`] === c.key && c.ok ? 'selected' : ''}>${c.label} (${fmtSP(c.sp)})</option>`).join('')}
                             </select>
-                            <button class="sim-action-btn" data-sim-act="${slot}" data-slot="${idx}" ${isNow ? '' : 'disabled'}>실행</button>
+                            <button class="sim-action-btn" data-sim-act="${slot}" data-slot="${idx}" ${choiceOn ? '' : 'disabled'}>실행</button>
                         </div>`;
                     }
                     const title = info.locked ? info.reason : info.label;
@@ -2675,6 +2677,19 @@
                 };
                 const ultInfo = sim.ultInfo(ui);
                 const statusText = sim.status(ui);
+                // 필살기 바: 지금 몇 찼는지 (에너지 = 필살기 소모량 기준, 고유 자원 = 필요량 기준)
+                const ultGauge = (() => {
+                    const n = v => (Math.round(v * 10) / 10).toString();
+                    if (res && (res.need || res.max)) {
+                        const need = res.need || res.max;
+                        return { pct: Math.max(0, Math.min(100, res.cur / need * 100)), text: `${res.label} ${n(res.cur)} / ${need}`, title: `${res.label} ${n(res.cur)} / ${need}` };
+                    }
+                    if (hasEnergy) {
+                        const cost = sim.ultCost(ui) || d.maxEnergy;
+                        return { pct: Math.max(0, Math.min(100, u.energy / cost * 100)), text: `${n(Math.min(u.energy, d.maxEnergy))} / ${cost}`, title: `에너지 ${n(u.energy)} / 필살기 ${cost}` };
+                    }
+                    return { pct: null, text: '', title: '' };
+                })();
 
                 // 히메코·노바 전투 지원 스킬 (파티에 히메코·노바가 있으면 모든 카드에 표시, 턴 소모)
                 const assist = sim.assistInfo(ui);
@@ -2709,7 +2724,7 @@
                 // 전용 규칙이 아직 없는 캐릭터의 강화 행동은 수동으로 고른다
                 const manualHtml = d.manualActions.length ? `
                     <div style="display: flex; gap: 6px; grid-column: span 2;">
-                        <select class="sim-manual-select" data-slot="${idx}" style="flex: 1; min-width: 0; padding: 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;">
+                        <select class="sim-manual-select" data-slot="${idx}" ${isNow ? '' : 'disabled'} style="flex: 1; min-width: 0; padding: 4px; font-size: 12px; background: #2d3748; color: #fff; border: 1px solid #555;${isNow ? '' : ' opacity: 0.4; cursor: not-allowed;'}">
                             ${d.manualActions.map(a => `<option value="${a.key}">${a.label} (${fmtSP(sim.spCost(ui, a.key))})</option>`).join('')}
                         </select>
                         <button class="sim-action-btn" data-sim-act="manual" data-slot="${idx}" ${isNow ? '' : 'disabled'}>강화 행동(수동)</button>
@@ -2756,7 +2771,7 @@
                             ${manualHtml}
                             ${assistHtml}
                             ${ultModeHtml}
-                            <button class="sim-ult-btn ${ultReady ? 'ready' : ''}" title="${ultInfo.reason}" data-sim-act="ult" data-slot="${idx}" ${ultReady ? '' : 'disabled'}>★ ${ultInfo.key !== 'ultimate' ? d.actionName(ultInfo.key) : '필살기'} ${ultReady ? '(사용 가능)' : ultInfo.locked ? '(사용 불가)' : (hasEnergy || res) ? '(충전중)' : ''}</button>
+                            <button class="sim-ult-btn ${ultReady ? 'ready' : ''}" title="${ultInfo.reason || ultGauge.title}" data-sim-act="ult" data-slot="${idx}" ${ultReady ? '' : 'disabled'} style="${!ultReady && !ultInfo.locked && ultGauge.pct !== null ? `background: linear-gradient(90deg, rgba(214, 158, 46, 0.55) ${ultGauge.pct}%, #3a2a18 ${ultGauge.pct}%); color: #f6e05e;` : ''}">★ ${ultInfo.key !== 'ultimate' ? d.actionName(ultInfo.key) : '필살기'} ${ultReady ? `(사용 가능${ultGauge.text ? ` · ${ultGauge.text}` : ''})` : ultInfo.locked ? '(사용 불가)' : ultGauge.text ? `(${ultGauge.text})` : ''}</button>
                         </div>
 
                         <div style="font-size: 11px; color: #a0aec0; text-align: right;">

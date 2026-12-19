@@ -4,7 +4,7 @@
 // - 처치/피격/격파/확률/적 디버프 조건처럼 시뮬레이터에서 일어나지 않는 조건은 넣지 않는다
 // ==========================================
 
-import { debuffChance } from './generic.js?v=20261220b';
+import { debuffChance } from './generic.js?v=20261220i';
 
 const U = (sim, ui) => sim.state.units[ui];
 const D = (sim, ui) => sim.defs[ui];
@@ -60,7 +60,8 @@ function lightConeHandlers(lc, idx) {
         if (has('battleStartEnergy')) sim.gainEnergy(ui, v.battleStartEnergy);
         if (has('waveStartEnergy')) sim.gainEnergy(ui, v.waveStartEnergy, { fixed: !!v.waveStartEnergyFixed });
         if (has('battleStartTeamEnergy')) everyone(sim).forEach(j => sim.gainEnergy(j, v.battleStartTeamEnergy));
-        if (has('waveStartTeamEnergy')) everyone(sim).forEach(j => sim.gainEnergy(j, v.waveStartTeamEnergy));
+        // 거울 속 지난날의 나: 웨이브 시작 모든 아군 에너지 — 에너지 회복효율 영향 없음 (붕스 위키 광추 문서 Gameplay Notes)
+        if (has('waveStartTeamEnergy')) everyone(sim).forEach(j => sim.gainEnergy(j, v.waveStartTeamEnergy, { fixed: true }));
         if (has('battleStartAdvance')) sim.advance(ui, v.battleStartAdvance);
         if (has('buffTeamSpdPct') && String(v.buffTrigger) === 'battleStart') everyone(sim).forEach(j => sim.setSpeedMod(j, id, { pct: v.buffTeamSpdPct, turns: v.buffDuration || 2 }));
         if (has('battleStartSpdPct')) sim.setSpeedMod(ui, id, { pct: v.battleStartSpdPct });
@@ -85,7 +86,8 @@ function lightConeHandlers(lc, idx) {
         if (has('turnStartAllyEnergy')) {
             const cand = others(sim, ui).filter(j => sim.defs[j].maxEnergy > 0 && !sim.defs[j].uniqueResource && U(sim, j).energy < sim.defs[j].maxEnergy * 0.5);
             cand.sort((a, b) => U(sim, a).energy / sim.defs[a].maxEnergy - U(sim, b).energy / sim.defs[b].maxEnergy);
-            if (cand.length) sim.gainEnergy(cand[0], v.turnStartAllyEnergy);
+            // 등가교환: 고정 수치라 장착자·받는 아군의 에너지 회복효율 영향 없음
+            if (cand.length) sim.gainEnergy(cand[0], v.turnStartAllyEnergy, { fixed: true });
         }
     };
 
@@ -127,7 +129,8 @@ function lightConeHandlers(lc, idx) {
         if (has('ultTeamAdvance')) everyone(sim).forEach(j => sim.advance(j, v.ultTeamAdvance));
         if (has('buffAdvance') && String(v.buffTrigger) === 'ultimate') s.basicsLeft = v.buffBasicCount || 2;
         if (has('condSP') && has('condUltEnergyAtLeast') && d.maxEnergy >= v.condUltEnergyAtLeast) sim.changeSP(ui, v.condSP);
-        if (has('condEnergyRestore') && has('condMaxEnergyAtLeast') && d.maxEnergy >= v.condMaxEnergyAtLeast) sim.gainEnergy(ui, v.condEnergyRestore);
+        // 보답 없는 왕관: 에너지 최대치 300 이상이면 '에너지 최대치의 10%'를 고정으로 회복 (에충 영향 없음)
+        if (has('condEnergyRestore') && has('condMaxEnergyAtLeast') && d.maxEnergy >= v.condMaxEnergyAtLeast) sim.gainEnergy(ui, d.maxEnergy * v.condEnergyRestore / 100, { fixed: true });
         if (has('condUltSP') && has('condBreakEffectAtLeast') && d.breakEffect >= v.condBreakEffectAtLeast) sim.changeSP(ui, v.condUltSP);
         if (has('implantWeaknessSP')) s.implantUsed = false;
         if (/skillOrUltOnSingleAlly/.test(String(v.trigger)) && /singleAlly/.test(String(d.raw('ultimateTarget') || ''))) singleAllyTrigger(sim, ui, v, s);
