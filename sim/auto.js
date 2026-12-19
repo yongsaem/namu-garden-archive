@@ -84,8 +84,9 @@ function doTurn(sim) {
 }
 
 // 한 번 진행: (자동 필살기면) 쓸 수 있는 필살기를 다 쓰고 → 현재 턴 캐릭터 행동 1번
+//  single: 필살기·필살기 선택·턴 행동 중 딱 하나만 하고 멈춤 (실시간 보기용)
 //  반환: { did: [설명...], stuck?: 이유 }
-export function autoStep(sim, { autoUlt = true } = {}) {
+export function autoStep(sim, { autoUlt = true, single = false } = {}) {
     const did = [];
     for (let guard = 0; guard < 40 && !sim.state.ended; guard++) {
         if (sim.state.ultMode) {
@@ -93,11 +94,12 @@ export function autoStep(sim, { autoUlt = true } = {}) {
             if (!a.length) return { did, stuck: '필살기 선택지가 없어요' };
             sim.ultModeAct(a[0].kind);
             did.push(`필살기 선택: ${a[0].label}`);
+            if (single) return { did };
             continue;
         }
         if (autoUlt) {
             const u = pickUlt(sim);
-            if (u >= 0) { sim.ult(u); did.push(`${sim.defs[u].name}: 필살기`); continue; }
+            if (u >= 0) { sim.ult(u); did.push(`${sim.defs[u].name}: 필살기`); if (single) return { did }; continue; }
         }
         const t = doTurn(sim);
         if (!t) return { did, stuck: '행동할 수 있는 버튼이 없어요' };
@@ -107,7 +109,7 @@ export function autoStep(sim, { autoUlt = true } = {}) {
     return { did };
 }
 
-// 끝(300 AV)까지 자동 진행
+// 끝(설정한 라운드의 마지막 AV)까지 자동 진행
 export function autoRun(sim, opts = {}) {
     const all = [];
     for (let k = 0; k < 400 && !sim.state.ended; k++) {

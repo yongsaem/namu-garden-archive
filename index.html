@@ -475,6 +475,19 @@
             gap: 8px;
         }
 
+        /* 자동 전투 좌우 스위치 */
+        .sim-switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 13px; color: #a0aec0; }
+        .sim-switch input { display: none; }
+        .sim-switch .track { position: relative; width: 44px; height: 22px; border-radius: 11px; background: #4a5568; transition: background 0.2s; flex: none; }
+        .sim-switch .track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left 0.2s; }
+        .sim-switch input:checked + .track { background: #38a169; }
+        .sim-switch input:checked + .track::after { left: 25px; }
+        .sim-switch.two .track, .sim-switch.two input:checked + .track { background: #2b6cb0; }
+        .sim-switch .on-txt { color: #68d391; font-weight: bold; }
+        .sim-switch.two .lbl-l, .sim-switch.two input:checked ~ .lbl-r { color: #fff; font-weight: bold; }
+        .sim-switch.two input:checked ~ .lbl-l { color: #a0aec0; font-weight: normal; }
+        .sim-auto-running .sim-action-btn[data-sim-act], .sim-auto-running #sim-undo-btn { pointer-events: none; opacity: 0.5; }
+
         .sim-action-btn {
             padding: 7px 10px;
             font-size: 13px;
@@ -898,6 +911,9 @@
                 <label style="cursor:pointer;"><input type="radio" name="enemy-count" value="3"> 3마리</label>
                 <label style="cursor:pointer;"><input type="radio" name="enemy-count" value="4"> 4마리</label>
                 <label style="cursor:pointer;"><input type="radio" name="enemy-count" value="5"> 5마리</label>
+                <strong style="color: #fc8181; margin-left: 22px;">🔁 진행 라운드:</strong>
+                <label style="cursor:pointer;" title="0라운드만 진행 (300 AV)"><input type="radio" name="sim-rounds" value="0" checked> 0라운드 (300)</label>
+                <label style="cursor:pointer;" title="0라운드 300 + 1라운드 100 + 2라운드 100 = 500 AV"><input type="radio" name="sim-rounds" value="2"> 2라운드 (500)</label>
             </div>
 
             <div class="sim-control-group">
@@ -919,14 +935,25 @@
                 <button id="sim-reset-btn" class="sim-action-btn" style="background-color: #c53030; border-color: #9b2c2c;">🔄 시뮬레이션 초기화</button>
             </div>
 
-            <div class="sim-control-group" title="게임의 자동 전투처럼 진행: 필살기는 차면 바로(치유 필살기는 아군 HP 50% 이하일 때), 전투 스킬은 SP가 있으면 사용">
+            <div class="sim-control-group" style="flex-basis: 100%; flex-wrap: wrap; gap: 14px;" title="게임의 자동 전투처럼 진행: 필살기는 차면 바로(치유 필살기는 아군 HP 50% 이하일 때), 전투 스킬은 SP가 있으면 사용">
                 <strong style="color: #a0aec0;">🤖 자동 전투:</strong>
+                <label class="sim-switch" title="켜면 자동으로 진행, 끄면 멈춤">
+                    <span>OFF</span><input type="checkbox" id="sim-auto-on"><span class="track"></span><span class="on-txt">ON</span>
+                </label>
+                <label class="sim-switch two" title="실시간: 한 행동씩 순서대로 보여 줌 / 스킵: 끝까지 바로 진행하고 기록으로 확인">
+                    <input type="checkbox" id="sim-auto-skip"><span class="lbl-l">👀 실시간</span><span class="track"></span><span class="lbl-r">⏩ 스킵</span>
+                </label>
+                <select id="sim-auto-speed" title="실시간 보기 속도" style="padding: 4px 6px; background: #2d3748; color: #fff; border: 1px solid #555; border-radius: 4px; font-size: 12px;">
+                    <option value="1200">느리게</option>
+                    <option value="600" selected>보통</option>
+                    <option value="250">빠르게</option>
+                </select>
                 <button id="sim-auto-step" class="sim-action-btn">▶ 1번 진행</button>
-                <button id="sim-auto-run" class="sim-action-btn">⏩ 끝까지</button>
-                <label style="display: inline-flex; align-items: center; gap: 5px; color: #e2e8f0; cursor: pointer; margin-left: 4px;">
+                <label style="display: inline-flex; align-items: center; gap: 5px; color: #e2e8f0; cursor: pointer;">
                     <input type="checkbox" id="sim-auto-ult" checked style="width: 15px; height: 15px; cursor: pointer;"> 자동 필살기
                 </label>
-                <span id="sim-auto-msg" style="font-size: 12px; color: #f6ad55; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;"></span>
+                <span id="sim-auto-msg" style="font-size: 12px; color: #f6ad55; max-width: 520px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: middle;"></span>
+                <button id="sim-auto-log" class="sim-action-btn" style="display: none; padding: 4px 8px; font-size: 12px;">📜 진행 내역 보기</button>
             </div>
         </div>
 
@@ -935,7 +962,7 @@
             <!-- 좌측 액션 바 (타임라인) -->
             <div class="sim-action-queue">
                 <div style="font-weight: bold; color: #ffd700; border-bottom: 1px solid #444; padding-bottom: 8px; margin-bottom: 4px; font-size: 14px;">
-                    ⏳ ACTION ORDER (300 AV)
+                    ⏳ ACTION ORDER (<span id="sim-queue-limit">300</span> AV)
                 </div>
                 <div id="sim-queue-list" style="display: flex; flex-direction: column; gap: 6px;">
                     <!-- JS에서 동적으로 렌더링 -->
@@ -950,7 +977,7 @@
 
         <!-- 4. 하단 종합 통계 리포트 -->
         <div class="sim-report-box">
-            <h4 style="margin: 0 0 12px 0; color: #ffd700; font-size: 15px;">📊 300 AV 기준 캐릭터별 총 행동 횟수 통계</h4>
+            <h4 style="margin: 0 0 12px 0; color: #ffd700; font-size: 15px;">📊 <span id="sim-report-limit">300</span> AV 기준 캐릭터별 총 행동 횟수 통계</h4>
             <table class="sim-table">
                 <thead>
                     <tr>
@@ -1007,8 +1034,8 @@
         import { CharacterDB } from './DB/캐릭터/index.js';
         import { LightConeDB } from './DB/광추/index.js';
         import { RelicDB } from './DB/유물/index.js';
-        import { buildUnit, ActionSim, AV_LIMIT } from './sim/engine.js?v=20261219a';
-        import { autoStep, autoRun } from './sim/auto.js?v=20261219a';   // ?v= 바꾸면 브라우저가 새 파일을 받음 (sim 파일 고칠 때마다 같이 올리기)
+        import { buildUnit, ActionSim } from './sim/engine.js?v=20261220b';
+        import { autoStep, autoRun } from './sim/auto.js?v=20261220b';   // ?v= 바꾸면 브라우저가 새 파일을 받음 (sim 파일 고칠 때마다 같이 올리기)
 
         const characterDB = Object.values(CharacterDB);
         const lightConeDB = Object.values(LightConeDB);
@@ -2491,7 +2518,7 @@
                 simSlotToUnit[idx] = defs.length;
                 defs.push(buildUnit(idx, charData, tab, simGearOf(tab)));
             });
-            sim = new ActionSim(defs, { enemyCount: simSettings.enemyCount, bossSpd: SIM_FIXED.bossSpd, weakness: ALL_WEAKNESS, toughness: SIM_FIXED.toughness, recoverSpd: SIM_FIXED.recoverSpd });
+            sim = new ActionSim(defs, { enemyCount: simSettings.enemyCount, rounds: simSettings.rounds === 2 ? 2 : 0, bossSpd: SIM_FIXED.bossSpd, weakness: ALL_WEAKNESS, toughness: SIM_FIXED.toughness, recoverSpd: SIM_FIXED.recoverSpd });
         }
 
         // 행동 기록: 시뮬레이터 로그를 시간 순으로 (최근 80줄, 전체 보기 체크 시 전부)
@@ -2523,6 +2550,12 @@
             if (au) au.checked = simSettings.autoUlt !== false;
             const am = document.getElementById('sim-auto-msg');
             if (am) am.textContent = '';
+            stopAuto();
+            const sk = document.getElementById('sim-auto-skip');
+            if (sk) sk.checked = simSettings.autoView === 'skip';
+            const sp = document.getElementById('sim-auto-speed');
+            if (sp && simSettings.autoSpeed) sp.value = String(simSettings.autoSpeed);
+            syncAutoUI();
             renderSimView();
         }
 
@@ -2534,6 +2567,7 @@
 
             // --- 상단 바: 적 수 / SP / 남은 AV ---
             document.querySelectorAll('input[name="enemy-count"]').forEach(r => { r.checked = (parseInt(r.value) === simSettings.enemyCount); });
+            document.querySelectorAll('input[name="sim-rounds"]').forEach(r => { r.checked = (parseInt(r.value) === (simSettings.rounds === 2 ? 2 : 0)); });
             const toughText = document.getElementById('sim-tough-text');
             if (toughText) {
                 const ens = st.enemies || [];
@@ -2548,19 +2582,26 @@
             document.getElementById('sim-sp-text').innerText = `( ${st.sp} / ${st.spMax} )` + (sim.elationActive ? `  ·  웃음 포인트 ${st.punchline}` : '');
             document.getElementById('sim-av-text').innerText = st.ended
                 ? `[ 종료 · ${st.t.toFixed(1)} AV 사용 ]`
-                : `[ ${sim.remainingAV().toFixed(1)} / ${AV_LIMIT.toFixed(1)} AV ]`;
+                : `[ ${sim.roundEnds.length > 1 ? `${sim.roundOf(st.t)}라운드 · ` : ''}${sim.remainingAV().toFixed(1)} / ${sim.avLimit.toFixed(1)} AV ]`;
+            document.getElementById('sim-queue-limit').innerText = sim.avLimit;
+            document.getElementById('sim-report-limit').innerText = sim.roundEnds.length > 1 ? `2라운드 · ${sim.avLimit}` : sim.avLimit;
             const undoBtn = document.getElementById('sim-undo-btn');
             if (undoBtn) undoBtn.disabled = sim.history.length === 0;
 
             // --- 좌측 행동 순서 ---
             queueList.innerHTML = '';
             if (!st.units.length) {
-                queueList.innerHTML = `<div style="color: #777; font-size: 12px; text-align: center; margin-top: 30px;">파티원이 배치되면<br>300 AV 행동 순서가 표시됩니다.</div>`;
+                queueList.innerHTML = `<div style="color: #777; font-size: 12px; text-align: center; margin-top: 30px;">파티원이 배치되면<br>${sim.avLimit} AV 행동 순서가 표시됩니다.</div>`;
             } else {
                 let html = '';
-                let limitLineDrawn = false;
+                const ends = sim.roundEnds, last = ends.length - 1;
+                const lineText = k => ends.length > 1
+                    ? `[ ${k}라운드 끝 · ${ends[k]} AV${k === last ? ' 제한선' : ''} ]`
+                    : `[ ${ends[k]} AV 제한선 ]`;
+                let nextLine = ends.findIndex(e => st.t <= e + 1e-9);   // 아직 안 그린 첫 경계선
+                if (nextLine < 0) nextLine = ends.length;
                 let num = 0;
-                sim.queue(14).forEach((ev) => {
+                sim.queue(ends.length > 1 ? 18 : 14).forEach((ev) => {
                     // 방금 저절로 지나간 소환체·아하 턴 (전투 시작 직후 긴 밤 즉시 행동 등)
                     if (ev.done) {
                         html += `
@@ -2571,17 +2612,17 @@
                         return;
                     }
                     const i = num++;
-                    if (!limitLineDrawn && ev.at > AV_LIMIT + 1e-9) {
-                        html += `<div class="queue-divider">[ 300 AV 제한선 ]</div>`;
-                        limitLineDrawn = true;
+                    while (nextLine <= last && ev.at > ends[nextLine] + 1e-9) {
+                        html += `<div class="queue-divider">${lineText(nextLine)}</div>`;
+                        nextLine++;
                     }
                     html += `
-                        <div class="queue-item ${ev.now ? 'now' : ''}" style="${ev.at > AV_LIMIT + 1e-9 ? 'opacity: 0.45;' : ''}">
+                        <div class="queue-item ${ev.now ? 'now' : ''}" style="${ev.at > sim.avLimit + 1e-9 ? 'opacity: 0.45;' : ''}">
                             <span style="${ev.boss ? 'color: #fc8181;' : ev.recover ? 'color: #b794f4;' : ev.summon ? 'color: #9ae6b4;' : ev.entity ? 'color: #f6ad55;' : ''}">${i + 1}. ${ev.boss ? '👹 ' : ev.recover ? '🛡️ ' : ev.summon ? '🐾 ' : ev.entity ? '⏳ ' : ''}${ev.name}</span>
                             <span>AV: ${ev.at.toFixed(1)} ${ev.now ? '◀ NOW' : ''}</span>
                         </div>`;
                 });
-                if (!limitLineDrawn) html += `<div class="queue-divider">[ 300 AV 제한선 ]</div>`;
+                while (nextLine <= last) { html += `<div class="queue-divider">${lineText(nextLine)}</div>`; nextLine++; }
                 queueList.innerHTML = html;
             }
 
@@ -2733,7 +2774,7 @@
                         <td>${u.counts.basic}회</td>
                         <td>${u.counts.skill}회</td>
                         <td>${u.counts.ultimate}회</td>
-                        <td style="font-weight: bold; color: #ffd700;">${turns}회</td>
+                        <td style="font-weight: bold; color: #ffd700;">${turns}회${sim.roundEnds.length > 1 ? `<div style="font-size: 11px; font-weight: normal; color: #a0aec0;">${sim.roundEnds.map((_, k) => `${k}R ${(u.counts.rounds || [])[k] || 0}`).join(' · ')}</div>` : ''}</td>
                         <td>-${u.spUsed} / +${u.spGained} SP</td>
                     </tr>`;
               })(tab, idx); } catch (err) {
@@ -2753,20 +2794,85 @@
         }
 
         // ★ 5번 탭 버튼/설정 연결 (이벤트 위임)
+        // ---- 자동 전투: 실시간(한 행동씩) / 스킵(끝까지 바로) ----
+        var autoTimer = null;   // var: 페이지 로드 중 renderSimulatorTabUI가 먼저 불려도 안전
+        const autoUltOn = () => { const c = document.getElementById('sim-auto-ult'); return !c || c.checked; };
+        function autoMsg(text) { const m = document.getElementById('sim-auto-msg'); if (m) { m.textContent = text; m.title = text; } }
+        function syncAutoUI() {
+            const on = !!autoTimer;
+            const sw = document.getElementById('sim-auto-on');
+            if (sw) sw.checked = on;
+            const live = !(document.getElementById('sim-auto-skip') || {}).checked;
+            const sp = document.getElementById('sim-auto-speed');
+            if (sp) sp.style.display = live ? '' : 'none';
+            const v = document.getElementById('sim-tab-view');
+            if (v) v.classList.toggle('sim-auto-running', on);
+        }
+        function stopAuto() {
+            if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+            syncAutoUI();
+        }
+        function finishAuto(startT, steps, stuck) {
+            autoTimer = null;
+            syncAutoUI();
+            const end = stuck ? `멈춤: ${stuck}` : sim.state.ended ? `${sim.avLimit} AV 끝` : '정지';
+            autoMsg(`${end} · ${startT.toFixed(1)} → ${sim.state.t.toFixed(1)} AV, 자동 행동 ${steps}번`);
+            const b = document.getElementById('sim-auto-log');
+            if (b) b.style.display = steps ? '' : 'none';
+        }
+        function startAuto() {
+            if (!sim || !sim.defs.length) { stopAuto(); return; }
+            if (sim.state.ended) { autoMsg(`이미 ${sim.avLimit} AV 끝 — 초기화나 되돌리기 후 켜 주세요`); stopAuto(); return; }
+            const skip = (document.getElementById('sim-auto-skip') || {}).checked;
+            const startT = sim.state.t;
+            const b = document.getElementById('sim-auto-log');
+            if (b) b.style.display = 'none';
+            if (skip) {
+                const r = autoRun(sim, { autoUlt: autoUltOn() });
+                renderSimView();
+                finishAuto(startT, r.did.length, r.stuck);
+                return;
+            }
+            const mySim = sim;
+            let steps = 0;
+            const tick = () => {
+                const view = document.getElementById('sim-tab-view');
+                // 다른 탭으로 갔거나 시뮬레이터가 새로 만들어지면 멈춤
+                if (sim !== mySim || !view || !view.offsetParent) { stopAuto(); return; }
+                const r = autoStep(sim, { autoUlt: autoUltOn(), single: true });
+                steps += r.did.length;
+                renderSimView();
+                if (r.stuck || sim.state.ended) { finishAuto(startT, steps, r.stuck); return; }
+                autoMsg(`▶ ${sim.state.t.toFixed(1)} AV · ${r.did.join(' → ')}`);
+                autoTimer = setTimeout(tick, parseInt((document.getElementById('sim-auto-speed') || {}).value) || 600);
+            };
+            autoTimer = setTimeout(tick, 0);
+            syncAutoUI();
+        }
+        // 스킵한 진행 내역 → 아래 행동 기록을 전체 보기로 열고 그쪽으로 이동
+        function showAutoLog() {
+            const all = document.getElementById('sim-log-all');
+            if (all) all.checked = true;
+            renderSimLog();
+            const box = document.getElementById('sim-log-list');
+            if (box) box.closest('.sim-report-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         (function bindSimulatorEvents() {
             const view = document.getElementById('sim-tab-view');
             view.addEventListener('click', (e) => {
                 if (!sim) return;
-                if (e.target.closest('#sim-reset-btn')) { sim.reset(); renderSimView(); return; }
-                if (e.target.closest('#sim-undo-btn')) { sim.undo(); renderSimView(); return; }
-                if (e.target.closest('#sim-auto-step') || e.target.closest('#sim-auto-run')) {
-                    const autoUlt = document.getElementById('sim-auto-ult').checked;
-                    const r = e.target.closest('#sim-auto-run') ? autoRun(sim, { autoUlt }) : autoStep(sim, { autoUlt });
-                    const msg = document.getElementById('sim-auto-msg');
-                    msg.textContent = r.stuck ? `멈춤: ${r.stuck}` : (sim.state.ended ? '300 AV 끝' : (r.did.length ? r.did.join(' → ') : ''));
+                if (e.target.closest('#sim-reset-btn')) { stopAuto(); sim.reset(); autoMsg(''); renderSimView(); return; }
+                if (e.target.closest('#sim-undo-btn')) { stopAuto(); sim.undo(); renderSimView(); return; }
+                if (e.target.closest('#sim-auto-log')) { showAutoLog(); return; }
+                if (e.target.closest('#sim-auto-step')) {
+                    stopAuto();
+                    const r = autoStep(sim, { autoUlt: autoUltOn() });
+                    autoMsg(r.stuck ? `멈춤: ${r.stuck}` : (sim.state.ended ? `${sim.avLimit} AV 끝` : r.did.join(' → ')));
                     renderSimView();
                     return;
                 }
+                if (autoTimer && e.target.closest('[data-sim-act]')) return;   // 실시간 자동 진행 중에는 손 조작 막음
                 const btn = e.target.closest('[data-sim-act]');
                 if (!btn || btn.disabled) return;
                 const slot = parseInt(btn.dataset.slot);
@@ -2801,8 +2907,19 @@
                     renderSimulatorTabUI();   // 설정이 바뀌면 처음부터 다시
                 } else if (t.id === 'sim-log-all') {
                     renderSimLog();
+                } else if (t.name === 'sim-rounds') {
+                    simSettings.rounds = parseInt(t.value) === 2 ? 2 : 0;
+                    renderSimulatorTabUI();
                 } else if (t.id === 'sim-auto-ult') {
                     simSettings.autoUlt = t.checked;
+                } else if (t.id === 'sim-auto-on') {
+                    if (t.checked) startAuto(); else stopAuto();
+                } else if (t.id === 'sim-auto-skip') {
+                    simSettings.autoView = t.checked ? 'skip' : 'live';
+                    if (autoTimer && t.checked) { stopAuto(); startAuto(); }   // 실시간으로 보다가 스킵으로 바꾸면 나머지를 바로 끝냄
+                    syncAutoUI();
+                } else if (t.id === 'sim-auto-speed') {
+                    simSettings.autoSpeed = parseInt(t.value) || 600;
                 } else if (t.name === 'enemy-count') {
                     simSettings.enemyCount = parseInt(t.value) || 1;
                     renderSimulatorTabUI();

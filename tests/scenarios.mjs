@@ -279,6 +279,17 @@ check('자동 전투: 끝까지 멈추지 않고, 필살기는 우선순위(브�
     return (first === 1 && !r.stuck && s.state.ended) || JSON.stringify({ first, stuck: r.stuck, ended: s.state.ended });
 });
 
+check('2라운드 설정: 0라 300 + 1라 100 + 2라 100 = 500 AV, 라운드별 턴 집계', () => {
+    const s = makeSim([['반디', 160], ['링스', 100]], { toughness: 1200, rounds: 2 });
+    const r = autoRun(s, { autoUlt: true });
+    const u = s.state.units[1];
+    const sum = u.counts.rounds.reduce((a, b) => a + b, 0);
+    // 링스 속도 100 → 100 AV마다 1턴: 0라 3턴(100·200·300), 1라 1턴(400), 2라 1턴(500)
+    const ok = s.avLimit === 500 && s.state.ended && s.state.t <= 500 + 1e-6 && sum === u.counts.turns && u.counts.rounds.join() === '3,1,1';
+    const s0 = makeSim([['링스', 100]], { toughness: 1200 });
+    return (ok && s0.avLimit === 300) || JSON.stringify({ lim: s.avLimit, t: s.state.t, rounds: u.counts.rounds, turns: u.counts.turns, stuck: r.stuck });
+});
+
 check('300 AV를 넘지 않음', () => {
     const sim = makeSim([['스파클', 160], ['제레', 150], ['브로냐', 145], ['링스', 140]]);
     auto(sim, 300);

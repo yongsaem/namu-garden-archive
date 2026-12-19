@@ -5,7 +5,7 @@
 // - 수치는 DB combat 키에서 읽고, 없으면 게임 설명의 값
 // ==========================================
 
-import { phainonAddEmber } from './mechanics.js?v=20261219a';
+import { phainonAddEmber } from './mechanics.js?v=20261220b';
 
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];

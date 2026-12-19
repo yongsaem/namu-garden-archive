@@ -4,15 +4,17 @@
 // - 보스는 행동하지 않는 기준, 300 AV까지 진행
 // - 캐릭터별 강화 상태/자원은 sim/mechanics.js 에서 처리
 // ==========================================
-import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js?v=20261219a';
-import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js?v=20261219a';
-import { BASE_AGGRO } from './aggro.js?v=20261219a';
-import { TOUGHNESS } from './toughness.js?v=20261219a';
-import { buildGear } from './gear.js?v=20261219a';
-import { MECHANICS } from './mechanics.js?v=20261219a';
-import { EXTRAS } from './extras.js?v=20261219a';
+import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js?v=20261220b';
+import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js?v=20261220b';
+import { BASE_AGGRO } from './aggro.js?v=20261220b';
+import { TOUGHNESS } from './toughness.js?v=20261220b';
+import { buildGear } from './gear.js?v=20261220b';
+import { MECHANICS } from './mechanics.js?v=20261220b';
+import { EXTRAS } from './extras.js?v=20261220b';
 
 export const AV_LIMIT = 300;
+// 진행 라운드: 0라운드만 = 300 AV / 2라운드까지 = 0라 300 + 1라 100 + 2라 100 = 500 AV
+export const ROUND_LIMITS = { 0: [300], 2: [300, 400, 500] };
 export const START_SP = 3;
 export const BASE_SP_MAX = 5;
 export const START_ENERGY_RATIO = 0.5;
@@ -207,6 +209,8 @@ export class ActionSim {
     constructor(unitDefs, opts = {}) {
         this.defs = unitDefs;            // buildUnit 결과 (슬롯 순서, 빈 슬롯은 제외)
         this.enemyCount = opts.enemyCount || 1;
+        this.roundEnds = ROUND_LIMITS[opts.rounds] || ROUND_LIMITS[0];   // 각 라운드가 끝나는 AV
+        this.avLimit = this.roundEnds[this.roundEnds.length - 1];
         // 보스 행동 (0 = 행동하지 않음): 속도, 공격 방식('single' 단일 / 'aoe' 전체)
         this.bossSpd = Math.max(0, Number(opts.bossSpd) || 0);
         this.bossAttack = opts.bossAttack === 'aoe' ? 'aoe' : 'single';
@@ -290,7 +294,7 @@ export class ActionSim {
                 bangerPts: 0,             // [훌륭한 솜씨에는 보상을] 보유 포인트 (에바네시아 에너지 변환·행적 전환용)
                 m: {},                    // 캐릭터 전용 상태
                 lastAction: null,
-                counts: { basic: 0, skill: 0, enhanced: 0, ultimate: 0, turns: 0, assist: 0, freeAssist: 0, elation: 0 },
+                counts: { basic: 0, skill: 0, enhanced: 0, ultimate: 0, turns: 0, assist: 0, freeAssist: 0, elation: 0, rounds: [0, 0, 0] },
                 spUsed: 0,
                 spGained: 0,
             })),
@@ -523,9 +527,9 @@ export class ActionSim {
             s.entities.forEach((e, i) => { if (!best || e.av < best.av - 1e-9) best = { kind: 'entity', i, av: e.av }; });
             if (!best) { s.ended = true; return; }
             const dt = best.av;
-            if (s.t + dt > AV_LIMIT + 1e-9) {
+            if (s.t + dt > this.avLimit + 1e-9) {
                 s.ended = true;
-                this.log('300 AV 도달 — 종료');
+                this.log(`${this.avLimit} AV 도달 — 종료`);
                 return;
             }
             s.t += dt;
@@ -602,6 +606,7 @@ export class ActionSim {
         const u = s.units[ui];
         u.inTurn = false;
         u.counts.turns++;
+        u.counts.rounds[this.roundOf(s.t)]++;
         if (u.banger > 0) {
             u.banger--;
             // [훌륭한 솜씨에는 보상을] 종료 → 남아 있던 포인트를 알림 (에바네시아 행적 [지지 않는 꽃])
@@ -1415,5 +1420,7 @@ export class ActionSim {
         return done.concat(out);
     }
 
-    remainingAV() { return Math.max(0, AV_LIMIT - this.state.t); }
+    // t AV가 몇 라운드인지 (경계 AV는 앞 라운드: 300.0 AV 행동 = 0라운드)
+    roundOf(t) { const k = this.roundEnds.findIndex(e => t <= e + 1e-9); return k < 0 ? this.roundEnds.length - 1 : k; }
+    remainingAV() { return Math.max(0, this.avLimit - this.state.t); }
 }

@@ -12,7 +12,7 @@
 //  altSP() / payAltSP(need) : 전투 스킬 포인트 대체 자원, status() → 카드에 표시할 글
 // ==========================================
 
-import { ascVal } from './ascension.js?v=20261219a';
+import { ascVal } from './ascension.js?v=20261220b';
 
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];

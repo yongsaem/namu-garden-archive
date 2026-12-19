@@ -4,7 +4,7 @@
 // - 처치/피격/격파/확률/적 디버프 조건처럼 시뮬레이터에서 일어나지 않는 조건은 넣지 않는다
 // ==========================================
 
-import { debuffChance } from './generic.js?v=20261219a';
+import { debuffChance } from './generic.js?v=20261220b';
 
 const U = (sim, ui) => sim.state.units[ui];
 const D = (sim, ui) => sim.defs[ui];
