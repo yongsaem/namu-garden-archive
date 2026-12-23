@@ -4,13 +4,13 @@
 // - 보스는 행동하지 않는 기준, 300 AV까지 진행
 // - 캐릭터별 강화 상태/자원은 sim/mechanics.js 에서 처리
 // ==========================================
-import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js?v=20261220i';
-import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js?v=20261220i';
-import { BASE_AGGRO } from './aggro.js?v=20261220i';
-import { TOUGHNESS } from './toughness.js?v=20261220i';
-import { buildGear } from './gear.js?v=20261220i';
-import { MECHANICS } from './mechanics.js?v=20261220i';
-import { EXTRAS } from './extras.js?v=20261220i';
+import { splitEntry, pickValue, eidolonTier, parseCharacterCombat, decodeCharacterKey } from './keys.js?v=20261221c';
+import { GENERIC, UNIVERSAL, TALENT_DEBUFF } from './generic.js?v=20261221c';
+import { BASE_AGGRO } from './aggro.js?v=20261221c';
+import { TOUGHNESS } from './toughness.js?v=20261221c';
+import { buildGear } from './gear.js?v=20261221c';
+import { MECHANICS } from './mechanics.js?v=20261221c';
+import { EXTRAS } from './extras.js?v=20261221c';
 
 export const AV_LIMIT = 300;
 // 진행 라운드: 0라운드만 = 300 AV / 2라운드까지 = 0라 300 + 1라 100 + 2라 100 = 500 AV
@@ -487,6 +487,12 @@ export class ActionSim {
                     s.units.forEach((_, j) => this.gainEnergy(j, e.n, { fixed: e.gate === 'technique' }));   // 파이논 비술 25: 에충 영향 없음
                 }
             });
+            // 비술: 전투 시작 시 전투 스킬 자동 발동 (완·매·케리드라·효광·단항·등황·아스트라 야오, 히메코·노바는 웨이브 시작)
+            //  → 전투 스킬을 쓴 것과 같아서 전투 스킬 에너지도 회복 (붕스 위키 완·매 전투 스킬 Gameplay Notes: 자동 발동한 전투 스킬도 에너지를 생성)
+            if (d.useTech && (d.has('techniqueAutoSkill') || d.has('techniqueWaveStartAutoSkill'))) {
+                const en = d.energyTable.skill;
+                if (en) { this.gainEnergy(ui, en.pctOfMax ? d.maxEnergy * en.n / 100 : en.n, { fixed: en.pctOfMax }); this.log(`${d.name} 비술: 전투 스킬 자동 발동 → 에너지 ${en.n}`); }
+            }
         });
         if (this.bossSpd > 0) this.addCountdown(-1, 'boss', '보스', this.bossSpd, { turns: 1e9, kind: 'boss' });
         // 망귀인이 있으면 [서조의 불빛]: 강인성 최대치의 40%만큼 추가 강인성 (약점과 관계없이 감소, 소진 시 다시 약점 격파)

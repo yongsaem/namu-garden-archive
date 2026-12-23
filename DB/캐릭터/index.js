@@ -92,6 +92,8 @@ import { 은랑LV999 as db_item_90 } from "./환락/5성/은랑 LV.999.js";
 import { 펄 as db_item_91 } from "./환락/5성/펄.js";
 import { 효광 as db_item_92 } from "./환락/5성/효광.js";
 import { 에이언즈아하 as db_item_93 } from "./환락/5성/에이언즈★아하.js";
+import { 아스트라야오 as db_item_94 } from "./화합/5성/아스트라 야오.js";
+import { 엘렌 as db_item_95 } from "./파멸/5성/엘렌.js";
 
 export const CharacterDB = {
     "계네빈": db_item_0,
@@ -187,5 +189,7 @@ export const CharacterDB = {
     "은랑 LV.999": db_item_90,
     "펄": db_item_91,
     "효광": db_item_92,
-    "에이언즈★아하": db_item_93
+    "에이언즈★아하": db_item_93,
+    "아스트라 야오": db_item_94,
+    "엘렌": db_item_95
 };

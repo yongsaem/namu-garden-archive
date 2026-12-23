@@ -63,6 +63,8 @@ export const TOUGHNESS = {
     "경류": { basic: [30, 0, 0], skill: [60, 0, 0], enhancedSkill: [60, 0, 30], ultimate: [60, 0, 60], _attack: [30, 0, 0] },
     "길가메시": { basic: [30, 0, 0], skill: [60, 0, 30], ultimate: [6, 120, 0], enhancedTalent: [0, 60, 0], _attack: [30, 0, 0] },
     "단항·음월": { basic: [30, 0, 0], enhancedBasic1: [60, 0, 0], enhancedBasic2: [90, 0, 30], enhancedBasic3: [120, 0, 60], ultimate: [60, 0, 60], _attack: [30, 0, 0] },
+    // 엘렌: [샤크부] 추가 공격 = talent / [빙해 잠영식] = enhancedBasic (제로 커넥트로 발동해도 같음)
+    "엘렌": { basic: [30, 0, 0], enhancedBasic: [60, 0, 30], skill: [60, 0, 30], ultimate: [0, 60, 0], talent: [30, 0, 0], _attack: [30, 0, 0], _technique: [60, 0, 0] },
     "마이데이": { basic: [30, 0, 0], skill: [60, 0, 30], enhancedSkill1: [60, 0, 30], enhancedSkill2: [90, 0, 60], ultimate: [60, 0, 60], _attack: [30, 0, 0] },
     "반디": { basic: [30, 0, 0], enhancedBasic: [45, 0, 0], skill: [60, 0, 0], enhancedSkill: [90, 0, 45], _attack: [30, 0, 0], _technique: [60, 0, 0] },
     "블레이드": { basic: [30, 0, 0], enhancedBasic: [60, 0, 30], ultimate: [60, 0, 60], talent: [0, 30, 0], _attack: [30, 0, 0], _technique: [60, 0, 0] },
@@ -88,6 +90,7 @@ export const TOUGHNESS = {
     "스파클": { basic: [30, 0, 0], _attack: [30, 0, 0] },
     "완·매": { basic: [30, 0, 0], _attack: [30, 0, 0] },
     "케리드라": { basic: [30, 0, 0], ultimate: [0, 60, 0], _attack: [30, 0, 0] },
+    "아스트라 야오": { basic: [30, 0, 0], enhancedBasic: [0, 60, 0], enhancedBasic2: [60, 0, 30], ultimate: [0, 60, 0], _attack: [30, 0, 0] },
     "트리비": { basic: [30, 0, 15], ultimate: [0, 60, 0], talent: [0, 15, 0], _attack: [30, 0, 0] },
     "개척자·환락": { basic: [30, 0, 0], skill: [0, 60, 0], elationSkill: [0, 60, 0], _attack: [30, 0, 0] },
     "스파키": { basic: [30, 0, 0], enhancedBasic: [30, 0, 15], ultimate: [0, 60, 0], talent: [15, 0, 0], elationSkill: [5, 20, 0], _attack: [30, 0, 0] },

@@ -5,7 +5,7 @@ import { RelicDB } from '../DB/유물/index.js';
 import { buildUnit, ActionSim } from '../sim/engine.js';
 
 export { buildUnit, ActionSim };
-export const CHARS = Object.values(CharacterDB).filter(c => !/아스트라 야오|엘렌/.test(c.name));
+export const CHARS = Object.values(CharacterDB);
 export const LCS = Object.values(LightConeDB);
 export const RELICS = Object.values(RelicDB);
 export const ALL_WEAKNESS = ['물리', '화염', '얼음', '번개', '바람', '양자', '허수'];

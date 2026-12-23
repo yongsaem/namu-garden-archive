@@ -342,6 +342,36 @@ check('키레네 [「천공」에 바치는 시]: 히아킨 에너지 E0 24 / E3
     return (got[0] === 24 && got[1] === 26.4) || JSON.stringify(got);
 });
 
+check('아스트라 야오·엘렌 [제로 커넥트]: 엘렌 필살기 → 빙해 잠영식 + 함께 하는 춤 + 아스트라 보너스 턴 / 엘렌 없으면 아스트라 필살기 에너지 +40', () => {
+    const s = makeSim([['아스트라 야오', 140], ['엘렌', 130], ['링스', 100]], { toughness: 1200 });
+    const startJaw = s.state.units[1].m.jaw;   // 행적 3 + 비술 3
+    s.state.units[1].energy = 240;
+    const a0 = s.state.units[0].energy;
+    s.ult(1);
+    const log = s.state.log.map(x => x.text).join('\n');
+    const zc = /제로 커넥트: 엘렌 빙해 잠영식/.test(log) && /함께 하는 춤/.test(log) && s.state.current === 0;
+    const astraGain = s.state.units[0].energy - a0;   // 함께 하는 춤 10
+    const t = makeSim([['아스트라 야오', 140], ['링스', 100]], { toughness: 1200 });
+    t.state.units[0].energy = 240; t.ult(0);
+    return (startJaw === 6 && zc && astraGain === 10 && t.state.units[0].energy === 45) || JSON.stringify({ startJaw, zc, astraGain, solo: t.state.units[0].energy });
+});
+
+check('엘렌: 턱 힘 3 이상이면 일반 공격이 [빙해 잠영식]으로 바뀌고 턱 힘을 전부 소모', () => {
+    const s = makeSim([['엘렌', 130], ['링스', 100]], { toughness: 1200 });
+    while (s.state.current !== 0) s.act(s.state.current, 'basic');
+    const before = s.state.units[0].m.jaw;
+    const key = s.slotInfo(0, 'basic').key;
+    s.act(0, 'basic');
+    return (before >= 3 && key === 'enhancedBasic' && s.state.units[0].m.jaw === 0) || JSON.stringify({ before, key, after: s.state.units[0].m.jaw });
+});
+
+check('비술 전투 스킬 자동 발동(완·매·아스트라 야오 등)은 전투 스킬 에너지도 회복', () => {
+    const on = makeSim([['완·매', 120], ['링스', 100]], { toughness: 1200 });
+    const off = makeSim([['완·매', 120, { tech: false }], ['링스', 100]], { toughness: 1200 });
+    const diff = on.state.units[0].energy - off.state.units[0].energy;
+    return Math.abs(diff - 30) < 1e-6 || JSON.stringify({ on: on.state.units[0].energy, off: off.state.units[0].energy });
+});
+
 check('300 AV를 넘지 않음', () => {
     const sim = makeSim([['스파클', 160], ['제레', 150], ['브로냐', 145], ['링스', 140]]);
     auto(sim, 300);

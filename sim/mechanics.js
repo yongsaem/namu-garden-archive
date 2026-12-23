@@ -12,7 +12,7 @@
 //  altSP() / payAltSP(need) : 전투 스킬 포인트 대체 자원, status() → 카드에 표시할 글
 // ==========================================
 
-import { ascVal } from './ascension.js?v=20261220i';
+import { ascVal } from './ascension.js?v=20261221c';
 
 const D = (sim, ui) => sim.defs[ui];
 const U = (sim, ui) => sim.state.units[ui];
@@ -44,6 +44,88 @@ function hookTalentEnergy(sim, ui, key) {
     const d = D(sim, ui);
     if (d.targetType(key) === 'none' || hookBurnLeft(sim, ui) <= 0) return;
     sim.gainEnergy(ui, d.c('talentExtraEnergy', 5), { fixed: true });
+}
+
+// ==========================================
+// 아스트라 야오 · 엘렌 (젠레스 존 제로 콜라보) — [제로 커넥트] 연계
+//  · 제로 커넥트 공격은 턴을 쓰지 않는 자동 공격: 에너지·강인성·공격 판정만 (전투 스킬 포인트 회복 없음)
+// ==========================================
+const ZC_ASTRA = '아스트라 야오', ZC_ELLEN = '엘렌';
+const zcFind = (sim, name) => sim.defs.findIndex((d, j) => d.name === name && !U(sim, j).departed);
+// 턴을 쓰지 않는 자동 공격 (제로 커넥트)
+function zcFreeAttack(sim, who, key, label) {
+    const d = D(sim, who);
+    const en = d.energyTable[key];
+    if (en) sim.gainEnergy(who, en.pctOfMax ? d.maxEnergy * en.n / 100 : en.n, { fixed: en.pctOfMax });
+    sim.log(`제로 커넥트: ${U(sim, who).name} ${label}`);
+    sim.onAttack(who, { key, zero: true });
+    sim.resolveDebuffs(who, key);
+}
+// 아스트라 야오 [드높은 노랫소리, 쏟아지는 카덴차]: 행적 [황금빛 악장] 에너지 10 (E1 20)
+function astraCadenzaEnergy(sim, ui) {
+    const d = D(sim, ui);
+    const n = d.has('e1Passive2EnhancedBasicEnergy') ? d.c('e1Passive2EnhancedBasicEnergy', 20) : d.c('passive2EnhancedBasicEnergy', 0);
+    if (n) sim.gainEnergy(ui, n);
+}
+// 엘렌 [턱 힘] 획득 (최대 6). 가득 찬 뒤 더 얻으면 행적 [잠수 상태]: 행동 게이지 10% (엘렌 턴마다 최대 2회)
+function ellenGainJaw(sim, ui, n, why = '') {
+    const d = D(sim, ui);
+    const m = M(sim, ui);
+    const max = d.c('jawMax', 6);
+    for (let k = 0; k < n; k++) {
+        if (m.jaw < max) { m.jaw++; continue; }
+        if (d.has('passive2OverflowJawAdvance') && m.overflowAdv < d.c('passive2OverflowAdvanceLimitPerTurn', 2)) {
+            m.overflowAdv++;
+            sim.advance(ui, d.c('passive2OverflowJawAdvance', 10));
+            sim.log(`엘렌 [잠수 상태]: 턱 힘 초과${why ? ` (${why})` : ''} → 행동 게이지 ${d.c('passive2OverflowJawAdvance', 10)}%`);
+        }
+    }
+}
+// [샤크부] 추가 공격: 엘렌 에너지 5, 행적 [식사 에티켓] 턱 힘 1, E2 턱 힘 1 추가
+function ellenSharkboo(sim, ui, why = '') {
+    const d = D(sim, ui);
+    sim.log(`샤크부 추가 공격${why ? ` (${why})` : ''}`);
+    const en = d.energyTable.talent;
+    if (en) sim.gainEnergy(ui, en.n);
+    ellenGainJaw(sim, ui, d.c('passive3SharkbooAttackJaw', 0) + d.c('e2SharkbooAttackExtraJaw', 0), '샤크부');
+    sim.onAttack(ui, { followup: true, src: 'sharkboo' });
+}
+// [빙해 잠영식] 뒤처리: E2 샤크부 즉시 추가 공격
+function ellenAfterDive(sim, ui) {
+    if (D(sim, ui).has('e2EnhancedBasicSharkbooFollowup')) ellenSharkboo(sim, ui, 'E2');
+}
+// E6 [광연의 시간]: 엘렌 턴 종료 또는 제로 커넥트 종료 후 1스택 소모 → 엘렌 보너스 턴 + 턱 힘 6
+function ellenFeast(sim, ui, why) {
+    const d = D(sim, ui);
+    const m = M(sim, ui);
+    if (!d.has('e6UltFeastStack') || m.feast <= 0) return;
+    m.feast--;
+    sim.addBonusTurn(ui, 'feast');
+    ellenGainJaw(sim, ui, d.c('e6FeastJaw', 6), 'E6');
+    sim.log(`엘렌 E6 [광연의 시간] (${why}) → 보너스 턴 + 턱 힘 ${d.c('e6FeastJaw', 6)}`);
+}
+// 아스트라 야오 필살기 → 제로 커넥트: 카덴차 → 엘렌 [이빨 전지법](턱 힘 1 추가) → 엘렌 [빙해 잠영식](턱 힘 소모 없음)
+function zeroConnectFromAstra(sim, astra, ellen) {
+    zcFreeAttack(sim, astra, 'enhancedBasic', '드높은 노랫소리, 쏟아지는 카덴차');
+    astraCadenzaEnergy(sim, astra);
+    const de = D(sim, ellen);
+    ellenGainJaw(sim, ellen, D(sim, astra).c('zeroConnectPartnerJawBonus', 1), '제로 커넥트');
+    zcFreeAttack(sim, ellen, 'basic', '이빨 전지법');
+    zcFreeAttack(sim, ellen, 'enhancedBasic', '빙해 잠영식');
+    ellenAfterDive(sim, ellen);
+    sim.gainEnergy(ellen, de.c('zeroConnectEnergy', 0));
+    ellenFeast(sim, ellen, '제로 커넥트 종료');
+}
+// 엘렌 필살기 → 제로 커넥트: [빙해 잠영식](턱 힘 소모 없음) → 아스트라 [함께 하는 춤] → 아스트라 보너스 턴(필살기 가능)
+function zeroConnectFromEllen(sim, ellen, astra) {
+    const de = D(sim, ellen);
+    zcFreeAttack(sim, ellen, 'enhancedBasic', '빙해 잠영식');
+    ellenAfterDive(sim, ellen);
+    zcFreeAttack(sim, astra, 'enhancedBasic2', '함께 하는 춤, 춤추는 음표');
+    sim.addBonusTurn(astra, 'zero');
+    sim.log('제로 커넥트: 아스트라 야오 보너스 턴 (필살기 가능)');
+    sim.gainEnergy(ellen, de.c('zeroConnectEnergy', 0));
+    ellenFeast(sim, ellen, '제로 커넥트 종료');
 }
 
 export const MECHANICS = {
@@ -1472,6 +1554,101 @@ export const MECHANICS = {
             sim.hookAll('onSummonAction', ui, id);
         },
         status(sim, ui) { const c = M(sim, ui).comrade; return c >= 0 ? `전우: ${sim.state.units[c].name}` : '전우 없음'; },
+    },
+
+    // ---------- 아스트라 야오: 전투 스킬 3턴 동안 일반 공격 → [드높은 노랫소리, 쏟아지는 카덴차] (자신의 턴 시작마다 1 감소) ----------
+    //  필살기: 결계 4턴 / 엘렌이 있으면 [제로 커넥트], 없으면 에너지 40 / E6: 필살기 후 에너지 240 (고정, 4회마다 1번)
+    "아스트라 야오": {
+        init(sim, ui) { Object.assign(M(sim, ui), { buff: 0, zone: 0, ults: 0 }); },
+        battleStart(sim, ui) {
+            const d = D(sim, ui);
+            // 비술: 전투 시작 시 전투 스킬 자동 1회 (전투 스킬 포인트 소모 없음)
+            if (d.useTech && d.has('techniqueAutoSkill')) { M(sim, ui).buff = d.c('skillBuffDuration', 3); sim.log('아스트라 야오 비술: 전투 스킬 자동 발동'); }
+        },
+        resolve(sim, ui, slot) { return (slot === 'basic' && M(sim, ui).buff > 0) ? { key: 'enhancedBasic' } : { key: slot }; },
+        onTurnStart(sim, ui) {
+            const m = M(sim, ui);
+            if (m.buff > 0) m.buff--;
+            if (m.zone > 0) m.zone--;
+        },
+        afterAction(sim, ui, key) {
+            const d = D(sim, ui);
+            if (key === 'skill') M(sim, ui).buff = d.c('skillBuffDuration', 3);
+            if (key === 'enhancedBasic') astraCadenzaEnergy(sim, ui);
+        },
+        afterUlt(sim, ui) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            m.zone = d.c('ultimateZoneDuration', 4);
+            m.ults++;
+            if (d.has('e6UltEnergyFixed') && (m.ults - 1) % d.c('e6UltEnergyEveryUlts', 4) === 0) {
+                sim.gainEnergy(ui, d.c('e6UltEnergyFixed', 240), { fixed: true });
+                sim.log(`아스트라 야오 E6: 에너지 ${d.c('e6UltEnergyFixed', 240)} (고정)`);
+            }
+            const ellen = zcFind(sim, ZC_ELLEN);
+            if (ellen >= 0) zeroConnectFromAstra(sim, ui, ellen);
+            else sim.gainEnergy(ui, d.c('zeroConnectSoloUltEnergy', 40));
+        },
+        status(sim, ui) {
+            const m = M(sim, ui);
+            return [m.buff > 0 ? `카덴차 ${m.buff}턴` : '', m.zone > 0 ? `결계 ${m.zone}턴` : ''].filter(Boolean).join(' · ');
+        },
+    },
+
+    // ---------- 엘렌: [턱 힘] 3 이상이면 일반 공격 → [빙해 잠영식] (턱 힘 전부 소모), [샤크부] 속도 200 추가 공격 ----------
+    //  아군 일반 공격·전투 스킬·필살기 공격마다 턱 힘 1 / 필살기: 아스트라 야오가 있으면 [제로 커넥트]
+    "엘렌": {
+        init(sim, ui) { Object.assign(M(sim, ui), { jaw: 0, overflowAdv: 0, feast: 0 }); },
+        battleStart(sim, ui) {
+            const d = D(sim, ui);
+            ellenGainJaw(sim, ui, d.c('passive2BattleStartJaw', 0) + (d.useTech ? d.c('techniqueJaw', 0) : 0), '전투 시작');
+            sim.addSummon(ui, 'sharkboo', '샤크부', d.c('talentSharkbooSpeed', 200));
+        },
+        // 턱 힘 3 이상이면 일반 공격이 [빙해 잠영식]으로 강화 (공식 소개: '턱 힘을 쌓아 일반 공격을 강화', 공략: 'Basic ATK becomes Ice Sea Diving')
+        resolve(sim, ui, slot) {
+            const d = D(sim, ui);
+            return (slot === 'basic' && M(sim, ui).jaw >= d.c('enhancedBasicJawRequired', 3)) ? { key: 'enhancedBasic' } : { key: slot };
+        },
+        onTurnStart(sim, ui) {
+            const d = D(sim, ui);
+            if (d.has('e1TurnStartJaw')) ellenGainJaw(sim, ui, d.c('e1TurnStartJaw', 4), 'E1');
+        },
+        afterAction(sim, ui, key) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (key === 'skill') ellenGainJaw(sim, ui, d.c('skillJaw', 1), '전투 스킬');
+            if (key === 'enhancedBasic') {
+                const used = m.jaw;
+                m.jaw = 0;
+                sim.log(`엘렌 [빙해 잠영식]: 턱 힘 ${used} 소모`);
+                if (d.has('e1FullJawEnhancedBasicAdvance') && used >= d.c('jawMax', 6)) sim.advance(ui, d.c('e1FullJawEnhancedBasicAdvance', 25));
+                ellenAfterDive(sim, ui);
+            }
+        },
+        // 특성: 아군 캐릭터가 일반 공격·전투 스킬·필살기로 공격하면 턱 힘 1 ([빙해 잠영식]은 제외, 추가 공격·기억 정령 제외)
+        onAnyAttack(sim, ui, who, opts = {}) {
+            if (opts.followup || !opts.key) return;
+            const k = opts.key;
+            if (!/^(basic|enhancedBasic\d*|skill|enhancedSkill\d*|ultimate|enhancedUltimate\d*)$/.test(k)) return;
+            if (who === ui && k === 'enhancedBasic') return;
+            ellenGainJaw(sim, ui, D(sim, ui).c('talentAllyAttackJaw', 1));
+        },
+        afterUlt(sim, ui) {
+            const d = D(sim, ui);
+            const m = M(sim, ui);
+            if (d.has('e6UltFeastStack')) m.feast = Math.min(d.c('e6FeastStackMax', 2), m.feast + d.c('e6UltFeastStack', 1));
+            const astra = zcFind(sim, ZC_ASTRA);
+            if (astra >= 0) zeroConnectFromEllen(sim, ui, astra);
+        },
+        onTurnEnd(sim, ui) {
+            M(sim, ui).overflowAdv = 0;
+            ellenFeast(sim, ui, '엘렌 턴 종료');
+        },
+        onCountdown(sim, ui, id) { if (id === 'sharkboo') ellenSharkboo(sim, ui); },
+        status(sim, ui) {
+            const m = M(sim, ui);
+            return [`턱 힘 ${m.jaw}/${D(sim, ui).c('jawMax', 6)}`, m.feast > 0 ? `광연의 시간 ${m.feast}` : ''].filter(Boolean).join(' · ');
+        },
     },
 
     // ---------- 토파즈&복순이: 복순이 속도 80, 토파즈의 추가 공격(일반 공격·전투 스킬) 시 행동 게이지 50% ----------
